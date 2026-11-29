@@ -10,6 +10,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -156,16 +157,17 @@ class FloatingIslandCertificationTest {
         }
     }
 
-    /** A2: entrar em app monitorado SEM vídeo nenhum (feed) → ilha ainda aparece (timer contínuo). */
+
     @Test
-    fun feedEntryStartsIslandSessionForLimitedApp() = runBlocking {
+    fun feedPreservesVideoQuotas() = runBlocking {
         val pkg = "com.cert.feed.entry"
         insertDualVideoApp(pkg)
         awaitMonitored(pkg)
         try {
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false, isVideoActive = false)
-            val state = awaitState { it.isRunning && it.packageName == pkg }
-            assertTrue("Ilha deve aparecer mesmo no feed (timer contínuo)", state.isRunning)
+            delay(300)
+            assertFalse(stateFlow().value.isRunning)
+            assertEquals(1800L, app.repository.getApp(pkg)!!.longVideoRemainingSeconds)
         } finally {
             cleanup(pkg)
         }
@@ -275,10 +277,8 @@ class FloatingIslandCertificationTest {
         }
     }
 
-    /** C2: app com limite de shorts + limite longo ZERADO → vídeo longo não tem limite próprio... mas tem individual.
-     *  Nesse caso cai no timer individual (fallback), então deve rodar com o tempo individual. */
     @Test
-    fun longVideoFallsBackToIndividualTimerWhenLongLimitIsZero() = runBlocking {
+    fun longVideoIsFreeWhenOnlyShortsAreLimited() = runBlocking {
         val pkg = "com.cert.long.fallback"
         app.repository.insertOrUpdateApp(
             RestrictedAppEntity(
@@ -295,8 +295,9 @@ class FloatingIslandCertificationTest {
         awaitMonitored(pkg)
         try {
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false, isVideoActive = true)
-            val state = awaitState { it.isRunning && it.packageName == pkg && !it.isShortVideo }
-            assertEquals(1200L, state.remainingSeconds)
+            delay(300)
+            assertFalse(stateFlow().value.isRunning)
+            assertEquals(600L, app.repository.getApp(pkg)!!.shortVideoRemainingSeconds)
         } finally {
             cleanup(pkg)
         }
@@ -349,15 +350,15 @@ class FloatingIslandCertificationTest {
         }
     }
 
-    /** D3: feed (sem vídeo) → vídeo curto: timer contínuo, SEM pausa/zeramento. */
+
     @Test
-    fun feedToShortVideoTransitionKeepsTimerRunning() = runBlocking {
+    fun feedToShortVideoStartsShortQuota() = runBlocking {
         val pkg = "com.cert.feed.to.short"
         insertDualVideoApp(pkg)
         awaitMonitored(pkg)
         try {
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false, isVideoActive = false)
-            awaitState { it.isRunning && it.packageName == pkg }
+            assertFalse(stateFlow().value.isRunning)
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = true, isVideoActive = true)
             val state = awaitState { it.isRunning && it.isShortVideo && it.packageName == pkg }
             assertEquals("Transição feed→short não deve resetar o timer", 600L, state.remainingSeconds)
@@ -378,14 +379,33 @@ class FloatingIslandCertificationTest {
         awaitMonitored(pkg)
         try {
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = true, isVideoActive = true)
-            // Entrada com saldo 0 → triggerBlockScreen (BlockedActivity) + stopTimer, sem sessão ativa.
-            awaitState { !it.isRunning }
-            val started = awaitStartedActivity()
-            assertEquals(BlockedActivity::class.java.name, started.component?.className)
-            assertEquals(true, started.getBooleanExtra(BlockedActivity.EXTRA_IS_DEPLETED_LIMIT, false))
+            awaitState { it.isBlocked && it.packageName == pkg }
+            assertFalse(AppBlockEnforcer.isAppDepleted(pkg))
+            assertFalse(LockInVpnManager.depletedPackages.value.contains(pkg))
+            assertNull(shadowOf(app).nextStartedActivity)
         } finally {
             cleanup(pkg)
         }
+    }
+
+    @Test fun exhaustingShortsPreservesTheLongPlayerAndUnrestrictedApps() = runBlocking {
+        val pkg = "com.google.android.youtube"
+        insertDualVideoApp(pkg, shortRemaining = 1L, longRemaining = 2400L, shortLimitMinutes = 20, longLimitMinutes = 40)
+        awaitMonitored(pkg)
+        try {
+            LimitTimerManager.onAppForegroundChanged(app, pkg, true)
+            awaitState { it.isRunning && it.isShortVideo }
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2))
+            awaitState { it.isBlocked && it.isShortVideo }
+            LimitTimerManager.onAppForegroundChanged(app, pkg, false)
+            val longState = awaitState { it.isRunning && !it.isShortVideo }
+            assertEquals(2400L, longState.remainingSeconds)
+            assertEquals(0L, app.repository.getApp(pkg)!!.shortVideoRemainingSeconds)
+            assertFalse(AppBlockEnforcer.isAppDepleted(pkg))
+            LimitTimerManager.onAppForegroundChanged(app, "com.whatsapp", false)
+            assertFalse(stateFlow().value.isRunning)
+            assertNull(shadowOf(app).nextStartedActivity)
+        } finally { cleanup(pkg) }
     }
 
     /** E2: vídeo longo com tempo esgotado (limite configurado, saldo 0) → bloqueio imediato. */
@@ -396,10 +416,10 @@ class FloatingIslandCertificationTest {
         awaitMonitored(pkg)
         try {
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false, isVideoActive = true)
-            awaitState { !it.isRunning }
-            val started = awaitStartedActivity()
-            assertEquals(BlockedActivity::class.java.name, started.component?.className)
-            assertEquals(true, started.getBooleanExtra(BlockedActivity.EXTRA_IS_DEPLETED_LIMIT, false))
+            awaitState { it.isBlocked && it.packageName == pkg }
+            assertFalse(AppBlockEnforcer.isAppDepleted(pkg))
+            assertFalse(LockInVpnManager.depletedPackages.value.contains(pkg))
+            assertNull(shadowOf(app).nextStartedActivity)
         } finally {
             cleanup(pkg)
         }

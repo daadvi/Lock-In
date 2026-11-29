@@ -1,71 +1,46 @@
 package com.example.service
 
 import android.content.Context
-import android.content.SharedPreferences
-import android.os.SystemClock
-import android.util.Log
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * BankingSecurityHelper
- *
- * Provides comprehensive isolation, whitelisting and protection for banking,
- * fintech, payment, and investment applications.
- *
- * Ensures Lock In's Accessibility Service never inspects, queries, or interferes
- * with sensitive banking windows, preventing security SDKs (Kaspersky, AppGuardian,
- * ThreatMetrix, Shield) from flagging Lock In as a suspicious overlay/sideloaded RAT.
- */
 object BankingSecurityHelper {
-
-    private const val TAG = "BankingSecurityHelper"
-    private const val PREFS_NAME = "lock_in_banking_security_prefs"
-    private const val KEY_PAUSE_UNTIL = "banking_pause_until_epoch"
-    private const val KEY_RESTORE_REQUIRED = "accessibility_restore_required"
-    private val _restoreRequired = MutableStateFlow(false)
-    val restoreRequired: StateFlow<Boolean> = _restoreRequired.asStateFlow()
-
-    @Volatile
-    private var pauseUntilEpoch: Long = 0L
-    private val pauseHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
-    private var resumeTask: Runnable? = null
-
-    private fun scheduleResume(context: Context) {
-        resumeTask?.let { pauseHandler.removeCallbacks(it) }
-        val remaining = pauseUntilEpoch - System.currentTimeMillis()
-        if (remaining <= 0L) return
-        val app = context.applicationContext
-        resumeTask = Runnable { resumeProtectionImmediately(app) }.also {
-            pauseHandler.postDelayed(it, remaining)
-        }
-    }
-
-    @Volatile
-    internal var bankingInForeground: Boolean = false
+    private val handler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+    @Volatile internal var bankingInForeground = false
         private set
+    @Volatile private var resumeTask: Runnable? = null
 
-    fun shouldSuspendProtection(): Boolean = bankingInForeground || isBankingProtectionPaused()
+    fun shouldSuspendProtection() = bankingInForeground || resumeTask != null
 
-    fun onForegroundChanged(context: Context, packageName: String) {
+    @Synchronized fun onForegroundChanged(context: Context, packageName: String) {
         if (packageName == "android" || packageName.contains("systemui") ||
             packageName.contains("inputmethod") || packageName.contains("keyboard")) return
         val banking = isBankingOrFinancialApp(packageName)
         if (banking == bankingInForeground) return
-        bankingInForeground = banking
+        val app = context.applicationContext
         if (banking) {
-            LimitTimerManager.stopTimer(context)
-            context.stopService(android.content.Intent(context, FloatingIslandService::class.java))
-            LockInVpnManager.stopVpn(context)
-        } else if (!shouldSuspendProtection() && LockInVpnManager.isVpnEnabled.value &&
-            !LockInVpnManager.isPermissionRequired(context)) {
-            LockInVpnManager.startVpn(context)
+            bankingInForeground = true
+            resumeTask?.let { handler.removeCallbacks(it) }
+            resumeTask = null
+            LockInAccessibilityService.instance?.setBankingIsolationMode(true)
+            LimitTimerManager.stopTimer(app)
+            app.stopService(android.content.Intent(app, FloatingIslandService::class.java))
+            LockInVpnManager.stopVpn(app)
+        } else {
+            val task = object : Runnable {
+                override fun run() = synchronized(this@BankingSecurityHelper) {
+                    if (resumeTask !== this || bankingInForeground) return@synchronized
+                    resumeTask = null
+                    LockInAccessibilityService.instance?.setBankingIsolationMode(false)
+                    LockInAccessibilityService.instance?.recheckForeground()
+                    if (LockInVpnManager.isVpnEnabled.value && !LockInVpnManager.isPermissionRequired(app)) {
+                        LockInVpnManager.startVpn(app)
+                    }
+                }
+            }
+            resumeTask = task
+            bankingInForeground = false
+            handler.postDelayed(task, 8000L)
         }
     }
-
-    private val _isPausedFlow = MutableStateFlow(false)
-    val isPausedFlow: StateFlow<Boolean> = _isPausedFlow.asStateFlow()
 
     /**
      * Comprehensive registry of Brazilian and major international banking / fintech packages.
@@ -170,20 +145,13 @@ object BankingSecurityHelper {
         "br.gov.meugovbr"
     )
 
-    fun init(context: Context) {
+    @Synchronized fun init(context: Context) {
+        resumeTask?.let { handler.removeCallbacks(it) }
+        resumeTask = null
         bankingInForeground = false
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        pauseUntilEpoch = prefs.getLong(KEY_PAUSE_UNTIL, 0L)
-        _restoreRequired.value = prefs.getBoolean(KEY_RESTORE_REQUIRED, false)
-        updatePauseState()
-        scheduleResume(context)
-    }
-
-    private fun updatePauseState(): Boolean {
-        val now = System.currentTimeMillis()
-        val paused = _restoreRequired.value || now < pauseUntilEpoch
-        _isPausedFlow.value = paused
-        return paused
+        // Discard manual-pause flags saved by older versions.
+        context.getSharedPreferences("lock_in_banking_security_prefs", Context.MODE_PRIVATE)
+            .edit().remove("banking_pause_until_epoch").remove("accessibility_restore_required").apply()
     }
 
     /**
@@ -239,121 +207,6 @@ object BankingSecurityHelper {
         }
 
         return false
-    }
-
-    /**
-     * Returns true if banking protection pause is currently active.
-     */
-    fun isBankingProtectionPaused(): Boolean {
-        return updatePauseState()
-    }
-
-    /**
-     * Temporarily pauses accessibility/monitoring to allow seamless, uninterrupted banking access.
-     */
-    fun pauseForBankingAccess(context: Context, durationMinutes: Int = 10) {
-        val until = System.currentTimeMillis() + (durationMinutes * 60 * 1000L)
-        pauseUntilEpoch = until
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putLong(KEY_PAUSE_UNTIL, until).apply()
-        _isPausedFlow.value = true
-        scheduleResume(context)
-        LimitTimerManager.stopTimer(context)
-
-        // 1. Isolate Accessibility Service so bank anti-fraud scanner sees zero inspection capability
-        LockInAccessibilityService.instance?.setBankingIsolationMode(true)
-
-        // 2. Hide any active Floating Island overlay so bank detects no overlay window
-        context.stopService(android.content.Intent(context, FloatingIslandService::class.java))
-
-        // 3. Temporarily stop VPN if running to avoid bank VPN detection
-        try {
-            LockInVpnManager.stopVpn(context)
-        } catch (_: Exception) {}
-
-        Log.i(TAG, "Banking pause activated for $durationMinutes minutes (until $until)")
-    }
-
-    fun disableAccessibilityForBanking(context: Context) {
-        _restoreRequired.value = true
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_RESTORE_REQUIRED, true).apply()
-        pauseForBankingAccess(context, 0)
-        LockInAccessibilityService.instance?.disableSelf()
-    }
-
-    internal fun onAccessibilityRestored(context: Context) {
-        if (!_restoreRequired.value) return
-        _restoreRequired.value = false
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_RESTORE_REQUIRED, false).apply()
-        resumeProtectionImmediately(context)
-    }
-
-    /**
-     * Resumes protection immediately.
-     */
-    fun resumeProtectionImmediately(context: Context) {
-        if (_restoreRequired.value) {
-            com.example.util.AndroidPermissionAccess(context).open(com.example.util.AppPermission.ACCESSIBILITY)
-            return
-        }
-        resumeTask?.let { pauseHandler.removeCallbacks(it) }
-        resumeTask = null
-        pauseUntilEpoch = 0L
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putLong(KEY_PAUSE_UNTIL, 0L).apply()
-        _isPausedFlow.value = false
-
-        // 1. Restore standard Accessibility Service monitoring
-        LockInAccessibilityService.instance?.setBankingIsolationMode(false)
-        LockInAccessibilityService.instance?.recheckForeground()
-
-        // 2. Restore VPN if it was previously enabled
-        try {
-            if (LockInVpnManager.isVpnEnabled.value && !LockInVpnManager.isVpnRunning.value) {
-                LockInVpnManager.startVpn(context)
-            }
-        } catch (_: Exception) {}
-
-        Log.i(TAG, "Banking pause cleared. Full protection active.")
-    }
-
-    /**
-     * Checks if Caixa Econômica Federal (main app or Caixa Tem) is installed on device.
-     */
-    fun isCaixaInstalled(context: Context): Boolean {
-        val pm = context.packageManager
-        val caixaPackages = listOf(
-            "br.com.gabba.Caixa",
-            "br.com.gabba.caixa",
-            "br.gov.caixa.tem",
-            "br.gov.caixa.atendimentocidadao",
-            "br.gov.caixa.fgts.trabalhador"
-        )
-        for (pkg in caixaPackages) {
-            try {
-                pm.getPackageInfo(pkg, 0)
-                return true
-            } catch (_: Exception) {}
-        }
-        return false
-    }
-
-    /**
-     * Checks if USB Debugging / Developer Options are enabled, which causes Caixa
-     * to immediately block user logins on Android.
-     */
-    fun isUsbDebuggingEnabled(context: Context): Boolean {
-        return try {
-            android.provider.Settings.Global.getInt(
-                context.contentResolver,
-                android.provider.Settings.Global.ADB_ENABLED,
-                0
-            ) == 1
-        } catch (_: Exception) {
-            false
-        }
     }
 
     /**

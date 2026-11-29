@@ -117,7 +117,7 @@ object AppWebsiteMapper {
             val matchingWebsite = existingWebsites.firstOrNull { it.domain.equals(primaryDomain, ignoreCase = true) }
             val limitM = app.totalLimitMinutes
             val remainingSec = app.totalAvailableSeconds
-            val isBlocked = app.isBlocked || app.isLimitDepleted
+            val isBlocked = app.useAbsoluteTime && app.isLimitDepleted
 
             if (matchingWebsite != null) {
                 val updated = matchingWebsite.copy(

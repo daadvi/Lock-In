@@ -19,9 +19,6 @@ object AppBlockEnforcer {
     @Volatile
     private var depletedAppsMap: Map<String, String> = emptyMap()
 
-    // Thread-safe set of package names whose limits were depleted today (persists even if user attempts to deselect/unlimit)
-    private val depletedTodayPackages = java.util.Collections.synchronizedSet(mutableSetOf<String>())
-
     @Volatile
     private var lastBlockTriggerEpoch: Long = 0L
 
@@ -48,21 +45,10 @@ object AppBlockEnforcer {
         }
     }
 
-    private fun recomputeDepletedMap() {
+    @Synchronized private fun recomputeDepletedMap() {
         val map = mutableMapOf<String, String>()
         for (app in currentAppsList) {
-            val isDepletedNow = app.isLimitDepleted
-
-            if (isDepletedNow) {
-                depletedTodayPackages.add(app.packageName)
-            } else if (app.isLimited && app.totalAvailableSeconds > 0L) {
-                // Restored positively by reset or trust unlock
-                depletedTodayPackages.remove(app.packageName)
-            }
-
-            // An app is in the depleted block map if it's currently limited & depleted,
-            // OR if its limit was depleted today and has not been legitimately reset/unlocked
-            if (isDepletedNow || (depletedTodayPackages.contains(app.packageName) && app.individualRemainingSeconds <= 0L)) {
+            if (app.useAbsoluteTime && app.isLimitDepleted) {
                 map[app.packageName] = app.appName
             }
         }
@@ -87,14 +73,7 @@ object AppBlockEnforcer {
         Log.d(TAG, "Updated depleted apps count: ${map.size} -> ${map.keys}")
     }
 
-    fun markAppDepleted(packageName: String) {
-        if (packageName.isBlank()) return
-        depletedTodayPackages.add(packageName)
-        recomputeDepletedMap()
-    }
-
     fun clearDepletedForPackage(packageName: String) {
-        depletedTodayPackages.remove(packageName)
         try {
             LockInApplication.instance?.let { LockInVpnManager.clearDepletedApp(it, packageName) }
         } catch (_: Exception) {}
@@ -102,7 +81,6 @@ object AppBlockEnforcer {
     }
 
     fun clearAllDepletedForToday() {
-        depletedTodayPackages.clear()
         try {
             LockInApplication.instance?.let { LockInVpnManager.clearAllDepletedApps(it) }
         } catch (_: Exception) {}
@@ -124,7 +102,7 @@ object AppBlockEnforcer {
             lower == "com.android.packageinstaller" || lower.contains("keyboard") || lower.contains("inputmethod")) {
             return false
         }
-        return depletedAppsMap.containsKey(packageName) || depletedTodayPackages.contains(packageName)
+        return depletedAppsMap.containsKey(packageName)
     }
 
     fun isAppMonitored(packageName: String): Boolean {

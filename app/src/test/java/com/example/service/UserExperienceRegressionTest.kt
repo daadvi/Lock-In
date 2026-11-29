@@ -17,9 +17,7 @@ class UserExperienceRegressionTest {
     private val app get() = LockInApplication.instance
 
     @After fun restore() {
-        BankingSecurityHelper.onAccessibilityRestored(app)
-        BankingSecurityHelper.resumeProtectionImmediately(app)
-        BankingSecurityHelper.onForegroundChanged(app, app.packageName)
+        BankingSecurityHelper.init(app)
     }
 
     @Test fun financialForegroundSuppressesEveryLockEntryPoint() {
@@ -36,6 +34,7 @@ class UserExperienceRegressionTest {
             assertFalse(AppBlockEnforcer.isAppDepleted(pkg))
         }
         BankingSecurityHelper.onForegroundChanged(app, app.packageName)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(8))
         assertFalse(BankingSecurityHelper.shouldSuspendProtection())
     }
 
@@ -67,7 +66,6 @@ class UserExperienceRegressionTest {
             "test.absolute", "Test", useAbsoluteTime = true,
             individualRemainingSeconds = 120L, shortVideoRemainingSeconds = 0L)
         AppBlockEnforcer.updateDepletedList(listOf(entity))
-        AppBlockEnforcer.markAppDepleted(entity.packageName)
         assertFalse(AppBlockEnforcer.isAppDepleted(entity.packageName))
         assertFalse(LockInVpnManager.depletedPackages.value.contains(entity.packageName))
         AppBlockEnforcer.updateDepletedList(emptyList())
@@ -125,27 +123,29 @@ class UserExperienceRegressionTest {
         }
     }
 
-    @Test fun temporaryBankingPauseRestoresMonitoringWithoutOpeningAnActivity() {
-        BankingSecurityHelper.pauseForBankingAccess(app, 1)
-        assertTrue(BankingSecurityHelper.isBankingProtectionPaused())
-        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMinutes(1))
-        assertFalse(BankingSecurityHelper.isBankingProtectionPaused())
+    @Test fun returningForPixRestartsTheGracePeriodOnlyAfterLeavingAgain() {
+        val clock = shadowOf(android.os.Looper.getMainLooper())
+        BankingSecurityHelper.onForegroundChanged(app, "com.nu.production")
+        BankingSecurityHelper.onForegroundChanged(app, "com.whatsapp")
+        clock.idleFor(java.time.Duration.ofSeconds(6))
+        assertTrue(BankingSecurityHelper.shouldSuspendProtection())
+        BankingSecurityHelper.onForegroundChanged(app, "com.nu.production")
+        clock.idleFor(java.time.Duration.ofSeconds(12))
+        assertTrue(BankingSecurityHelper.shouldSuspendProtection())
+        BankingSecurityHelper.onForegroundChanged(app, "com.whatsapp")
+        clock.idleFor(java.time.Duration.ofSeconds(7))
+        assertTrue(BankingSecurityHelper.shouldSuspendProtection())
+        clock.idleFor(java.time.Duration.ofSeconds(1))
+        assertFalse(BankingSecurityHelper.shouldSuspendProtection())
         assertNull(shadowOf(app).nextStartedActivity)
     }
 
-    @Test fun realBankingPausePersistsUntilUserRestoresAccessibility() {
-        BankingSecurityHelper.disableAccessibilityForBanking(app)
-        assertTrue(BankingSecurityHelper.restoreRequired.value)
-        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofHours(1))
+    @Test fun obsoleteManualPauseDoesNotPersistIntoAutomaticBankHandling() {
+        val prefs = app.getSharedPreferences("lock_in_banking_security_prefs", 0)
+        prefs.edit().putBoolean("accessibility_restore_required", true).apply()
         BankingSecurityHelper.init(app)
-        assertTrue(BankingSecurityHelper.isBankingProtectionPaused())
-        BankingSecurityHelper.resumeProtectionImmediately(app)
-        assertTrue(BankingSecurityHelper.isBankingProtectionPaused())
-        assertEquals("android.settings.ACCESSIBILITY_DETAILS_SETTINGS", shadowOf(app).nextStartedActivity.action)
-        BankingSecurityHelper.onAccessibilityRestored(app)
-        assertFalse(BankingSecurityHelper.restoreRequired.value)
-        assertFalse(BankingSecurityHelper.isBankingProtectionPaused())
-        assertNull(shadowOf(app).nextStartedActivity)
+        assertFalse(BankingSecurityHelper.shouldSuspendProtection())
+        assertFalse(prefs.contains("accessibility_restore_required"))
     }
 
     @Test fun repairsGeneratedWebsiteWithoutDeletingManualRestrictions() = kotlinx.coroutines.runBlocking {

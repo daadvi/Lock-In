@@ -159,7 +159,6 @@ fun SettingsScreen(
     var showDeviceAdminDialog by remember { mutableStateOf(false) }
     var showAccountSyncDialog by remember { mutableStateOf(false) }
     var showXiaomiDialog by remember { mutableStateOf(false) }
-    var showBankingSecurityDialog by remember { mutableStateOf(false) }
     var showChangeLockLevelDialog by remember { mutableStateOf(false) }
     var showAbsoluteBlockDialog by remember { mutableStateOf(false) }
     var pendingAbsoluteBlockEnable by remember { mutableStateOf(false) }
@@ -194,7 +193,6 @@ fun SettingsScreen(
     }
 
     val gridState = rememberLazyGridState()
-    val isBankingPaused by com.example.service.BankingSecurityHelper.isPausedFlow.collectAsStateWithLifecycle()
     val isVpnRunning by LockInVpnManager.isVpnRunning.collectAsStateWithLifecycle()
     val vpnBlockedCount by LockInVpnManager.blockedDnsCount.collectAsStateWithLifecycle()
     var isDeviceAdminActive by remember { mutableStateOf(DeviceAdminManager.isDeviceAdminActive(context)) }
@@ -251,8 +249,6 @@ fun SettingsScreen(
                 target = "permissions", onClick = onNavigateToPermissions),
             SettingsTile("reset", "Tempo de reset", "Quando liberar e reiniciar o limite do aparelho.", Icons.Default.Sync,
                 target = "reset", onClick = onNavigateToResetSettings),
-            SettingsTile("banking", "Apps bancários", if (isBankingPaused) "Modo banco pausado." else "Compatibilidade e pausa da proteção.", Icons.Default.AccountBalance,
-                onClick = { showBankingSecurityDialog = true }),
             SettingsTile("background", "Manter app ativo", detectedProfile.family.displayName + " • Bateria e início automático.", Icons.Default.PhoneAndroid,
                 onClick = { showXiaomiDialog = true })
         ),
@@ -340,13 +336,6 @@ fun SettingsScreen(
         JuanPabloSpecialThanksDialog(
             accentColor = accentColor,
             onDismiss = { showJuanPabloDialog = false }
-        )
-    }
-
-    if (showBankingSecurityDialog) {
-        BankingSecurityDialog(
-            accentColor = accentColor,
-            onDismiss = { showBankingSecurityDialog = false }
         )
     }
 
@@ -1129,272 +1118,6 @@ private fun DeviceAdminStatusDialog(
 // -------------------------------------------------------------------------
 // DIALOG: SEGURANÇA E ISENÇÃO DE APPS BANCÁRIOS
 // -------------------------------------------------------------------------
-@Composable
-private fun BankingSecurityDialog(
-    accentColor: Color,
-    onDismiss: () -> Unit
-) {
-    val context = LocalContext.current
-    val isDark = LocalIsDarkTheme.current
-    val isPaused by com.example.service.BankingSecurityHelper.isPausedFlow.collectAsStateWithLifecycle()
-    val restoreRequired by com.example.service.BankingSecurityHelper.restoreRequired.collectAsStateWithLifecycle()
-    var confirmBankingPause by remember { mutableStateOf(false) }
-    if (confirmBankingPause) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { confirmBankingPause = false },
-            title = { Text("Pausar proteção para usar o banco?") },
-            text = { Text("Isso desliga a acessibilidade do Lock-In, os limites de apps, a ilha flutuante e a VPN. A proteção não volta sozinha: depois de usar o banco, reative a acessibilidade nas configurações do Android.") },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    confirmBankingPause = false
-                    com.example.service.BankingSecurityHelper.disableAccessibilityForBanking(context)
-                }) { Text("PAUSAR PROTEÇÃO") }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmBankingPause = false }) { Text("CANCELAR") }
-            }
-        )
-    }
-    val isCaixaDetected = remember { com.example.service.BankingSecurityHelper.isCaixaInstalled(context) }
-    val isUsbDebugging = remember { com.example.service.BankingSecurityHelper.isUsbDebuggingEnabled(context) }
-
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val dialogBorder = if (isDark) Color(0xFF2E2E34) else Color(0xFFE2E2E6)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val bodyColor = if (isDark) Color(0xFFC7C7CF) else Color(0xFF4A4A52)
-    val cardBoxBg = if (isDark) Color(0xFF222226) else Color(0xFFF4F4F6)
-
-    Dialog(onDismissRequest = onDismiss) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(18.dp))
-                .padding(20.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF10B981).copy(alpha = 0.15f))
-                            .border(1.dp, Color(0xFF10B981).copy(alpha = 0.4f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Shield,
-                            contentDescription = null,
-                            tint = Color(0xFF10B981),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "CENTRAL DE SEGURANÇA BANCÁRIA",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
-                            color = titleColor
-                        )
-                        Text(
-                            text = if (isPaused) "PROTEÇÃO PAUSADA" else "COMPATIBILIDADE COM BANCOS",
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isPaused) Color(0xFFFF9800) else Color(0xFF10B981)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // CARD ESPECÍFICO DA CAIXA ECONÔMICA FEDERAL
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (isDark) Color(0xFF1E2838) else Color(0xFFEFF6FF))
-                        .border(1.2.dp, Color(0xFF3B82F6), RoundedCornerShape(12.dp))
-                        .padding(12.dp)
-                ) {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = "🏦", fontSize = 16.sp)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "DIAGNÓSTICO: BANCO CAIXA",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Monospace,
-                                color = Color(0xFF3B82F6)
-                            )
-                            Spacer(modifier = Modifier.weight(1f))
-                            Box(
-                                modifier = Modifier
-                                    .background(Color(0xFF10B981).copy(alpha = 0.2f), RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = if (isCaixaDetected) "DETECTADO" else "NÃO DETECTADO",
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF10B981)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "Os apps conhecidos da Caixa estão isentos dos limites. Se aparecer um aviso de segurança, pause a acessibilidade abaixo e siga as orientações do próprio banco.",
-                            fontSize = 10.sp,
-                            color = bodyColor,
-                            lineHeight = 14.sp
-                        )
-                    }
-                }
-
-                // ALERTA DE DEPURAÇÃO USB (CAUSA PRINCIPAL DE ERRO NA CAIXA)
-                if (isUsbDebugging) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFFEF4444).copy(alpha = 0.12f))
-                            .border(1.dp, Color(0xFFEF4444), RoundedCornerShape(10.dp))
-                            .padding(10.dp)
-                    ) {
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Security, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "DEPURAÇÃO USB ATIVA",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color(0xFFEF4444)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "Se o aviso do banco mencionar depuração USB, desative-a nas configurações do Android e siga as orientações do próprio banco.",
-                                fontSize = 9.5.sp,
-                                color = bodyColor,
-                                lineHeight = 13.5.sp
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Button(
-                                onClick = {
-                                    try {
-                                        val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-                                        context.startActivity(intent)
-                                    } catch (_: Exception) {}
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
-                                shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier.fillMaxWidth().height(32.dp),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                            ) {
-                                Text("DESATIVAR DEPURAÇÃO NAS CONFIGURAÇÕES", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(cardBoxBg)
-                        .padding(12.dp)
-                ) {
-                    Column {
-                        Text(
-                            text = "MOTIVOS DO BLOQUEIO & SOLUÇÕES APLICADAS:",
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
-                            color = Color(0xFF10B981)
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "1. Acessibilidade: o Modo Banco pausa a leitura de telas pelo Lock In. Alguns bancos exigem que o serviço seja desativado nas configurações de acessibilidade do Android; reative-o depois de usar o banco.\n\n" +
-                                   "2. Janela Flutuante (Ilha): o Lock In remove a ilha ao reconhecer um app bancário em primeiro plano.\n\n" +
-                                   "3. Conexão VPN: o Lock In interrompe sua VPN ao reconhecer um app bancário ou durante a pausa. A aceitação depende das regras de cada banco.",
-                            fontSize = 9.5.sp,
-                            color = bodyColor,
-                            lineHeight = 14.sp
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // CONTROLES DE MODO BANCO
-                if (isPaused) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFFF9800).copy(alpha = 0.12f))
-                            .border(1.dp, Color(0xFFFF9800).copy(alpha = 0.4f), RoundedCornerShape(8.dp))
-                            .padding(10.dp)
-                    ) {
-                        Text(
-                            text = if (restoreRequired) "Proteção pausada. Reative a acessibilidade do Lock-In no Android depois de usar o banco." else "Monitoramento pausado temporariamente. Se o banco ainda mostrar um aviso, use a pausa da acessibilidade.",
-                            fontSize = 10.sp,
-                            color = if (isDark) Color(0xFFFFCC80) else Color(0xFFE65100),
-                            lineHeight = 14.sp
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Button(
-                        onClick = {
-                            com.example.service.BankingSecurityHelper.resumeProtectionImmediately(context)
-                            if (!restoreRequired) android.widget.Toast.makeText(context, "Proteção Lock In reativada", android.widget.Toast.LENGTH_SHORT).show()
-                        },
-                        modifier = Modifier.fillMaxWidth().height(42.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor)
-                    ) {
-                        Text(if (restoreRequired) "ABRIR ACESSIBILIDADE NO ANDROID" else "REATIVAR PROTEÇÃO AGORA", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    }
-                }
-                if (!restoreRequired) {
-                    Button(
-                        onClick = { confirmBankingPause = true },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor)
-                    ) {
-                        Text("PAUSAR ACESSIBILIDADE PARA USAR O BANCO", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Button(
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().height(42.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isDark) Color(0xFF2C2C32) else Color(0xFFE4E4E7)
-                    )
-                ) {
-                    Text("FECHAR", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (isDark) Color.White else Color(0xFF18181B))
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun CreditItemRow(
     number: String,

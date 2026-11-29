@@ -131,6 +131,7 @@ class FloatingIslandService : Service() {
                 }
             }
             ACTION_SHOW -> {
+                if (!LimitTimerManager.sessionState.value.isRunning || BankingSecurityHelper.shouldSuspendProtection()) return START_NOT_STICKY
                 if (floatingView == null && Settings.canDrawOverlays(this)) {
                     setupOverlayView()
                 }
@@ -695,7 +696,7 @@ class FloatingIslandService : Service() {
                     if (foregroundPackage != null) {
                         if (foregroundPackage == packageName) {
                             LimitTimerManager.stopTimer(applicationContext)
-                        } else if (BankingSecurityHelper.isBankingOrFinancialApp(foregroundPackage) || BankingSecurityHelper.isBankingProtectionPaused()) {
+                        } else if (BankingSecurityHelper.isBankingOrFinancialApp(foregroundPackage) || BankingSecurityHelper.shouldSuspendProtection()) {
                             // Completely exempt banking applications from floating overlay and monitoring
                             if (floatingView?.visibility == View.VISIBLE) {
                                 scope.launch(Dispatchers.Main) { floatingView?.visibility = View.GONE }
@@ -718,6 +719,7 @@ class FloatingIslandService : Service() {
                             LimitTimerManager.onAppForegroundChanged(
                                 context = applicationContext,
                                 packageName = foregroundPackage,
+                                isVideoActive = isShortVideoPlatform || AppVideoCategoryHelper.hasLongVideosOnly(foregroundPackage),
                                 isShortVideo = isShortVideoPlatform
                             )
                         }

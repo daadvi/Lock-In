@@ -305,7 +305,7 @@ fun VpnShieldDialog(
                                 color = Color(0xFF22C55E)
                             )
                             Text(
-                                text = "Apps financeiros conhecidos são excluídos do túnel. O Lock In pausa a VPN ao reconhecer um banco; alguns bancos também exigem desligar a acessibilidade.",
+                                text = "Apps financeiros conhecidos são excluídos do túnel. A VPN pausa ao abrir um desses apps e volta oito segundos depois da saída. Alguns bancos também verificam os serviços de acessibilidade habilitados.",
                                 fontSize = 10.sp,
                                 color = if (isDarkTheme) Color(0xFFC8E6C9) else Color(0xFF1B5E20)
                             )

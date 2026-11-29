@@ -1014,7 +1014,7 @@ fun AppSelectionScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "O Lock In protege e isenta automaticamente todos os aplicativos bancários e carteiras digitais. Isso impede que os mecanismos de segurança dos bancos (Pix/Fraude) emitam alertas ou bloqueiem seu acesso.",
+                        text = "O Lock In pausa os bloqueios e a VPN ao reconhecer este app. A proteção volta oito segundos depois que você sai. Cada banco aplica suas próprias regras de segurança.",
                         fontSize = 11.5.sp,
                         color = if (isDark) Color(0xFFA1A1AA) else CmfMutedText,
                         textAlign = TextAlign.Center,
