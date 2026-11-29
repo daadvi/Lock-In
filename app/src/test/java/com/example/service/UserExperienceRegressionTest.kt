@@ -71,6 +71,15 @@ class UserExperienceRegressionTest {
         AppBlockEnforcer.updateDepletedList(emptyList())
     }
 
+    @Test fun exhaustedXDoesNotBlockNetflixOrAnUnrelatedChatDomain() {
+        LockInVpnManager.registerDepletedApp(app, "com.twitter.android")
+        try {
+            assertTrue(LockInVpnService.isDomainBelongingToDepletedApp("media.twimg.com"))
+            assertFalse(LockInVpnService.isDomainBelongingToDepletedApp("netflix.com"))
+            assertFalse(LockInVpnService.isDomainBelongingToDepletedApp("x.com.chat.example"))
+        } finally { LockInVpnManager.clearDepletedApp(app, "com.twitter.android") }
+    }
+
     @Test fun contentNoiseDoesNotChangeFinancialForeground() {
         val service = LockInAccessibilityService()
         val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED).apply {

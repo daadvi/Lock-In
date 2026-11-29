@@ -195,6 +195,7 @@ class LockInAccessibilityService : AccessibilityService() {
         try {
             val eventType = event.eventType
             if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) lastBrowserPackage = null
+            if (getSystemService(android.os.PowerManager::class.java)?.isInteractive == false) return
 
         // 1. Ignore scroll, hover, notification and gesture noise
         val isClick = eventType == AccessibilityEvent.TYPE_VIEW_CLICKED
@@ -885,6 +886,14 @@ class LockInAccessibilityService : AccessibilityService() {
             return VideoPlaybackState(isShortVideo = true, isVideoActive = true)
         }
 
+        fun visiblePlayer(id: String): Boolean {
+            if (!scanBudget.tryAcquire()) return false
+            val nodes = root.findAccessibilityNodeInfosByViewId("${root.packageName}:id/$id").orEmpty()
+            return try { nodes.any { it.isVisibleToUser } } finally { nodes.forEach { it.recycle() } }
+        }
+        if (visiblePlayer("reel_player_page_container") || visiblePlayer("reel_watch_player")) {
+            return VideoPlaybackState(isShortVideo = true, isVideoActive = true)
+        }
         var hasMiniplayer = false
         var hasShortsContainer = false
         var hasLongControls = false
@@ -1665,6 +1674,7 @@ class LockInAccessibilityService : AccessibilityService() {
             val now = android.os.SystemClock.uptimeMillis()
             if (now - lastFormatExit < 900L) return@post
             scanBudget.reset()
+            lastBrowserPackage = null
             val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
             val state = try {
                 detectVideoPlaybackState(event, pkg, detectBrowserRawUrl(pkg, System.currentTimeMillis()), System.currentTimeMillis())

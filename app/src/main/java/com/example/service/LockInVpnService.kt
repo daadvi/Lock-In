@@ -96,20 +96,20 @@ class LockInVpnService : VpnService() {
             val depleted = LockInVpnManager.depletedPackages.value
             if (depleted.isEmpty()) return false
 
-            val lower = domain.lowercase()
-            for (pkg in depleted) {
-                when {
-                    pkg.contains("instagram") && (lower.contains("instagram") || lower.contains("cdninstagram")) -> return true
-                    pkg.contains("tiktok") && (lower.contains("tiktok") || lower.contains("byteoversea") || lower.contains("ibytedtos")) -> return true
-                    (pkg.contains("kwai") || pkg.contains("kuaishou")) && (lower.contains("kwai") || lower.contains("kuaishou")) -> return true
-                    pkg.contains("youtube") && (lower.contains("youtube") || lower.contains("googlevideo") || lower.contains("ytimg")) -> return true
-                    pkg.contains("twitter") && (lower.contains("twitter") || lower.contains("twimg") || lower.contains("x.com")) -> return true
-                    pkg.contains("pinterest") && (lower.contains("pinterest") || lower.contains("pinimg")) -> return true
-                    pkg.contains("facebook") && (lower.contains("facebook") || lower.contains("fbcdn")) -> return true
-                    pkg.contains("reddit") && (lower.contains("reddit") || lower.contains("redditmedia")) -> return true
+            val host = domain.lowercase().trimEnd('.')
+            return depleted.any { pkg ->
+                val domains = com.example.util.AppWebsiteMapper.domainMapSnapshot()[pkg].orEmpty()
+                val media = when (pkg) {
+                    "com.google.android.youtube" -> listOf("googlevideo.com", "ytimg.com")
+                    "com.instagram.android" -> listOf("cdninstagram.com")
+                    "com.twitter.android" -> listOf("twimg.com")
+                    "com.pinterest" -> listOf("pinimg.com")
+                    "com.facebook.katana", "com.facebook.lite" -> listOf("fbcdn.net")
+                    "com.ss.android.ugc.trill", "com.zhiliaoapp.musically" -> listOf("byteoversea.com", "ibytedtos.com")
+                    else -> emptyList()
                 }
+                (domains + media).any { host == it || host.endsWith(".$it") }
             }
-            return false
         }
     }
 

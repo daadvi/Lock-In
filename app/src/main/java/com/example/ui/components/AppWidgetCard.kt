@@ -58,7 +58,7 @@ fun AppWidgetCard(
     } else {
         String.format("%02d:%02d", remainingMins, remainingSecs)
     }
-    val isZero = app.isLimitDepleted || app.isBlocked || (totalSecs <= 0 && app.totalLimitMinutes > 0)
+    val isZero = app.isLimitDepleted
     val isDark = LocalIsDarkTheme.current
     val targetProgress = (totalSecs.toFloat() / totalLimitSecs).coerceIn(0f, 1f)
     val animatedProgress by animateFloatAsState(

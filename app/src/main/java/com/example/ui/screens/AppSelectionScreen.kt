@@ -471,15 +471,7 @@ fun AppSelectionScreen(
                             val isSelected = existingEntity?.isLimited == true
                             val groupForApp = appGroups.firstOrNull { it.containsPackage(appItem.packageName) }
                             val isDepleted = com.example.service.AppBlockEnforcer.isAppDepleted(appItem.packageName) ||
-                                    (existingEntity != null && (
-                                        existingEntity.isLimitDepleted ||
-                                        existingEntity.isBlocked ||
-                                        (existingEntity.isLimited && existingEntity.totalLimitMinutes > 0 && (
-                                            (existingEntity.useAbsoluteTime && existingEntity.individualRemainingSeconds <= 0L) ||
-                                            (existingEntity.limitShortVideosOnly && existingEntity.shortVideoRemainingSeconds <= 0L) ||
-                                            (!existingEntity.useAbsoluteTime && !existingEntity.limitShortVideosOnly && (existingEntity.shortVideoRemainingSeconds <= 0L || existingEntity.longVideoRemainingSeconds <= 0L))
-                                        ))
-                                    ))
+                                    existingEntity?.isLimitDepleted == true
 
                             AppItemRow(
                                 item = appItem,

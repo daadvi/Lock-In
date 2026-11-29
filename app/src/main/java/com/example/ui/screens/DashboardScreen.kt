@@ -818,7 +818,7 @@ fun DashboardScreen(
                                         app = app,
                                         accentColor = accentColor,
                                         onClick = {
-                                            if (app.isBlocked || app.individualRemainingSeconds <= 0 || app.isLimitDepleted) {
+                                            if (app.isLimitDepleted) {
                                                 blockedAppForUnlock = app
                                             } else if (app.isUsageInProgress) {
                                                 inProgressAppNotice = app

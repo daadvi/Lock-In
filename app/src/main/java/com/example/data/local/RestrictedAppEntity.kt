@@ -56,7 +56,7 @@ data class RestrictedAppEntity(
         get() {
             if (!isLimited) return false
             if (totalLimitMinutes <= 0) return false
-            if (isBlocked) return true
+            if (useAbsoluteTime && isBlocked) return true
             return if (useAbsoluteTime) {
                 individualLimitMinutes > 0 && individualRemainingSeconds <= 0L
             } else {
