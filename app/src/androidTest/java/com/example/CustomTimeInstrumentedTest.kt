@@ -16,6 +16,33 @@ import org.junit.runner.RunWith
 class CustomTimeInstrumentedTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun blockingRoutineCanSelectGamesAndExcludesFinancialApps() {
+        val game = com.example.ui.screens.SelectableApp("test.fixture.game", "Game QA", true)
+        val bank = com.example.ui.screens.SelectableApp("com.nu.production", "Bank QA", false)
+        var selected: List<String>? = null
+        compose.setContent { LockInTheme {
+            com.example.ui.screens.AppExceptionPickerDialog(
+                listOf(game, bank), androidx.compose.ui.graphics.Color(0xFFFF5500), {}, {},
+                forBlocking = true, onConfirmMultiple = { selected = it })
+        } }
+        compose.onNodeWithText("Bank QA").assertDoesNotExist()
+        compose.onNodeWithText("Game QA").performClick()
+        compose.onNodeWithTag("multi_app_picker_confirm").assertIsEnabled().performClick()
+        compose.runOnIdle { assertEquals(listOf(game.packageName), selected) }
+    }
+
+    @Test fun focusExceptionsStillRejectGames() {
+        var selected: String? = null
+        compose.setContent { LockInTheme {
+            com.example.ui.screens.AppExceptionPickerDialog(
+                listOf(com.example.ui.screens.SelectableApp("test.fixture.game", "Game QA", true)),
+                androidx.compose.ui.graphics.Color(0xFFFF5500), {}, { selected = it })
+        } }
+        compose.onNodeWithText("Game QA").performClick()
+        compose.onNodeWithText("PROIBIDO").assertExists()
+        compose.runOnIdle { assertEquals(null, selected) }
+    }
+
     @Test fun nonVideoAppSavesTypedLimit() {
         val app = LockInApplication.instance
         val configured = kotlinx.coroutines.runBlocking { app.repository.getAllAppsList().map { it.packageName }.toSet() }

@@ -1244,7 +1244,7 @@ fun FocusTimeScreen(
                     showAppPickerToCreateRoutine = false
                     showCreateRoutineDialog = true
                 },
-                allowMultiple = true,
+                forBlocking = true,
                 onConfirmMultiple = { selected ->
                     targetAppsForNewRoutine.clear()
                     selected.forEach { pkg ->
@@ -1963,7 +1963,7 @@ fun AppExceptionPickerDialog(
     accentColor: Color,
     onDismiss: () -> Unit,
     onSelectApp: (String) -> Unit,
-    allowMultiple: Boolean = false,
+    forBlocking: Boolean = false,
     initiallySelected: List<String> = emptyList(),
     onConfirmMultiple: ((List<String>) -> Unit)? = null
 ) {
@@ -1982,14 +1982,14 @@ fun AppExceptionPickerDialog(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "SELECIONAR APP DE EXCEÇÃO",
+                    text = if (forBlocking) "SELECIONAR APPS PARA BLOQUEIO" else "SELECIONAR APP DE EXCEÇÃO",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Black,
                     fontFamily = BlockyFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Jogos não podem ser selecionados. O Telefone já possui botão fixo na tela de bloqueio.",
+                    text = if (forBlocking) "Escolha os apps da rotina. Telefone e apps financeiros conhecidos permanecem liberados." else "Jogos não podem ser selecionados. O Telefone já possui botão fixo na tela de bloqueio.",
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontFamily = BlockyFontFamily
@@ -2007,7 +2007,7 @@ fun AppExceptionPickerDialog(
                 val availableUseful = usefulSuggestions.filter { (pkg, _) ->
                     installedApps.any { it.packageName == pkg }
                 }
-                if (availableUseful.isNotEmpty()) {
+                if (!forBlocking && availableUseful.isNotEmpty()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -2051,10 +2051,11 @@ fun AppExceptionPickerDialog(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                val filtered = remember(installedApps.size, searchQuery) {
+                val filtered = remember(installedApps, searchQuery, forBlocking) {
                     installedApps.filter {
                         !PhoneAppHelper.isPhoneDialerApp(context, it.packageName, it.appName) &&
                         !AppFilterHelper.isLockInSelfApp(context, it.packageName, it.appName) &&
+                        (!forBlocking || !com.example.service.BankingSecurityHelper.isBankingOrFinancialApp(it.packageName)) &&
                         (searchQuery.isBlank() || it.appName.contains(searchQuery, ignoreCase = true) || it.packageName.contains(searchQuery, ignoreCase = true))
                     }
                 }
@@ -2066,19 +2067,20 @@ fun AppExceptionPickerDialog(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     items(filtered) { app ->
+                        val excludedGame = app.isGame && !forBlocking
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (app.isGame) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surfaceVariant)
+                                .background(if (excludedGame) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable {
-                                    if (app.isGame) {
+                                    if (excludedGame) {
                                         Toast.makeText(
                                             context,
                                             "Jogos não podem ser colocados como exceção!",
                                             Toast.LENGTH_SHORT
                                         ).show()
-                                    } else if (allowMultiple) {
+                                    } else if (forBlocking) {
                                         if (multiSelected.contains(app.packageName)) multiSelected.remove(app.packageName)
                                         else multiSelected.add(app.packageName)
                                     } else {
@@ -2104,18 +2106,18 @@ fun AppExceptionPickerDialog(
                                         text = app.appName,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (app.isGame) Color.Gray else MaterialTheme.colorScheme.onSurface
+                                        color = if (excludedGame) Color.Gray else MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = if (app.isGame) "CATEGORIA: JOGO (BLOQUEADO)" else app.packageName,
+                                        text = if (excludedGame) "CATEGORIA: JOGO (BLOQUEADO)" else app.packageName,
                                         fontSize = 9.sp,
                                         fontFamily = BlockyFontFamily,
-                                        color = if (app.isGame) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (excludedGame) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
 
-                            if (allowMultiple && multiSelected.contains(app.packageName) && !app.isGame) {
+                            if (forBlocking && multiSelected.contains(app.packageName) && !excludedGame) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
@@ -2123,7 +2125,7 @@ fun AppExceptionPickerDialog(
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
-                            if (app.isGame) {
+                            if (excludedGame) {
                                 Box(
                                     modifier = Modifier
                                         .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(4.dp))
@@ -2144,7 +2146,7 @@ fun AppExceptionPickerDialog(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                if (allowMultiple) {
+                if (forBlocking) {
                     Button(
                         onClick = { onConfirmMultiple?.invoke(multiSelected.toList()) },
                         enabled = multiSelected.isNotEmpty(),
@@ -2169,7 +2171,7 @@ fun AppExceptionPickerDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(if (allowMultiple) "Cancelar" else "Fechar", fontSize = 12.sp)
+                    Text(if (forBlocking) "Cancelar" else "Fechar", fontSize = 12.sp)
                 }
             }
         }
