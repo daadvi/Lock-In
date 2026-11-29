@@ -3,6 +3,7 @@ package com.example.service
 import com.example.LockInApplication
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,6 +24,7 @@ class DohBypassBlockTest {
     private val app: LockInApplication get() = LockInApplication.instance
 
     @After
+    @Before
     fun resetState() {
         setFlow(PlayStoreBlacklistManager, "_blacklistedApps", emptyList<String>())
         setFlow(WebsiteBlacklistManager, "_blacklistedWebsites", emptyList<String>())
