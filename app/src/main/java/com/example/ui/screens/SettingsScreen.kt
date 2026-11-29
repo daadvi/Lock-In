@@ -1274,7 +1274,7 @@ private fun BankingSecurityDialog(
                                 Icon(Icons.Default.Security, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "DEPURAÇÃO USB / DESENVOLVEDOR ATIVA",
+                                    text = "DEPURAÇÃO USB ATIVA",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Black,
                                     color = Color(0xFFEF4444)
@@ -1282,7 +1282,7 @@ private fun BankingSecurityDialog(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "O app da Caixa bloqueia logins automaticamente quando a 'Depuração USB' está ligada no celular. Desative-a para liberar o acesso.",
+                                text = "Se o aviso do banco mencionar depuração USB, desative-a nas configurações do Android e siga as orientações do próprio banco.",
                                 fontSize = 9.5.sp,
                                 color = bodyColor,
                                 lineHeight = 13.5.sp
