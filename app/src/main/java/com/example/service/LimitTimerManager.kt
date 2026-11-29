@@ -32,7 +32,8 @@ data class ActiveSessionState(
     val totalLimitSeconds: Long = 0L,
     val isBlocked: Boolean = false,
     val isAppGroup: Boolean = false,
-    val appGroupName: String? = null
+    val appGroupName: String? = null,
+    val isVideoQuota: Boolean = false
 )
 
 object LimitTimerManager {
@@ -184,7 +185,7 @@ object LimitTimerManager {
                     isRunning = seconds > 0, isBlocked = seconds <= 0, packageName = packageName,
                     appName = label, isShortVideo = isShortVideo, isPictureInPicture = next.pip,
                     websiteDomain = urlDomain, remainingSeconds = seconds.coerceAtLeast(0), totalLimitSeconds = minutes * 60L,
-                    isAppGroup = group != null, appGroupName = group?.name
+                    isAppGroup = group != null, appGroupName = group?.name, isVideoQuota = split
                 )
                 _sessionState.value = state
                 if (state.isBlocked) {

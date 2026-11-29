@@ -871,14 +871,7 @@ class LockInAccessibilityService : AccessibilityService() {
         return null
     }
 
-    /**
-     * Helper to detect if YouTube's in-app miniplayer (miniatura) is currently visible.
-     */
-    /**
-     * Precision YouTube detection distinguishing Shorts vs Long Video Player (Full & Miniplayer) vs Home Feed Browsing.
-     * Checks visible player controls before falling back to the selected navigation tab.
-     */
-    private fun detectYouTubeVideoState(event: AccessibilityEvent, root: AccessibilityNodeInfo): VideoPlaybackState {
+    internal fun detectYouTubeVideoState(event: AccessibilityEvent, root: AccessibilityNodeInfo): VideoPlaybackState {
         val className = event.className?.toString() ?: ""
         if (className.contains("ReelPlayer", ignoreCase = true) ||
             className.contains("ShortsPlayer", ignoreCase = true) ||
@@ -897,8 +890,6 @@ class LockInAccessibilityService : AccessibilityService() {
         var hasMiniplayer = false
         var hasShortsContainer = false
         var hasLongControls = false
-        var isShortsTabSelected = false
-        var isOtherTabSelected = false
         var visitedNodes = 0
 
         fun scanYouTube(node: AccessibilityNodeInfo, depth: Int) {
@@ -918,19 +909,10 @@ class LockInAccessibilityService : AccessibilityService() {
                     hasShortsContainer = true
                 }
                 if (viewId.contains("time_bar") || viewId.contains("youtube_controls") ||
-                    viewId.contains("player_control") || viewId.contains("fullscreen_button")) {
+                    viewId.contains("player_control") || viewId.contains("fullscreen_button") ||
+                    viewId.endsWith(":id/player_fragment") || viewId.endsWith(":id/watch_player") ||
+                    viewId.endsWith(":id/watch_while_watch_metadata")) {
                     hasLongControls = true
-                }
-            }
-
-            if (node.isVisibleToUser && node.isSelected && desc.isNotBlank()) {
-                if (desc.contains("short")) {
-                    isShortsTabSelected = true
-                } else if (desc.contains("início") || desc.contains("home") ||
-                    desc.contains("inscriç") || desc.contains("subscription") ||
-                    desc.contains("biblioteca") || desc.contains("library") ||
-                    desc.contains("você") || desc.contains("you")) {
-                    isOtherTabSelected = true
                 }
             }
 
@@ -949,10 +931,6 @@ class LockInAccessibilityService : AccessibilityService() {
         if (hasMiniplayer || hasLongControls) {
             return VideoPlaybackState(isShortVideo = false, isVideoActive = true)
         }
-        if (!isOtherTabSelected && isShortsTabSelected) {
-            return VideoPlaybackState(isShortVideo = true, isVideoActive = true)
-        }
-
         return VideoPlaybackState(isShortVideo = false, isVideoActive = false)
     }
 
@@ -1714,6 +1692,7 @@ class LockInAccessibilityService : AccessibilityService() {
         uninstallOverlay.dismiss()
         mainHandler.removeCallbacks(pendingUninstallCheck)
         if (instance == this) {
+            LimitTimerManager.stopTimer(applicationContext)
             instance = null
             foregroundPackage = null
         }

@@ -519,20 +519,11 @@ class FloatingIslandService : Service() {
                         (dotView?.background as? GradientDrawable)?.setColor(AndroidColor.parseColor("#71717A"))
                     } else {
                         val isShort = state.isShortVideo
-                        val isVideoApp = AppVideoCategoryHelper.isVideoPlatform(state.packageName, state.websiteDomain)
-                        val hasShortVideos = AppVideoCategoryHelper.hasShortVideos(state.packageName ?: "") ||
-                                AppVideoCategoryHelper.hasShortVideosForDomain(state.websiteDomain)
-
                         val baseTypeLabel = when {
                             state.isAppGroup && !state.appGroupName.isNullOrBlank() -> "GRUPO • ${state.appGroupName.take(9).uppercase()}"
                             state.isAppGroup -> "TEMPO EM GRUPO"
-                            isShort -> {
-                                if (state.packageName?.contains("instagram") == true) "REELS" else "SHORTS"
-                            }
-                            isVideoApp -> {
-                                if (hasShortVideos) "VÍDEO LONGO" else "VÍDEO"
-                            }
-                            !state.appName.isNullOrBlank() -> "APP"
+                            state.isVideoQuota && isShort -> if (state.packageName?.contains("instagram") == true) "REELS" else "SHORTS"
+                            state.isVideoQuota -> "LONGO"
                             else -> "APP"
                         }
                         val typeLabel = if (state.isPictureInPicture) "PIP • $baseTypeLabel" else baseTypeLabel
@@ -544,7 +535,7 @@ class FloatingIslandService : Service() {
                             isShort -> {
                                 labelTextView?.setTextColor(accentColor)
                             }
-                            typeLabel.contains("VÍDEO") -> {
+                            state.isVideoQuota && !isShort -> {
                                 labelTextView?.setTextColor(AndroidColor.parseColor("#38BDF8")) // Cyan for long videos
                             }
                             else -> {

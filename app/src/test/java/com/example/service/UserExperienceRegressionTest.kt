@@ -80,6 +80,30 @@ class UserExperienceRegressionTest {
         } finally { LockInVpnManager.clearDepletedApp(app, "com.twitter.android") }
     }
 
+    @Test fun selectedShortsTabAloneDoesNotConsumeShortsAfterClosingThePlayer() {
+        val service = LockInAccessibilityService()
+        val root = android.view.accessibility.AccessibilityNodeInfo.obtain().apply {
+            packageName = "com.google.android.youtube"
+            contentDescription = "Shorts"
+            isSelected = true
+            isVisibleToUser = true
+        }
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+        try {
+            assertFalse(service.detectYouTubeVideoState(event, root).isVideoActive)
+            root.viewIdResourceName = "com.google.android.youtube:id/player_fragment"
+            val long = service.detectYouTubeVideoState(event, root)
+            assertTrue(long.isVideoActive)
+            assertFalse(long.isShortVideo)
+            root.viewIdResourceName = "com.google.android.youtube:id/reel_player_page_container"
+            assertTrue(service.detectYouTubeVideoState(event, root).isShortVideo)
+        } finally {
+            event.recycle()
+            root.recycle()
+            service.onDestroy()
+        }
+    }
+
     @Test fun contentNoiseDoesNotChangeFinancialForeground() {
         val service = LockInAccessibilityService()
         val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED).apply {
