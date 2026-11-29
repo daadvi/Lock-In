@@ -350,7 +350,7 @@ fun FocusTimeScreen(
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
                                         Text(
-                                            text = "BLOQUEIO TOTAL INQUEBRÁVEL",
+                                            text = "BLOQUEIO DURANTE O FOCO",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Black,
                                             fontFamily = BlockyFontFamily,
@@ -359,7 +359,7 @@ fun FocusTimeScreen(
                                         )
                                         Spacer(modifier = Modifier.height(3.dp))
                                         Text(
-                                            text = "Durante o Focus Time, o aparelho fica 100% inutilizável. NÃO existe como sair nem mesmo com a senha de segurança. Somente os 3 apps de emergência selecionados abaixo poderão ser abertos.",
+                                            text = "Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Você pode escolher até 3 apps; telefone e apps financeiros conhecidos também permanecem acessíveis. Alguns bancos exigem pausar a acessibilidade em Ajustes.",
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             lineHeight = 16.sp
@@ -373,7 +373,7 @@ fun FocusTimeScreen(
                         item {
                             NothingCard(
                                 title = "DURAÇÃO DO BLOQUEIO",
-                                badge = "${durationMinutes} MINUTOS"
+                                badge = if (durationMinutes == 1) "1 MINUTO" else "$durationMinutes MINUTOS"
                             ) {
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     Row(
@@ -1409,7 +1409,7 @@ fun FocusTimeScreen(
                 },
                 text = {
                     Text(
-                        text = "Seu telefone será bloqueado por ${formatMinutesToReadable(durationMinutes)}. Durante esse tempo, NÃO existirá forma de sair, nem mesmo com a sua senha de segurança. Apenas os ${directAllowedApps.size} apps selecionados poderão ser acessados.\n\nDeseja ativar agora?",
+                        text = "A sessão de foco durará ${formatMinutesToReadable(durationMinutes)}. Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Permanecem acessíveis os ${directAllowedApps.size} apps escolhidos, o telefone e os apps financeiros conhecidos.\n\nDeseja ativar agora?",
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
                         color = MaterialTheme.colorScheme.onSurface
