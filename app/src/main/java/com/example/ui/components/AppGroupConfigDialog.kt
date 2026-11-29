@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -141,14 +142,13 @@ fun AppGroupConfigDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Limit Minutes adjustment
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(CmfLightGray.copy(alpha = 0.5f))
                         .padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Column {
                         Text(
@@ -167,17 +167,20 @@ fun AppGroupConfigDialog(
                         )
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(-10, -5, +5, +10).forEach { delta ->
                             Box(
                                 modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
                                     .clip(RoundedCornerShape(6.dp))
                                     .background(CmfWhite)
                                     .border(1.dp, CmfBorder, RoundedCornerShape(6.dp))
                                     .clickable {
                                         limitMinutes = (limitMinutes + delta).coerceIn(1, 480)
                                     }
-                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = if (delta > 0) "+$delta" else "$delta",
