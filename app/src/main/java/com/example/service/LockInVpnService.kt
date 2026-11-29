@@ -46,6 +46,8 @@ class LockInVpnService : VpnService() {
         private const val TAG = "LockInVpnService"
         const val ACTION_START = "com.example.service.LOCK_IN_VPN_START"
         const val ACTION_STOP = "com.example.service.LOCK_IN_VPN_STOP"
+        @Volatile internal var instance: LockInVpnService? = null
+            private set
         private const val NOTIFICATION_ID = 9042
         private const val CHANNEL_ID = "lock_in_vpn_channel"
         private const val VPN_DNS_SERVER = "10.10.0.2"
@@ -118,12 +120,13 @@ class LockInVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         createNotificationChannel()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
-        if (action == ACTION_STOP) {
+        if (action == ACTION_STOP || BankingSecurityHelper.shouldSuspendProtection()) {
             stopVpn()
             stopSelf()
             return START_NOT_STICKY
@@ -475,8 +478,16 @@ class LockInVpnService : VpnService() {
         Log.i(TAG, "Lock In VPN interface stopped.")
     }
 
+    internal fun requestStop() {
+        scope.launch(Dispatchers.Main.immediate) {
+            stopVpn()
+            stopSelf()
+        }
+    }
+
     override fun onDestroy() {
         stopVpn()
+        if (instance == this) instance = null
         scope.cancel()
         super.onDestroy()
     }

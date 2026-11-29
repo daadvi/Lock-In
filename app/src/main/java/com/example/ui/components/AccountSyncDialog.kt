@@ -103,6 +103,7 @@ fun AccountSyncDialog(
     var confirmPasswordInput by remember { mutableStateOf("") }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isAuthenticating by remember { mutableStateOf(false) }
     var statusSuccessMessage by remember { mutableStateOf<String?>(null) }
 
     var restoringEmail by remember { mutableStateOf<String?>(null) }
@@ -682,6 +683,7 @@ fun AccountSyncDialog(
 
                     Button(
                         onClick = {
+                            if (isAuthenticating) return@Button
                             if (!isEmailValid) {
                                 errorMessage = "Por favor, digite um e-mail válido."
                                 return@Button
@@ -704,30 +706,35 @@ fun AccountSyncDialog(
                             }
 
                             errorMessage = null
+                            isAuthenticating = true
                             coroutineScope.launch {
-                                if (isRegisterTab) {
-                                    val res = CloudSyncManager.registerAccount(
-                                        context = context,
-                                        email = cleanEmail,
-                                        password = passwordInput,
-                                        provider = selectedProvider
-                                    )
-                                    res.onSuccess {
-                                        Toast.makeText(context, "Conta criada com sucesso! Backup local ativado.", Toast.LENGTH_LONG).show()
-                                    }.onFailure { err ->
-                                        errorMessage = err.message ?: "Erro ao criar conta."
+                                try {
+                                    if (isRegisterTab) {
+                                        val res = CloudSyncManager.registerAccount(
+                                            context = context,
+                                            email = cleanEmail,
+                                            password = passwordInput,
+                                            provider = selectedProvider
+                                        )
+                                        res.onSuccess {
+                                            Toast.makeText(context, "Conta criada com sucesso! Backup local ativado.", Toast.LENGTH_LONG).show()
+                                        }.onFailure { err ->
+                                            errorMessage = err.message ?: "Erro ao criar conta."
+                                        }
+                                    } else {
+                                        val res = CloudSyncManager.loginAccount(
+                                            context = context,
+                                            email = cleanEmail,
+                                            password = passwordInput
+                                        )
+                                        res.onSuccess {
+                                            Toast.makeText(context, "Login realizado! Dados sincronizados com sucesso.", Toast.LENGTH_LONG).show()
+                                        }.onFailure { err ->
+                                            errorMessage = err.message ?: "Erro ao entrar na conta."
+                                        }
                                     }
-                                } else {
-                                    val res = CloudSyncManager.loginAccount(
-                                        context = context,
-                                        email = cleanEmail,
-                                        password = passwordInput
-                                    )
-                                    res.onSuccess {
-                                        Toast.makeText(context, "Login realizado! Dados sincronizados com sucesso.", Toast.LENGTH_LONG).show()
-                                    }.onFailure { err ->
-                                        errorMessage = err.message ?: "Erro ao entrar na conta."
-                                    }
+                                } finally {
+                                    isAuthenticating = false
                                 }
                             }
                         },
@@ -737,9 +744,9 @@ fun AccountSyncDialog(
                             .testTag("login_or_create_account_button"),
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                         shape = RoundedCornerShape(8.dp),
-                        enabled = isFormValid && !isSyncing
+                        enabled = isFormValid && !isSyncing && !isAuthenticating
                     ) {
-                        if (isSyncing) {
+                        if (isSyncing || isAuthenticating) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
                                 color = Color.White,

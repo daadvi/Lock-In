@@ -45,6 +45,23 @@ class UserExperienceRegressionTest {
         assertTrue(AppWebsiteMapper.getWebsitesForApp("com.google.android.youtube", "YouTube").contains("youtube.com"))
     }
 
+    @Test fun bankingPauseClosesTheTunnelWithoutWaitingForServiceDestruction() {
+        val controller = org.robolectric.Robolectric.buildService(LockInVpnService::class.java).create()
+        val service = controller.get()
+        val pipe = android.os.ParcelFileDescriptor.createPipe()
+        service.javaClass.getDeclaredField("vpnInterface").apply { isAccessible = true }.set(service, pipe[0])
+        LockInVpnManager.setVpnRunning(true)
+        try {
+            BankingSecurityHelper.onForegroundChanged(app, "com.nu.production")
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            assertFalse(LockInVpnManager.isVpnRunning.value)
+            assertThrows(IllegalStateException::class.java) { pipe[0].fd }
+        } finally {
+            controller.destroy()
+            pipe.forEach { it.close() }
+        }
+    }
+
     @Test fun unusedVideoQuotaDoesNotBlockAnAbsoluteLimitWithTimeRemaining() {
         val entity = com.example.data.local.RestrictedAppEntity(
             "test.absolute", "Test", useAbsoluteTime = true,
