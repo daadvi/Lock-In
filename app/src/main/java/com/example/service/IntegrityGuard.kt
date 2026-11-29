@@ -62,6 +62,7 @@ object IntegrityGuard {
     }
 
     private fun checkOnce(context: Context) {
+        if (BankingSecurityHelper.shouldSuspendProtection()) return
         val focusActive = FocusTimeManager.policySnapshot(context).active
         val lockoutActive = ScreenTimeManager.isLockoutActive(context)
         if (!focusActive && !lockoutActive) return

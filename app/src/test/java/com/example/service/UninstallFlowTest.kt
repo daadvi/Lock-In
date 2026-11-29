@@ -80,7 +80,7 @@ class UninstallFlowTest {
             packageName = "com.android.settings"
             contentDescription = "Desinstalar"
         }
-        service.onAccessibilityEvent(event)
+        service.processAccessibilityEvent(event)
         event.recycle()
         assertEquals(1, overlayViews(service).size)
     }

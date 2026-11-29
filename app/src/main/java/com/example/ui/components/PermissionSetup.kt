@@ -271,7 +271,7 @@ fun PermissionSetup(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("1. Abra as informações do Lock In pelo botão abaixo.")
-                    Text("2. Toque nos três pontos (⋮) e em Permitir configurações restritas. Confirme com a senha ou biometria, se solicitado.")
+                    Text("2. Procure Permitir configurações restritas nessa página ou no menu de três pontos (⋮). A posição varia conforme o aparelho. Confirme com a senha ou biometria, se solicitado.")
                     Text("3. Volte ao Lock In e toque em Ativar acessibilidade.")
                     Text("Essa opção pode não aparecer em todos os aparelhos. Se não aparecer, tente ativar a acessibilidade diretamente.")
                 }

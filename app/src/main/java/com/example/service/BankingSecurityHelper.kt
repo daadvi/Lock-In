@@ -23,9 +23,46 @@ object BankingSecurityHelper {
     private const val TAG = "BankingSecurityHelper"
     private const val PREFS_NAME = "lock_in_banking_security_prefs"
     private const val KEY_PAUSE_UNTIL = "banking_pause_until_epoch"
+    private const val KEY_RESTORE_REQUIRED = "accessibility_restore_required"
+    private val _restoreRequired = MutableStateFlow(false)
+    val restoreRequired: StateFlow<Boolean> = _restoreRequired.asStateFlow()
 
     @Volatile
     private var pauseUntilEpoch: Long = 0L
+    private val pauseHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+    private var resumeTask: Runnable? = null
+
+    private fun scheduleResume(context: Context) {
+        resumeTask?.let { pauseHandler.removeCallbacks(it) }
+        val remaining = pauseUntilEpoch - System.currentTimeMillis()
+        if (remaining <= 0L) return
+        val app = context.applicationContext
+        resumeTask = Runnable { resumeProtectionImmediately(app) }.also {
+            pauseHandler.postDelayed(it, remaining)
+        }
+    }
+
+    @Volatile
+    internal var bankingInForeground: Boolean = false
+        private set
+
+    fun shouldSuspendProtection(): Boolean = bankingInForeground || isBankingProtectionPaused()
+
+    fun onForegroundChanged(context: Context, packageName: String) {
+        if (packageName == "android" || packageName.contains("systemui") ||
+            packageName.contains("inputmethod") || packageName.contains("keyboard")) return
+        val banking = isBankingOrFinancialApp(packageName)
+        if (banking == bankingInForeground) return
+        bankingInForeground = banking
+        if (banking) {
+            LimitTimerManager.stopTimer(context)
+            context.stopService(android.content.Intent(context, FloatingIslandService::class.java))
+            LockInVpnManager.stopVpn(context)
+        } else if (!shouldSuspendProtection() && LockInVpnManager.isVpnEnabled.value &&
+            !LockInVpnManager.isPermissionRequired(context)) {
+            LockInVpnManager.startVpn(context)
+        }
+    }
 
     private val _isPausedFlow = MutableStateFlow(false)
     val isPausedFlow: StateFlow<Boolean> = _isPausedFlow.asStateFlow()
@@ -84,6 +121,7 @@ object BankingSecurityHelper {
         "com.c6bank.empresas",
         // Mercado Pago
         "com.mercadopago.wallet",
+        "com.mercadolibre",
         // PicPay
         "com.picpay",
         // PagBank / PagSeguro
@@ -133,14 +171,17 @@ object BankingSecurityHelper {
     )
 
     fun init(context: Context) {
+        bankingInForeground = false
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         pauseUntilEpoch = prefs.getLong(KEY_PAUSE_UNTIL, 0L)
+        _restoreRequired.value = prefs.getBoolean(KEY_RESTORE_REQUIRED, false)
         updatePauseState()
+        scheduleResume(context)
     }
 
     private fun updatePauseState(): Boolean {
         val now = System.currentTimeMillis()
-        val paused = now < pauseUntilEpoch
+        val paused = _restoreRequired.value || now < pauseUntilEpoch
         _isPausedFlow.value = paused
         return paused
     }
@@ -216,27 +257,49 @@ object BankingSecurityHelper {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putLong(KEY_PAUSE_UNTIL, until).apply()
         _isPausedFlow.value = true
+        scheduleResume(context)
+        LimitTimerManager.stopTimer(context)
 
         // 1. Isolate Accessibility Service so bank anti-fraud scanner sees zero inspection capability
         LockInAccessibilityService.instance?.setBankingIsolationMode(true)
 
         // 2. Hide any active Floating Island overlay so bank detects no overlay window
-        FloatingIslandService.hideIsland(context)
+        context.stopService(android.content.Intent(context, FloatingIslandService::class.java))
 
         // 3. Temporarily stop VPN if running to avoid bank VPN detection
         try {
-            if (LockInVpnManager.isVpnRunning.value) {
-                LockInVpnManager.stopVpn(context)
-            }
+            LockInVpnManager.stopVpn(context)
         } catch (_: Exception) {}
 
         Log.i(TAG, "Banking pause activated for $durationMinutes minutes (until $until)")
+    }
+
+    fun disableAccessibilityForBanking(context: Context) {
+        _restoreRequired.value = true
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_RESTORE_REQUIRED, true).apply()
+        pauseForBankingAccess(context, 0)
+        LockInAccessibilityService.instance?.disableSelf()
+    }
+
+    internal fun onAccessibilityRestored(context: Context) {
+        if (!_restoreRequired.value) return
+        _restoreRequired.value = false
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_RESTORE_REQUIRED, false).apply()
+        resumeProtectionImmediately(context)
     }
 
     /**
      * Resumes protection immediately.
      */
     fun resumeProtectionImmediately(context: Context) {
+        if (_restoreRequired.value) {
+            com.example.util.AndroidPermissionAccess(context).open(com.example.util.AppPermission.ACCESSIBILITY)
+            return
+        }
+        resumeTask?.let { pauseHandler.removeCallbacks(it) }
+        resumeTask = null
         pauseUntilEpoch = 0L
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putLong(KEY_PAUSE_UNTIL, 0L).apply()
@@ -244,6 +307,7 @@ object BankingSecurityHelper {
 
         // 1. Restore standard Accessibility Service monitoring
         LockInAccessibilityService.instance?.setBankingIsolationMode(false)
+        LockInAccessibilityService.instance?.recheckForeground()
 
         // 2. Restore VPN if it was previously enabled
         try {
@@ -308,6 +372,7 @@ object BankingSecurityHelper {
             lower.contains("intermedium") || lower.contains("bancointer") -> "Banco Inter"
             lower.contains("c6bank") -> "C6 Bank"
             lower.contains("mercadopago") -> "Mercado Pago"
+            lower == "com.mercadolibre" -> "Mercado Livre"
             lower.contains("picpay") -> "PicPay"
             lower.contains("pagseguro") || lower.contains("uol.ps") || lower.contains("pagbank") -> "PagBank"
             lower.contains("neon") -> "Neon"

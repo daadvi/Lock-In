@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -19,11 +20,27 @@ class LockInAccessibilityService : AccessibilityService() {
 
     private var screenReceiver: ScreenLockReceiver? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val eventThread = HandlerThread("lockin-accessibility")
+    internal val eventHandler by lazy { eventThread.start(); Handler(eventThread.looper) }
+    private val queuedEvents = ArrayDeque<AccessibilityEvent>()
+    @Volatile private var processingStopped = false
+    @Volatile private var windowGeneration = 0L
+    private val drainEvents = Runnable {
+        while (!processingStopped) {
+            val event = synchronized(queuedEvents) { queuedEvents.removeFirstOrNull() } ?: break
+            try { processAccessibilityEvent(event) } finally { event.recycle() }
+        }
+    }
     private val scanBudget = NodeScanBudget()
+    private fun currentWindowPackage(): String? {
+        val root = if (Build.VERSION.SDK_INT >= 33) getRootInActiveWindow(0) else rootInActiveWindow
+        return try { root?.packageName?.toString() } finally { root?.recycle() }
+    }
     private val uninstallOverlay by lazy { UninstallChallengeOverlay(this) }
     private var uninstallActionClickedEpoch = 0L
     private var pendingUninstallPackage: String? = null
     private val pendingUninstallCheck = Runnable {
+        if (BankingSecurityHelper.shouldSuspendProtection()) return@Runnable
         val pkg = pendingUninstallPackage ?: return@Runnable
         pendingUninstallPackage = null
         scanBudget.reset()
@@ -33,7 +50,17 @@ class LockInAccessibilityService : AccessibilityService() {
         pkg.contains("securitycenter") || pkg.contains("launcher") || pkg.contains("home") || pkg == "com.android.vending" || pkg == "android"
 
     internal fun showUninstallChallenge(mode: String): Boolean {
-        if (DeviceAdminManager.isUninstallAuthorized(this)) return false
+        if (DeviceAdminManager.isUninstallAuthorized(this) || BankingSecurityHelper.shouldSuspendProtection()) return false
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            val show = java.util.concurrent.FutureTask {
+                if (processingStopped || BankingSecurityHelper.shouldSuspendProtection()) false else uninstallOverlay.show(mode)
+            }
+            mainHandler.post(show)
+            return try { show.get(1, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Exception) {
+                show.cancel(false)
+                false
+            }
+        }
         return uninstallOverlay.show(mode)
     }
 
@@ -90,6 +117,7 @@ class LockInAccessibilityService : AccessibilityService() {
     )
 
     private val pendingVideoStateRunnable = Runnable {
+        if (BankingSecurityHelper.shouldSuspendProtection()) return@Runnable
         scanBudget.reset()
         var root: AccessibilityNodeInfo? = null
         try {
@@ -119,7 +147,48 @@ class LockInAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null) return
+        if (event == null || processingStopped) return
+        val pkg = event.packageName?.toString()
+        if (pkg != null && (pkg.contains("inputmethod") || pkg.contains("keyboard"))) return
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg != null) {
+            windowGeneration++
+            foregroundPackage = pkg
+            val current = LimitTimerManager.sessionState.value
+            if (current.isRunning && current.packageName != pkg && !current.isPictureInPicture) LimitTimerManager.stopTimer(applicationContext)
+        }
+        if (pkg == "com.android.systemui") return
+        if (pkg != null && event.eventType in listOf(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED, AccessibilityEvent.TYPE_VIEW_CLICKED) &&
+            !isUninstallSurface(pkg) && pkg !in browserPackages && !AppVideoCategoryHelper.hasVideos(pkg)) return
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && BankingSecurityHelper.isBankingOrFinancialApp(pkg)) {
+            BankingSecurityHelper.onForegroundChanged(applicationContext, pkg!!)
+            mainHandler.post { uninstallOverlay.dismiss() }
+            return
+        }
+        if (BankingSecurityHelper.isBankingProtectionPaused() ||
+            (BankingSecurityHelper.bankingInForeground && event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) {
+            eventHandler.removeCallbacks(pendingVideoStateRunnable)
+            eventHandler.removeCallbacks(pendingUninstallCheck)
+            mainHandler.post { uninstallOverlay.dismiss() }
+            return
+        }
+        val copy = AccessibilityEvent.obtain(event)
+        synchronized(queuedEvents) {
+            if (copy.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+                val stale = queuedEvents.lastOrNull()
+                if (stale?.eventType == copy.eventType && stale.packageName == copy.packageName) {
+                    queuedEvents.removeLast().recycle()
+                }
+            }
+            if (queuedEvents.size >= 32) queuedEvents.removeFirst().recycle()
+            queuedEvents.addLast(copy)
+        }
+        eventHandler.removeCallbacks(drainEvents)
+        eventHandler.post(drainEvents)
+    }
+
+    internal fun processAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null || BankingSecurityHelper.isBankingProtectionPaused()) return
+        val generation = windowGeneration
         scanBudget.reset()
         try {
             val eventType = event.eventType
@@ -137,10 +206,24 @@ class LockInAccessibilityService : AccessibilityService() {
         }
 
         val pkg = event.packageName?.toString() ?: if (eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
-            val root = rootInActiveWindow
-            try { root?.packageName?.toString() } finally { root?.recycle() }
+            currentWindowPackage()
         } else null
-        if (pkg.isNullOrBlank() || pkg == packageName) return
+        if (pkg.isNullOrBlank()) return
+        if (BankingSecurityHelper.bankingInForeground) {
+            if (foregroundPackage != pkg) return
+            val current = currentWindowPackage()
+            if (generation != windowGeneration || processingStopped) return
+            if (current != pkg) {
+                if (current != null) BankingSecurityHelper.onForegroundChanged(applicationContext, current)
+                return
+            }
+            BankingSecurityHelper.onForegroundChanged(applicationContext, pkg)
+            if (BankingSecurityHelper.shouldSuspendProtection()) return
+        }
+        if (pkg == packageName) {
+            if (currentWindowPackage() == pkg) BankingSecurityHelper.onForegroundChanged(applicationContext, pkg)
+            return
+        }
         lastForegroundEventPkg = pkg
 
         // CRITICAL BANKING & FINANCIAL SECURITY ISOLATION:
@@ -170,8 +253,8 @@ class LockInAccessibilityService : AccessibilityService() {
             }
             if (checkUninstallAttempt(pkg, now)) return
             pendingUninstallPackage = pkg
-            mainHandler.removeCallbacks(pendingUninstallCheck)
-            mainHandler.postDelayed(pendingUninstallCheck, 250L)
+            eventHandler.removeCallbacks(pendingUninstallCheck)
+            eventHandler.postDelayed(pendingUninstallCheck, 250L)
         }
 
         // Debounce clicks slightly (200ms) to avoid double work, but NEVER debounce video platform clicks (Instagram, YouTube)
@@ -192,9 +275,15 @@ class LockInAccessibilityService : AccessibilityService() {
         lastProcessedPackage = pkg
         lastContentChangeProcessedEpoch = now
 
+        val activePkg = currentWindowPackage()
+        if (generation != windowGeneration || processingStopped) return
+        if (activePkg != null) foregroundPackage = activePkg
+        if (activePkg != null) BankingSecurityHelper.onForegroundChanged(applicationContext, activePkg)
+        if (BankingSecurityHelper.shouldSuspendProtection() || activePkg != null && activePkg != pkg) return
+
         if (isVideoApp) {
-            mainHandler.removeCallbacks(pendingVideoStateRunnable)
-            mainHandler.postDelayed(pendingVideoStateRunnable, 450L)
+            eventHandler.removeCallbacks(pendingVideoStateRunnable)
+            eventHandler.postDelayed(pendingVideoStateRunnable, 450L)
         }
 
         // 2.35 CRITICAL: If an uninstallation of ANY other application is occurring, ALLOW IT FREELY!
@@ -293,7 +382,6 @@ class LockInAccessibilityService : AccessibilityService() {
             if (!isFriendApproved) {
                 if (now - lastBlacklistLaunchEpoch > 500L) {
                     lastBlacklistLaunchEpoch = now
-                    closeAndDismissApp(applicationContext, pkg)
                     val blockIntent = Intent(applicationContext, com.example.BlockedActivity::class.java).apply {
                         putExtra(com.example.BlockedActivity.EXTRA_BLOCKED_TARGET, earlyBlacklistMatch)
                         putExtra(com.example.BlockedActivity.EXTRA_PROHIBITED_PACKAGE, pkg)
@@ -387,7 +475,6 @@ class LockInAccessibilityService : AccessibilityService() {
                 val pipBlacklist = PlayStoreBlacklistManager.isAppOrPackageBlacklisted(applicationContext, pipPackage)
                 if (pipBlacklist != null) {
                     dismissPipNode(pipNode)
-                    closeAndDismissApp(applicationContext, pipPackage)
                     val blockIntent = Intent(applicationContext, com.example.BlockedActivity::class.java).apply {
                         putExtra(com.example.BlockedActivity.EXTRA_BLOCKED_TARGET, pipBlacklist)
                         putExtra(com.example.BlockedActivity.EXTRA_PROHIBITED_PACKAGE, pipPackage)
@@ -439,25 +526,8 @@ class LockInAccessibilityService : AccessibilityService() {
         }
 
         // 2.5 IMMEDIATE CHECK: Is this app's daily limit DEPLETED? (Zero tolerance blocking)
-        val activeWindowRoot = rootInActiveWindow
-        val activePkg = try {
-            activeWindowRoot?.packageName?.toString() ?: pkg
-        } finally {
-            try { activeWindowRoot?.recycle() } catch (_: Exception) {}
-        }
-        if (activePkg.isNotBlank() && activePkg != pkg && !pkg.contains("packageinstaller")) {
-            val isLauncherTransition = activePkg.contains("launcher") || activePkg.contains("home") || activePkg.contains("systemui")
-            if (!isLauncherTransition) {
-                // Event is from a background component or overlay, NOT the user actively foregrounding the app
-                return
-            }
-        }
-        if (activePkg.isBlank() && eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isClick) {
-            return
-        }
-
         if (AppBlockEnforcer.isAppDepleted(pkg)) {
-            AppBlockEnforcer.triggerBlockScreen(applicationContext, pkg, force = true)
+            AppBlockEnforcer.triggerBlockScreen(applicationContext, pkg)
             return
         }
 
@@ -469,7 +539,6 @@ class LockInAccessibilityService : AccessibilityService() {
             if (!isFriendApproved) {
                 if (now - lastBlacklistLaunchEpoch > 500L) {
                     lastBlacklistLaunchEpoch = now
-                    closeAndDismissApp(applicationContext, pkg)
                     val blockIntent = Intent(applicationContext, com.example.BlockedActivity::class.java).apply {
                         putExtra(com.example.BlockedActivity.EXTRA_BLOCKED_TARGET, blacklistedMatch)
                         putExtra(com.example.BlockedActivity.EXTRA_PROHIBITED_PACKAGE, pkg)
@@ -1532,7 +1601,7 @@ class LockInAccessibilityService : AccessibilityService() {
         Log.w("LockInAccessibility", "INTERCEPTED UNINSTALL / DEACTIVATION ATTEMPT SPECIFICALLY FOR LOCK IN (pkg: $pkg, mode: $challengeMode)")
         lastUninstallInterceptEpoch = now
         lastUninstallInterceptPackage = pkg
-        mainHandler.removeCallbacks(pendingUninstallCheck)
+        eventHandler.removeCallbacks(pendingUninstallCheck)
         pendingUninstallPackage = null
         if (showUninstallChallenge(challengeMode)) return true
         // Keep the originating window in place until the challenge is foreground.
@@ -1596,6 +1665,8 @@ class LockInAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        BankingSecurityHelper.onAccessibilityRestored(applicationContext)
+        if (BankingSecurityHelper.isBankingProtectionPaused()) setBankingIsolationMode(true)
         Log.d("LockInAccessibility", "Lock in Accessibility Service connected")
         try {
             screenReceiver = ScreenLockReceiver()
@@ -1622,19 +1693,18 @@ class LockInAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Dynamically restricts or restores AccessibilityService info package scoping.
-     * When isolated for banking, scopes to an empty/dummy package so that
-     * Android OS and banking anti-fraud scanners (Caixa / Topaz OFD / Warsaw)
-     * verify that Lock In cannot inspect the bank's window content or intercept input.
+     * Durante a pausa, recebe apenas mudanças de janela para reconhecer a saída do banco.
      */
     fun setBankingIsolationMode(isolated: Boolean) {
         try {
             val info = serviceInfo ?: return
+            info.packageNames = null
             if (isolated) {
-                info.packageNames = arrayOf("com.example.lockin.isolated.banking")
+                info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                 Log.i("LockInAccessibility", "Accessibility isolated for banking safety")
             } else {
-                info.packageNames = null
+                info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
+                    AccessibilityEvent.TYPE_VIEW_CLICKED or AccessibilityEvent.TYPE_WINDOWS_CHANGED
                 Log.i("LockInAccessibility", "Accessibility restored to standard monitoring")
             }
             serviceInfo = info
@@ -1643,12 +1713,29 @@ class LockInAccessibilityService : AccessibilityService() {
         }
     }
 
+    internal fun recheckForeground() {
+        eventHandler.post {
+            if (BankingSecurityHelper.bankingInForeground) return@post
+            val pkg = currentWindowPackage() ?: return@post
+            BankingSecurityHelper.onForegroundChanged(applicationContext, pkg)
+            val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply { packageName = pkg }
+            try { processAccessibilityEvent(event) } finally { event.recycle() }
+        }
+    }
+
     override fun onDestroy() {
+        processingStopped = true
+        synchronized(queuedEvents) { queuedEvents.forEach { it.recycle() }; queuedEvents.clear() }
+        if (eventThread.isAlive) {
+            eventHandler.removeCallbacksAndMessages(null)
+            eventThread.quitSafely()
+        }
         super.onDestroy()
         uninstallOverlay.dismiss()
         mainHandler.removeCallbacks(pendingUninstallCheck)
         if (instance == this) {
             instance = null
+            foregroundPackage = null
         }
         try {
             mainHandler.removeCallbacks(pendingVideoStateRunnable)
@@ -1659,6 +1746,8 @@ class LockInAccessibilityService : AccessibilityService() {
     }
 
     companion object {
+        @Volatile internal var foregroundPackage: String? = null
+            private set
         var instance: LockInAccessibilityService? = null
             private set
 

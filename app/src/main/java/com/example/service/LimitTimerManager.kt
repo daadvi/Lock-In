@@ -116,6 +116,12 @@ object LimitTimerManager {
         urlDomain: String? = null,
         isPictureInPicture: Boolean = false
     ) {
+        val foreground = LockInAccessibilityService.foregroundPackage
+        if (!isPictureInPicture && foreground != null && foreground != packageName) return
+        if (BankingSecurityHelper.shouldSuspendProtection() || BankingSecurityHelper.isBankingOrFinancialApp(packageName)) {
+            stopTimer(context)
+            return
+        }
         // Prevent timer if inside Lock in app itself
         if (packageName == context.packageName) {
             stopTimer(context)
@@ -143,11 +149,13 @@ object LimitTimerManager {
         currentSwitchJob?.cancel()
         currentSwitchJob = app.applicationScope.launch {
             if (!isActive) return@launch
+            if (!isPictureInPicture && LockInAccessibilityService.foregroundPackage?.let { it != packageName } == true) return@launch
             // Wait briefly for the Room caches so a freshly started process does not treat
             // monitored apps as unmonitored (startup race)
             withTimeoutOrNull(2000L) { cacheReady.await() }
             // Join the pending stop-save so a quick re-entry reads the freshly persisted remaining
             pendingStopSaveJob?.let { runCatching { it.join() } }
+            if (!isActive || !isPictureInPicture && LockInAccessibilityService.foregroundPackage?.let { it != packageName } == true) return@launch
             // 1. If transitioning from an active running session, save its elapsed time first
             if (currentState.isRunning && currentState.remainingSeconds > 0) {
                 saveSessionProgress(currentState)
@@ -167,7 +175,7 @@ object LimitTimerManager {
             // Or find website matching domain or app package
             val matchedWebsite = if (urlDomain != null) {
                 cachedWebsitesList.firstOrNull {
-                    urlDomain.contains(it.domain, ignoreCase = true) || it.domain.contains(urlDomain, ignoreCase = true)
+                    urlDomain.equals(it.domain, ignoreCase = true) || urlDomain.endsWith(".${it.domain}", ignoreCase = true)
                 } ?: run {
                     val appForDomain = com.example.util.AppWebsiteMapper.findAppForDomain(cachedAppsMap.values, urlDomain)
                     if (appForDomain != null && appForDomain.isLimited) {
@@ -287,6 +295,7 @@ object LimitTimerManager {
                 baseName
             }
 
+            if (!isActive || !isPictureInPicture && LockInAccessibilityService.foregroundPackage?.let { it != packageName } == true) return@launch
             if (remainingSec <= 0L) {
                 // Limit reached for this specific video mode: TRIGGER BLOCKING SCREEN!
                 triggerBlockScreen(context, displayName, packageName)
@@ -543,10 +552,8 @@ object LimitTimerManager {
     }
 
     private fun triggerBlockScreen(context: Context, appOrSiteName: String, packageName: String? = null) {
-        // Dismiss target app process and window without sending device to Home Launcher
-        try {
-            LockInAccessibilityService.closeAndDismissApp(context, packageName)
-        } catch (_: Exception) {}
+        if (BankingSecurityHelper.shouldSuspendProtection()) return
+        if (!_sessionState.value.isPictureInPicture && LockInAccessibilityService.foregroundPackage?.let { it != packageName } == true) return
 
         val intent = Intent(context, BlockedActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or

@@ -696,7 +696,7 @@ private fun EmailAuthStepContent(
                 },
                 placeholder = {
                     Text(
-                        if (isLoginTab) "Digite sua senha" else "Ex: Foco@2026",
+                        if (isLoginTab) "Digite sua senha" else "Ex: MeuFoco@2026!",
                         fontSize = 13.sp
                     )
                 },
@@ -1114,7 +1114,7 @@ private fun EmailAuthStepContent(
                             offlinePassword = it
                             offlineError = null
                         },
-                        placeholder = { Text("Ex: Foco@2026", fontSize = 12.sp) },
+                        placeholder = { Text("Ex: MeuFoco@2026!", fontSize = 12.sp) },
                         singleLine = true,
                         trailingIcon = {
                             IconButton(onClick = { offlinePasswordVisible = !offlinePasswordVisible }) {

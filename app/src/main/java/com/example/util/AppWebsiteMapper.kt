@@ -58,7 +58,6 @@ object AppWebsiteMapper {
 
         val results = mutableListOf<String>()
         val lowerPkg = packageName.lowercase()
-        val lowerName = appName.lowercase().replace(" ", "").replace("-", "")
 
         for ((pkg, domains) in packageToDomainsMap) {
             // Rótulo do domínio precisa ter >= 4 chars: senão "m." de "m.youtube.com"
@@ -66,12 +65,6 @@ object AppWebsiteMapper {
             if (lowerPkg.contains(pkg) || domains.any { it.substringBefore(".").length >= 4 && lowerPkg.contains(it.substringBefore(".")) }) {
                 results.addAll(domains)
             }
-        }
-
-        if (results.isEmpty() && lowerName.length >= 3) {
-            // Heuristic deduction: e.g. "roblox" -> roblox.com
-            val candidate = "$lowerName.com"
-            results.add(candidate)
         }
 
         return results.distinct()
@@ -99,9 +92,7 @@ object AppWebsiteMapper {
 
         return apps.firstOrNull { app ->
             val domains = getWebsitesForApp(app.packageName, app.appName)
-            domains.any { clean.contains(it) || it.contains(clean) } ||
-                    (app.associatedWebsites.isNotBlank() && app.associatedWebsites.lowercase().contains(clean)) ||
-                    clean.contains(app.appName.lowercase().replace(" ", ""))
+            domains.any { clean == it || clean.endsWith(".$it") }
         }
     }
 
@@ -111,7 +102,13 @@ object AppWebsiteMapper {
      */
     suspend fun syncWebsitesForApp(repository: LockInDao, app: RestrictedAppEntity) {
         val domains = getWebsitesForApp(app.packageName, app.appName)
-        if (domains.isEmpty()) return
+        if (domains.isEmpty()) {
+            val previousGuess = app.appName.lowercase().replace(" ", "").replace("-", "") + ".com"
+            repository.getAllWebsitesList().filter {
+                it.linkedPackageName == app.packageName && it.domain == previousGuess
+            }.forEach { repository.deleteWebsite(it) }
+            return
+        }
 
         val existingWebsites = repository.getAllWebsitesList()
         val primaryDomain = domains.first()

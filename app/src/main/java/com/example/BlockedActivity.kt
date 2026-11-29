@@ -149,23 +149,11 @@ class BlockedActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
 
-        // Dismiss the target blocked app process and window immediately
-        val targetBlockedPackage = packageNameState.value
-        if (!targetBlockedPackage.isNullOrBlank()) {
-            try {
-                com.example.service.LockInAccessibilityService.closeAndDismissApp(this, targetBlockedPackage)
-            } catch (_: Exception) {}
-        }
-
         // Tapjacking / overlay snooping protection
         window.decorView.filterTouchesWhenObscured = true
 
         // Strict security: Back press must go to home launcher, NEVER back into the blocked app
         val goHomeAction = {
-            val pkgToDismiss = packageNameState.value
-            try {
-                com.example.service.LockInAccessibilityService.closeAndDismissApp(this, pkgToDismiss)
-            } catch (_: Exception) {}
             val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_HOME)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK

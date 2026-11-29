@@ -260,6 +260,8 @@ object XiaomiCompatibilityHelper {
      * launches, catches failures and posts a high-priority FullScreenIntent notification fallback.
      */
     fun safelyStartActivity(context: Context, intent: Intent) {
+        if (com.example.service.BankingSecurityHelper.shouldSuspendProtection() &&
+            intent.component?.className in listOf("com.example.BlockedActivity", "com.example.FocusLockActivity", "com.example.UninstallProtectionActivity")) return
         try {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
@@ -278,6 +280,7 @@ object XiaomiCompatibilityHelper {
      * bypassing MIUI background activity start restrictions.
      */
     fun launchWithNotificationFallback(context: Context, targetIntent: Intent) {
+        if (com.example.service.BankingSecurityHelper.shouldSuspendProtection()) return
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
 

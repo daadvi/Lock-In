@@ -1510,6 +1510,19 @@ fun AppItemRow(
                         modifier = Modifier.fillMaxWidth(),
                         label = "TEMPO LIMITE DIÁRIO (ABSOLUTO)",
                         minutes = entity.individualLimitMinutes,
+                        onCustomTime = { minutes ->
+                            if (isDepleted) {
+                                onDepletedAttempt?.invoke()
+                            } else {
+                                val newMinutes = minutes.coerceIn(1, 1440)
+                                onUpdateEntity(entity.copy(
+                                    individualLimitMinutes = newMinutes,
+                                    individualRemainingSeconds = newMinutes * 60L,
+                                    useAbsoluteTime = true,
+                                    limitShortVideosOnly = false
+                                ))
+                            }
+                        },
                         onIncrement = {
                             if (isDepleted) {
                                 onDepletedAttempt?.invoke()

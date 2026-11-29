@@ -120,9 +120,7 @@ class FocusLockActivity : ComponentActivity() {
             isLaunchingAllowedApp = false
             return
         }
-        if (FocusTimeManager.isFocusTimeActive(this)) {
-            FocusTimeManager.bringFocusLockToFront(this)
-        }
+        // Foreground accessibility events apply the policy after the destination app is known.
     }
 
     override fun onResume() {

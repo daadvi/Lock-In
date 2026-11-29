@@ -51,13 +51,11 @@ object AppBlockEnforcer {
     private fun recomputeDepletedMap() {
         val map = mutableMapOf<String, String>()
         for (app in currentAppsList) {
-            val isDepletedNow = (app.totalLimitMinutes > 0 && app.isLimitDepleted) ||
-                    (app.individualLimitMinutes > 0 && app.individualRemainingSeconds <= 0L) ||
-                    (app.shortVideoLimitMinutes > 0 && app.shortVideoRemainingSeconds <= 0L)
+            val isDepletedNow = app.isLimitDepleted
 
             if (isDepletedNow) {
                 depletedTodayPackages.add(app.packageName)
-            } else if (app.individualRemainingSeconds > 0L && app.shortVideoRemainingSeconds > 0L) {
+            } else if (app.isLimited && app.totalAvailableSeconds > 0L) {
                 // Restored positively by reset or trust unlock
                 depletedTodayPackages.remove(app.packageName)
             }
@@ -76,9 +74,11 @@ object AppBlockEnforcer {
                 }
             }
         }
+        val restoredPackages = depletedAppsMap.keys - map.keys
         depletedAppsMap = map
         try {
             LockInApplication.instance?.let { app ->
+                for (pkg in restoredPackages) LockInVpnManager.clearDepletedApp(app, pkg)
                 for (pkg in map.keys) {
                     LockInVpnManager.registerDepletedApp(app, pkg)
                 }
@@ -90,9 +90,6 @@ object AppBlockEnforcer {
     fun markAppDepleted(packageName: String) {
         if (packageName.isBlank()) return
         depletedTodayPackages.add(packageName)
-        try {
-            LockInApplication.instance?.let { LockInVpnManager.registerDepletedApp(it, packageName) }
-        } catch (_: Exception) {}
         recomputeDepletedMap()
     }
 
@@ -118,6 +115,7 @@ object AppBlockEnforcer {
     }
 
     fun isAppDepleted(packageName: String): Boolean {
+        if (BankingSecurityHelper.isBankingOrFinancialApp(packageName)) return false
         if (packageName.isBlank()) return false
         // Never mark system packages, launcher, or Lock In itself as depleted
         val lower = packageName.lowercase()
@@ -138,7 +136,9 @@ object AppBlockEnforcer {
     }
 
     fun triggerBlockScreen(context: Context, packageName: String, force: Boolean = false) {
-        if (DeviceAdminManager.isUninstallAuthorized(context)) {
+        val session = LimitTimerManager.sessionState.value
+        if (!session.isPictureInPicture && LockInAccessibilityService.foregroundPackage?.let { it != packageName } == true) return
+        if (DeviceAdminManager.isUninstallAuthorized(context) || BankingSecurityHelper.shouldSuspendProtection()) {
             return
         }
         val now = System.currentTimeMillis()
@@ -150,8 +150,6 @@ object AppBlockEnforcer {
 
         val appName = getDepletedAppName(packageName)
         try {
-            // Dismiss target app process and window without sending device to Home Launcher
-            LockInAccessibilityService.closeAndDismissApp(context, packageName)
             val intent = Intent(context, BlockedActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or

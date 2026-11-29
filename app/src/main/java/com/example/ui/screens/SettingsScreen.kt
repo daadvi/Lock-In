@@ -1137,6 +1137,24 @@ private fun BankingSecurityDialog(
     val context = LocalContext.current
     val isDark = LocalIsDarkTheme.current
     val isPaused by com.example.service.BankingSecurityHelper.isPausedFlow.collectAsStateWithLifecycle()
+    val restoreRequired by com.example.service.BankingSecurityHelper.restoreRequired.collectAsStateWithLifecycle()
+    var confirmBankingPause by remember { mutableStateOf(false) }
+    if (confirmBankingPause) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmBankingPause = false },
+            title = { Text("Pausar proteção para usar o banco?") },
+            text = { Text("Isso desliga a acessibilidade do Lock-In, os limites de apps, a ilha flutuante e a VPN. A proteção não volta sozinha: depois de usar o banco, reative a acessibilidade nas configurações do Android.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    confirmBankingPause = false
+                    com.example.service.BankingSecurityHelper.disableAccessibilityForBanking(context)
+                }) { Text("PAUSAR PROTEÇÃO") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { confirmBankingPause = false }) { Text("CANCELAR") }
+            }
+        )
+    }
     val isCaixaDetected = remember { com.example.service.BankingSecurityHelper.isCaixaInstalled(context) }
     val isUsbDebugging = remember { com.example.service.BankingSecurityHelper.isUsbDebuggingEnabled(context) }
 
@@ -1186,7 +1204,7 @@ private fun BankingSecurityDialog(
                             color = titleColor
                         )
                         Text(
-                            text = if (isPaused) "MODO BANCO ATIVO (ACESSO LIVRE)" else "ISENÇÃO & COMPATIBILIDADE",
+                            text = if (isPaused) "PROTEÇÃO PAUSADA" else "COMPATIBILIDADE COM BANCOS",
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isPaused) Color(0xFFFF9800) else Color(0xFF10B981)
@@ -1223,7 +1241,7 @@ private fun BankingSecurityDialog(
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
-                                    text = if (isCaixaDetected) "DETECTADO" else "SUPORTADO",
+                                    text = if (isCaixaDetected) "DETECTADO" else "NÃO DETECTADO",
                                     fontSize = 8.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF10B981)
@@ -1232,7 +1250,7 @@ private fun BankingSecurityDialog(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "A Caixa possui o sistema antifraude mais rigoroso do Brasil. Os pacotes oficiais (br.com.gabba.Caixa, Caixa Tem, FGTS) foram cadastrados e contam com isolamento total.",
+                            text = "Os apps conhecidos da Caixa estão isentos dos limites. Se aparecer um aviso de segurança, pause a acessibilidade abaixo e siga as orientações do próprio banco.",
                             fontSize = 10.sp,
                             color = bodyColor,
                             lineHeight = 14.sp
@@ -1307,9 +1325,9 @@ private fun BankingSecurityDialog(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "1. Permissão de Acessibilidade: O módulo de segurança da Caixa analisa se outros apps escutam sua tela. O Modo Banco do Lock In isola o serviço para comprovar zero leitura.\n\n" +
-                                   "2. Janela Flutuante (Ilha): O Lock In oculta instantaneamente qualquer overlay flutuante ao abrir apps de bancos.\n\n" +
-                                   "3. Conexão VPN: O tráfego da Caixa é 100% desvinculado e navega na internet nativa limpa do aparelho.",
+                            text = "1. Acessibilidade: o Modo Banco pausa a leitura de telas pelo Lock In. Alguns bancos exigem que o serviço seja desativado nas configurações de acessibilidade do Android; reative-o depois de usar o banco.\n\n" +
+                                   "2. Janela Flutuante (Ilha): o Lock In remove a ilha ao reconhecer um app bancário em primeiro plano.\n\n" +
+                                   "3. Conexão VPN: o Lock In interrompe sua VPN ao reconhecer um app bancário ou durante a pausa. A aceitação depende das regras de cada banco.",
                             fontSize = 9.5.sp,
                             color = bodyColor,
                             lineHeight = 14.sp
@@ -1330,7 +1348,7 @@ private fun BankingSecurityDialog(
                             .padding(10.dp)
                     ) {
                         Text(
-                            text = "Modo Banco Ativo: Acessibilidade e monitoramento estão isolados para suas transações bancárias.",
+                            text = if (restoreRequired) "Proteção pausada. Reative a acessibilidade do Lock-In no Android depois de usar o banco." else "Monitoramento pausado temporariamente. Se o banco ainda mostrar um aviso, use a pausa da acessibilidade.",
                             fontSize = 10.sp,
                             color = if (isDark) Color(0xFFFFCC80) else Color(0xFFE65100),
                             lineHeight = 14.sp
@@ -1340,55 +1358,23 @@ private fun BankingSecurityDialog(
                     Button(
                         onClick = {
                             com.example.service.BankingSecurityHelper.resumeProtectionImmediately(context)
-                            android.widget.Toast.makeText(context, "Proteção Lock In reativada", android.widget.Toast.LENGTH_SHORT).show()
+                            if (!restoreRequired) android.widget.Toast.makeText(context, "Proteção Lock In reativada", android.widget.Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.fillMaxWidth().height(42.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                     ) {
-                        Text("REATIVAR PROTEÇÃO AGORA", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(if (restoreRequired) "ABRIR ACESSIBILIDADE NO ANDROID" else "REATIVAR PROTEÇÃO AGORA", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = {
-                                com.example.service.BankingSecurityHelper.pauseForBankingAccess(context, 10)
-                                android.widget.Toast.makeText(context, "Modo Banco ativado por 10 min. Acesso liberado para a Caixa!", android.widget.Toast.LENGTH_SHORT).show()
-                            },
-                            modifier = Modifier.fillMaxWidth().height(42.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF10B981).copy(alpha = 0.15f),
-                                contentColor = Color(0xFF10B981)
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981))
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.HourglassBottom, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("ATIVAR MODO BANCO (10 MINUTOS)", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF10B981))
-                            }
-                        }
-
-                        Button(
-                            onClick = {
-                                com.example.service.BankingSecurityHelper.pauseForBankingAccess(context, 30)
-                                android.widget.Toast.makeText(context, "Modo Banco ativado por 30 min. Acesso liberado para a Caixa!", android.widget.Toast.LENGTH_SHORT).show()
-                            },
-                            modifier = Modifier.fillMaxWidth().height(38.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF3B82F6).copy(alpha = 0.12f),
-                                contentColor = Color(0xFF3B82F6)
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF3B82F6))
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.HourglassBottom, contentDescription = null, tint = Color(0xFF3B82F6), modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("ATIVAR MODO BANCO (30 MINUTOS)", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6))
-                            }
-                        }
+                }
+                if (!restoreRequired) {
+                    Button(
+                        onClick = { confirmBankingPause = true },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                    ) {
+                        Text("PAUSAR ACESSIBILIDADE PARA USAR O BANCO", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
