@@ -152,7 +152,7 @@ object ScreenTimeManager {
                 }
 
                 // If phone screen is interactive / active
-                if (!isInteractive) continue
+                if (!isInteractive || BankingSecurityHelper.shouldSuspendProtection()) continue
 
                 // Check background limit depletion
                 val currentRem = _remainingSecondsFlow.value

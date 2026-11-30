@@ -173,6 +173,23 @@ class UserExperienceRegressionTest {
         assertNull(shadowOf(app).nextStartedActivity)
     }
 
+    @Test fun screenBudgetPausesForBankAndForThePixGracePeriod() = kotlinx.coroutines.runBlocking {
+        ScreenTimeManager.setLimitMinutes(app, 1)
+        try {
+            BankingSecurityHelper.onForegroundChanged(app, "com.nu.production")
+            val before = ScreenTimeManager.remainingSecondsFlow.value
+            kotlinx.coroutines.delay(1200)
+            assertEquals(before, ScreenTimeManager.remainingSecondsFlow.value)
+            BankingSecurityHelper.onForegroundChanged(app, "com.whatsapp")
+            kotlinx.coroutines.delay(1200)
+            assertEquals(before, ScreenTimeManager.remainingSecondsFlow.value)
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(8))
+            kotlinx.coroutines.withTimeout(5000) {
+                while (ScreenTimeManager.remainingSecondsFlow.value == before) kotlinx.coroutines.delay(50)
+            }
+        } finally { ScreenTimeManager.setLimitMinutes(app, 0) }
+    }
+
     @Test fun obsoleteManualPauseDoesNotPersistIntoAutomaticBankHandling() {
         val prefs = app.getSharedPreferences("lock_in_banking_security_prefs", 0)
         prefs.edit().putBoolean("accessibility_restore_required", true).apply()
