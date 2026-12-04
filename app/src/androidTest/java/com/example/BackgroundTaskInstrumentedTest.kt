@@ -31,7 +31,8 @@ class BackgroundTaskInstrumentedTest {
             scenario.onActivity { it.finishAndRemoveTask() }
             val tasks = app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             withTimeout(10000) {
-                while (tasks.appTasks.any { it.taskInfo.baseActivity?.className == MainActivity::class.java.name }) delay(50)
+                while (FloatingIslandService.isLockInInForeground ||
+                    tasks.appTasks.any { it.taskInfo.baseActivity?.className == MainActivity::class.java.name }) delay(50)
             }
             assertNotNull(FloatingIslandService.instance)
             assertFalse(FloatingIslandService.isLockInInForeground)
