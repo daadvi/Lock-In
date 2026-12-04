@@ -118,7 +118,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.theme.CmfMutedText
 import com.example.ui.theme.LocalCustomTextColor
@@ -264,12 +263,12 @@ fun SettingsScreen(
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize()) {
-            DotMatrixPattern(Modifier.fillMaxSize())
+
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar") }
                     Column {
-                        Text("CONFIGURAÇÕES", fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                        Text("CONFIGURAÇÕES", fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif)
                         Text("Seu Lock In, do seu jeito", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -297,7 +296,7 @@ fun SettingsScreen(
                         sections.forEach { (title, tiles) ->
                             item(key = title, span = { GridItemSpan(maxLineSpan) }) {
                                 Text(title, Modifier.padding(top = 12.dp, bottom = 2.dp), fontSize = 11.sp,
-                                    fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                             }
                             tiles.forEach { tile -> item(key = tile.key) { SettingsGridTile(tile, accentColor) } }
@@ -462,7 +461,7 @@ private fun PixelSettingsHeroCard(
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     NothingCard {
-        Text("DO SEU JEITO", fontFamily = FontFamily.Monospace, fontSize = 11.sp,
+        Text("DO SEU JEITO", fontFamily = FontFamily.SansSerif, fontSize = 11.sp,
             letterSpacing = 1.sp, color = muted)
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -717,7 +716,7 @@ private fun ChangeNameDialog(
                     text = "SEU NOME",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = titleColor
                 )
 
@@ -839,7 +838,7 @@ private fun InfoCreditsDialog(
                             text = "LOCK IN • DIGITAL WELLBEING",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = titleColor
                         )
                         Text(
@@ -873,7 +872,7 @@ private fun InfoCreditsDialog(
                             text = "ÁREA DE CRÉDITOS",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = accentColor,
                             letterSpacing = 1.sp
                         )
@@ -925,7 +924,7 @@ private fun InfoCreditsDialog(
                         text = "FECHAR",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = FontFamily.SansSerif,
                         color = if (isDark) Color.White else Color(0xFF18181B)
                     )
                 }
@@ -957,7 +956,7 @@ private fun ResetDefaultsConfirmDialog(
                     text = "RESTAURAR PADRÕES?",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = Color.White
                 )
 
@@ -1047,7 +1046,7 @@ private fun DeviceAdminStatusDialog(
                             text = "BLINDAGEM ATIVA",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = titleColor
                         )
                         Text(
@@ -1160,7 +1159,7 @@ private fun CreditItemRow(
                     text = number,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = textColor
                 )
             }
@@ -1170,14 +1169,14 @@ private fun CreditItemRow(
                     text = name,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = textColor
                 )
                 Text(
                     text = role,
                     fontSize = 10.sp,
                     color = CmfMutedText,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = FontFamily.SansSerif
                 )
             }
         }
@@ -1240,7 +1239,7 @@ private fun JuanPabloSpecialThanksDialog(
                     text = "AGRADECIMENTO ESPECIAL",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = accentColor,
                     letterSpacing = 1.sp
                 )
@@ -1249,7 +1248,7 @@ private fun JuanPabloSpecialThanksDialog(
                     text = "Juan Pablo",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = titleColor
                 )
 
@@ -1257,7 +1256,7 @@ private fun JuanPabloSpecialThanksDialog(
                     text = "Principal Tester e System Breaker",
                     fontSize = 10.sp,
                     color = CmfMutedText,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = FontFamily.SansSerif
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -1275,7 +1274,7 @@ private fun JuanPabloSpecialThanksDialog(
                         fontSize = 11.5.sp,
                         color = bodyColor,
                         lineHeight = 17.sp,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = FontFamily.SansSerif,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
@@ -1297,7 +1296,7 @@ private fun JuanPabloSpecialThanksDialog(
                         text = "FECHAR",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        fontFamily = FontFamily.SansSerif
                     )
                 }
             }

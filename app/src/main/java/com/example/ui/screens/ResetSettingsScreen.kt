@@ -50,7 +50,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.theme.CmfBorder
 import com.example.ui.theme.CmfDark
@@ -97,7 +96,6 @@ fun ResetSettingsScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize())
 
             Column(
                 modifier = Modifier
@@ -117,7 +115,7 @@ fun ResetSettingsScreen(
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = CmfDark
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
@@ -126,7 +124,7 @@ fun ResetSettingsScreen(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
-                        color = CmfDark,
+                        color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = 1.sp
                     )
                 }
@@ -156,7 +154,7 @@ fun ResetSettingsScreen(
                                         text = "Se você usou o celular até o tempo de tela acabar (ex: 23 minutos), o telefone só poderá ser usado novamente após o tempo de reset (ex: 2 horas, padrão 1 dia), pois o timer vai reiniciar.",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = CmfDark,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         lineHeight = 18.sp
                                     )
                                 }
@@ -164,7 +162,7 @@ fun ResetSettingsScreen(
                                 Text(
                                     text = "Mesmo que você não zere o saldo de tempo no dia, ao final do ciclo de reset o seu limite total é restaurado integralmente.",
                                     fontSize = 11.sp,
-                                    color = CmfMutedText,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 16.sp
                                 )
                             }
@@ -177,7 +175,7 @@ fun ResetSettingsScreen(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = CmfMutedText
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -188,10 +186,10 @@ fun ResetSettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(CmfWhite)
+                                    .background(MaterialTheme.colorScheme.surface)
                                     .border(
                                         width = if (isSelected) 1.5.dp else 1.dp,
-                                        color = if (isSelected) accentColor else CmfBorder,
+                                        color = if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant,
                                         shape = RoundedCornerShape(10.dp)
                                     )
                                     .clickable {
@@ -211,7 +209,7 @@ fun ResetSettingsScreen(
                                     },
                                     colors = RadioButtonDefaults.colors(
                                         selectedColor = accentColor,
-                                        unselectedColor = CmfMutedText
+                                        unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -220,13 +218,13 @@ fun ResetSettingsScreen(
                                         text = opt.title,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = CmfDark
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = opt.description,
                                         fontSize = 11.sp,
-                                        color = CmfMutedText,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         lineHeight = 15.sp
                                     )
                                 }
@@ -240,10 +238,10 @@ fun ResetSettingsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(CmfWhite)
+                                .background(MaterialTheme.colorScheme.surface)
                                 .border(
                                     width = if (isCustomSelected) 1.5.dp else 1.dp,
-                                    color = if (isCustomSelected) accentColor else CmfBorder,
+                                    color = if (isCustomSelected) accentColor else MaterialTheme.colorScheme.outlineVariant,
                                     shape = RoundedCornerShape(10.dp)
                                 )
                                 .clickable {
@@ -262,7 +260,7 @@ fun ResetSettingsScreen(
                                     },
                                     colors = RadioButtonDefaults.colors(
                                         selectedColor = accentColor,
-                                        unselectedColor = CmfMutedText
+                                        unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -271,13 +269,13 @@ fun ResetSettingsScreen(
                                         text = "Personalizado (a cada X horas)",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = CmfDark
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = "Defina exatamente de quantas em quantas horas os timers devem ser restaurados.",
                                         fontSize = 11.sp,
-                                        color = CmfMutedText,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         lineHeight = 15.sp
                                     )
                                 }
@@ -309,7 +307,7 @@ fun ResetSettingsScreen(
                                                 text = "horas",
                                                 fontFamily = BlockyFontFamily,
                                                 fontSize = 12.sp,
-                                                color = CmfMutedText,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.padding(end = 12.dp)
                                             )
                                         },
@@ -334,8 +332,8 @@ fun ResetSettingsScreen(
                                 .height(50.dp)
                                 .testTag("manual_reset_all_button"),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = CmfLightGray,
-                                contentColor = CmfDark
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = MaterialTheme.colorScheme.onSurface
                             ),
                             shape = RoundedCornerShape(10.dp)
                         ) {

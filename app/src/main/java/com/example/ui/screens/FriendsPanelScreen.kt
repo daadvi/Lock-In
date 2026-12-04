@@ -107,11 +107,11 @@ fun FriendsPanelScreen(
     val context = LocalContext.current
     val isDarkTheme = LocalIsDarkTheme.current
 
-    val screenBg = if (isDarkTheme) Color(0xFF101012) else CmfWhite
-    val cardBg = if (isDarkTheme) Color(0xFF18181B) else CmfWhite
-    val cardBorder = if (isDarkTheme) Color(0xFF27272A) else CmfBorder
+    val screenBg = if (isDarkTheme) Color(0xFF101012) else MaterialTheme.colorScheme.surface
+    val cardBg = if (isDarkTheme) Color(0xFF18181B) else MaterialTheme.colorScheme.surface
+    val cardBorder = if (isDarkTheme) Color(0xFF27272A) else MaterialTheme.colorScheme.outlineVariant
     val textColor = if (isDarkTheme) Color.White else CmfDark
-    val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else CmfMutedText
+    val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
     val accentRed = Color(0xFFD71920) // Nothing Brand Red
     val accentGreen = Color(0xFF10B981)
 
@@ -163,7 +163,7 @@ fun FriendsPanelScreen(
                             Text(
                                 text = if (isJoined) syncStatus else "RESPONSABILIDADE MÚTUA",
                                 fontSize = 10.sp,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = if (isJoined) accentGreen else subtextColor
                             )
                         }
@@ -839,14 +839,14 @@ private fun PartyHeaderCard(
                         Text(
                             text = "CÓDIGO DO GRUPO (COMPARTILHE COM SEU AMIGO)",
                             fontSize = 9.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = subtextColor
                         )
                         Text(
                             text = if (PartyMessageSecurity.isValidCode(state.partyCode)) "LCK2 • TOQUE PARA COPIAR" else state.partyCode,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = Color.White,
                             letterSpacing = 2.sp
                         )
@@ -1187,7 +1187,7 @@ private fun MemberStatsCard(
                             text = "${member.respectPercentage}%",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = if (member.respectPercentage >= 85) accentGreen else Color(0xFFF59E0B)
                         )
                         Text(
@@ -1234,7 +1234,7 @@ private fun MemberStatsCard(
                         Text(
                             text = "${usedMinutes / 60}h ${usedMinutes % 60}m / ${limitMinutes / 60}h ${limitMinutes % 60}m",
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             fontWeight = FontWeight.Bold,
                             color = textColor
                         )
@@ -1259,7 +1259,7 @@ private fun MemberStatsCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6))
-                        .border(1.dp, if (isDark) cardBorder else CmfBorder, RoundedCornerShape(12.dp))
+                        .border(1.dp, if (isDark) cardBorder else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {
                     Row(
@@ -1308,7 +1308,7 @@ private fun MemberStatsCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6))
-                        .border(1.dp, if (isDark) cardBorder else CmfBorder, RoundedCornerShape(10.dp))
+                        .border(1.dp, if (isDark) cardBorder else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -1367,7 +1367,7 @@ private fun MemberStatsCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             val pillBg = if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6)
-            val pillBorder = if (isDark) cardBorder else CmfBorder
+            val pillBorder = if (isDark) cardBorder else MaterialTheme.colorScheme.outlineVariant
             val respectHours = member.respectMinutesToday / 60
             val respectMins = member.respectMinutesToday % 60
             val respectTimeFormatted = if (respectHours > 0) "${respectHours}h ${respectMins}m" else "${respectMins}m"
@@ -1468,7 +1468,7 @@ private fun MemberStatsCard(
                                 Text(
                                     text = "${appMin}m",
                                     fontSize = 10.sp,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     color = accentRed,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1678,7 +1678,7 @@ fun PartyPrivacyControlCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
                     .background(if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6))
-                    .border(1.dp, if (isDark) Color(0xFF33333C) else CmfBorder, RoundedCornerShape(8.dp))
+                    .border(1.dp, if (isDark) Color(0xFF33333C) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

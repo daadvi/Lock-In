@@ -11,10 +11,14 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -69,13 +73,13 @@ fun AppBottomDock(
             DockNavItem(
                 screen = Screen.FOCUS_TIME,
                 icon = Icons.Default.Lock,
-                label = "Bloqueio & Rotinas",
+                label = "Foco",
                 testTag = "dock_nav_lock_routines"
             ),
             DockNavItem(
                 screen = Screen.STATISTICS,
                 icon = Icons.Default.BarChart,
-                label = "Estatísticas",
+                label = "Uso",
                 testTag = "dock_nav_status"
             ),
             DockNavItem(
@@ -107,16 +111,10 @@ fun AppBottomDock(
 
     // Outer floating pill dock with rounded corners and subtle shadow/border
     Box(
-        modifier = modifier.widthIn(max = 336.dp)
-            .shadow(
-                elevation = 8.dp,
-                shape = RoundedCornerShape(32.dp),
-                ambientColor = if (isDark) Color(0x33000000) else Color(0x14000000),
-                spotColor = if (isDark) Color(0x4D000000) else Color(0x1F000000)
-            )
-            .clip(RoundedCornerShape(32.dp))
+        modifier = modifier.widthIn(max = 520.dp).fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
             .background(dockBg)
-            .border(1.dp, dockBorder, RoundedCornerShape(32.dp))
+            .border(1.dp, dockBorder, RoundedCornerShape(24.dp))
             .padding(horizontal = 6.dp, vertical = 6.dp)
     ) {
         Row(
@@ -147,9 +145,9 @@ fun AppBottomDock(
 
                 Box(
                     modifier = Modifier
-                        .height(48.dp)
+                        .height(58.dp)
                         .weight(1f)
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .background(animatedBgColor)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = {
                             if (currentScreen != item.screen) {
@@ -160,12 +158,12 @@ fun AppBottomDock(
                         .testTag(item.testTag),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = item.label,
-                        tint = iconTint,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(imageVector = item.icon, contentDescription = null, tint = iconTint,
+                            modifier = Modifier.size(22.dp))
+                        Text(item.label, fontSize = 10.sp, maxLines = 1, color = iconTint)
+                    }
                 }
             }
         }

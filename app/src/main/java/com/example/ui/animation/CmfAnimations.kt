@@ -101,7 +101,7 @@ fun Modifier.tactilePress(
     val scale by animateFloatAsState(
         targetValue = if (isPressed) scaleDown else 1f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
+            dampingRatio = Spring.DampingRatioNoBouncy,
             stiffness = Spring.StiffnessMediumLow
         ),
         label = "tactile_scale"
@@ -141,7 +141,7 @@ fun AnimatedRollingText(
         transitionSpec = {
             val isAscending = targetState > initialState
             val enterSpec = spring<IntOffset>(
-                dampingRatio = Spring.DampingRatioLowBouncy,
+                dampingRatio = Spring.DampingRatioNoBouncy,
                 stiffness = Spring.StiffnessMediumLow
             )
             val exitSpec = spring<IntOffset>(
@@ -289,7 +289,7 @@ fun CmfSlideActionButton(
                                 offsetX.animateTo(
                                     maxDragPx,
                                     animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        dampingRatio = Spring.DampingRatioNoBouncy,
                                         stiffness = Spring.StiffnessMedium
                                     )
                                 )
@@ -309,7 +309,7 @@ fun CmfSlideActionButton(
                                 offsetX.animateTo(
                                     0f,
                                     animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        dampingRatio = Spring.DampingRatioNoBouncy,
                                         stiffness = Spring.StiffnessMediumLow
                                     )
                                 )
@@ -423,7 +423,7 @@ fun CmfAnalogLever(
                 val scale by animateFloatAsState(
                     targetValue = if (isSelected) 1.08f else 1.0f,
                     animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        dampingRatio = Spring.DampingRatioNoBouncy,
                         stiffness = Spring.StiffnessMediumLow
                     ),
                     label = "notch_scale"

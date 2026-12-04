@@ -52,8 +52,8 @@ fun RestrictedSettingsCard(
     val isDark = LocalIsDarkTheme.current
     val isApplicable = RestrictedSettingsHelper.isRestrictedSettingsApplicable()
 
-    val cardBg = if (isDark) Color(0xFF18181B) else CmfWhite
-    val borderCol = if (isDark) Color(0xFF27272A) else CmfBorder
+    val cardBg = if (isDark) Color(0xFF18181B) else MaterialTheme.colorScheme.surface
+    val borderCol = if (isDark) Color(0xFF27272A) else MaterialTheme.colorScheme.outlineVariant
     val textColor = if (isDark) Color.White else CmfDark
     val subtextColor = if (isDark) Color(0xFFD1D5DB) else Color(0xFF52525B)
 
@@ -234,7 +234,7 @@ private fun RestrictedStepItem(
                 color = Color.White,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.Monospace
+                fontFamily = FontFamily.SansSerif
             )
         }
         Spacer(modifier = Modifier.width(10.dp))

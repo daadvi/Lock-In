@@ -315,7 +315,7 @@ fun AppConfigDialog(
                                     Text(
                                         text = "Criar rotina de horários para este app na aba de rotinas",
                                         fontSize = 9.5.sp,
-                                        color = CmfMutedText
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -339,7 +339,7 @@ fun AppConfigDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
                             .background(Color(0xFFF7F7F9))
-                            .border(1.dp, CmfBorder, RoundedCornerShape(10.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
                             .padding(12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.Top) {
@@ -353,7 +353,7 @@ fun AppConfigDialog(
                             Text(
                                 text = "Este app não possui catálogo de vídeos curtos ou longos. Defina o tempo total permitido para ele:",
                                 fontSize = 11.sp,
-                                color = CmfDark,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 lineHeight = 15.sp
                             )
                         }
@@ -366,7 +366,7 @@ fun AppConfigDialog(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
-                        color = CmfDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -400,7 +400,7 @@ fun AppConfigDialog(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
-                        color = CmfDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -412,7 +412,7 @@ fun AppConfigDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
                             .background(if (isModeAbsolute) accentColor.copy(alpha = 0.08f) else Color(0xFFF9F9FB))
-                            .border(1.5.dp, if (isModeAbsolute) accentColor else CmfBorder, RoundedCornerShape(10.dp))
+                            .border(1.5.dp, if (isModeAbsolute) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
                             .clickable { controlMode = AppControlMode.ABSOLUTE_TIME }
                             .padding(12.dp)
                     ) {
@@ -424,7 +424,7 @@ fun AppConfigDialog(
                                 Icon(
                                     imageVector = if (isModeAbsolute) Icons.Default.RadioButtonChecked else Icons.Default.RadioButtonUnchecked,
                                     contentDescription = null,
-                                    tint = if (isModeAbsolute) accentColor else CmfMutedText,
+                                    tint = if (isModeAbsolute) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -434,12 +434,12 @@ fun AppConfigDialog(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black,
                                         fontFamily = BlockyFontFamily,
-                                        color = if (isModeAbsolute) CmfDark else CmfMutedText
+                                        color = if (isModeAbsolute) CmfDark else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = "Tempo total único para todo o app. Ao esgotar, o app inteiro bloqueia.",
                                         fontSize = 10.sp,
-                                        color = CmfMutedText,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         lineHeight = 14.sp
                                     )
                                 }
@@ -481,7 +481,7 @@ fun AppConfigDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
                             .background(if (isModeVideos) accentColor.copy(alpha = 0.08f) else Color(0xFFF9F9FB))
-                            .border(1.5.dp, if (isModeVideos) accentColor else CmfBorder, RoundedCornerShape(10.dp))
+                            .border(1.5.dp, if (isModeVideos) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
                             .clickable { controlMode = AppControlMode.VIDEO_LIMITS }
                             .padding(12.dp)
                     ) {
@@ -493,7 +493,7 @@ fun AppConfigDialog(
                                 Icon(
                                     imageVector = if (isModeVideos) Icons.Default.RadioButtonChecked else Icons.Default.RadioButtonUnchecked,
                                     contentDescription = null,
-                                    tint = if (isModeVideos) accentColor else CmfMutedText,
+                                    tint = if (isModeVideos) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -503,7 +503,7 @@ fun AppConfigDialog(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black,
                                         fontFamily = BlockyFontFamily,
-                                        color = if (isModeVideos) CmfDark else CmfMutedText
+                                        color = if (isModeVideos) CmfDark else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = when {
@@ -512,7 +512,7 @@ fun AppConfigDialog(
                                             else -> "Este app só possui vídeos longos. Define limite específico para vídeos longos."
                                         },
                                         fontSize = 10.sp,
-                                        color = CmfMutedText,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         lineHeight = 14.sp
                                     )
                                 }
@@ -527,8 +527,8 @@ fun AppConfigDialog(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(CmfWhite)
-                                            .border(1.dp, if (hasBothVideos) accentColor.copy(alpha = 0.5f) else CmfBorder, RoundedCornerShape(8.dp))
+                                            .background(MaterialTheme.colorScheme.surface)
+                                            .border(1.dp, if (hasBothVideos) accentColor.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                                             .padding(10.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -544,7 +544,7 @@ fun AppConfigDialog(
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Black,
                                                 fontFamily = BlockyFontFamily,
-                                                color = CmfDark
+                                                color = MaterialTheme.colorScheme.onSurface
                                             )
                                         }
 
@@ -586,8 +586,8 @@ fun AppConfigDialog(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(CmfWhite)
-                                            .border(1.dp, if (hasBothVideos) Color(0xFF0288D1).copy(alpha = 0.5f) else CmfBorder, RoundedCornerShape(8.dp))
+                                            .background(MaterialTheme.colorScheme.surface)
+                                            .border(1.dp, if (hasBothVideos) Color(0xFF0288D1).copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                                             .padding(10.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -603,7 +603,7 @@ fun AppConfigDialog(
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Black,
                                                 fontFamily = BlockyFontFamily,
-                                                color = CmfDark
+                                                color = MaterialTheme.colorScheme.onSurface
                                             )
                                         }
 
@@ -677,7 +677,7 @@ fun AppConfigDialog(
                                     Text(
                                         text = "Programar rotina de horários para este app na aba de rotinas",
                                         fontSize = 9.sp,
-                                        color = CmfMutedText
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -704,8 +704,8 @@ fun AppConfigDialog(
                             .weight(1f)
                             .height(46.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = CmfLightGray,
-                            contentColor = CmfDark
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         shape = RoundedCornerShape(8.dp)
                     ) {
@@ -795,13 +795,13 @@ private fun TimeInputRow(
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(CmfLightGray)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .clickable {
                     if (minutes > 5) onMinutesChanged(minutes - 5)
                 },
             contentAlignment = Alignment.Center
         ) {
-            Text("-5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+            Text("-5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.SansSerif)
         }
 
         OutlinedTextField(
@@ -819,9 +819,9 @@ private fun TimeInputRow(
             trailingIcon = {
                 Text(
                     text = unitSuffix,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     fontSize = 10.sp,
-                    color = CmfMutedText,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 8.dp)
                 )
             },
@@ -835,13 +835,13 @@ private fun TimeInputRow(
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(CmfLightGray)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .clickable {
                     onMinutesChanged(minutes + 5)
                 },
             contentAlignment = Alignment.Center
         ) {
-            Text("+5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+            Text("+5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.SansSerif)
         }
     }
 }
@@ -864,7 +864,7 @@ private fun PresetChipsRow(
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(if (isSel) accentColor else CmfLightGray)
+                    .background(if (isSel) accentColor else MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { onSelect(preset) }
                     .padding(vertical = 7.dp)
             ) {

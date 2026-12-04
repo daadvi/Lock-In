@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -131,7 +132,7 @@ fun AccountSyncDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(CmfWhite)
+                .background(MaterialTheme.colorScheme.surface)
                 .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
                 .padding(20.dp)
         ) {
@@ -168,7 +169,7 @@ fun AccountSyncDialog(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Black,
                                 fontFamily = BlockyFontFamily,
-                                color = CmfDark,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 letterSpacing = 1.sp
                             )
                             Text(
@@ -182,7 +183,7 @@ fun AccountSyncDialog(
                     }
 
                     IconButton(onClick = onDismiss) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Fechar", tint = CmfDark)
+                        Icon(imageVector = Icons.Default.Close, contentDescription = "Fechar", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
 
@@ -200,7 +201,7 @@ fun AccountSyncDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(Color(0xFFF7F7FA))
-                            .border(1.dp, CmfBorder, RoundedCornerShape(12.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                             .padding(14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -226,13 +227,13 @@ fun AccountSyncDialog(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Black,
                                     fontFamily = BlockyFontFamily,
-                                    color = CmfDark
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = account.email,
                                     fontSize = 11.sp,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = CmfMutedText
+                                    fontFamily = FontFamily.SansSerif,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -262,7 +263,7 @@ fun AccountSyncDialog(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
-                        color = CmfDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
 
@@ -271,7 +272,7 @@ fun AccountSyncDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
                             .background(Color(0xFFF9F9FB))
-                            .border(1.dp, CmfBorder, RoundedCornerShape(8.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                             .padding(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -301,15 +302,15 @@ fun AccountSyncDialog(
                             text = "ÚLTIMO BACKUP:",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
-                            color = CmfMutedText
+                            fontFamily = FontFamily.SansSerif,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = dateFormatted,
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             fontWeight = FontWeight.Bold,
-                            color = CmfDark
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -374,9 +375,9 @@ fun AccountSyncDialog(
                         shape = RoundedCornerShape(8.dp),
                         enabled = !isSyncing
                     ) {
-                        Icon(imageVector = Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp), tint = CmfDark)
+                        Icon(imageVector = Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("RESTAURAR BACKUP LOCAL", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CmfDark)
+                        Text("RESTAURAR BACKUP LOCAL", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -388,7 +389,7 @@ fun AccountSyncDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(42.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = CmfLightGray, contentColor = CmfDark),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Icon(imageVector = Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -405,13 +406,13 @@ fun AccountSyncDialog(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
-                        color = CmfDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "O backup fica no armazenamento privado deste aparelho. Ele não sincroniza com outro celular e é apagado ao remover o app ou limpar seus dados.",
                         fontSize = 10.sp,
-                        color = CmfMutedText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 15.sp
                     )
 
@@ -422,7 +423,7 @@ fun AccountSyncDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(CmfLightGray)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .padding(3.dp)
                     ) {
                         Box(
@@ -475,7 +476,7 @@ fun AccountSyncDialog(
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
-                        color = CmfDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
 
@@ -497,7 +498,7 @@ fun AccountSyncDialog(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(if (isSelected) accentColor else CmfLightGray)
+                                    .background(if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable {
                                         selectedProvider = provider
                                         if (provider.defaultDomain.isNotBlank()) {
@@ -517,7 +518,7 @@ fun AccountSyncDialog(
                                     text = provider.displayName,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     color = if (isSelected) Color.White else CmfDark
                                 )
                             }
@@ -531,8 +532,8 @@ fun AccountSyncDialog(
                         text = "E-MAIL:",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        color = CmfDark
+                        fontFamily = FontFamily.SansSerif,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     OutlinedTextField(
@@ -551,7 +552,7 @@ fun AccountSyncDialog(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         trailingIcon = {
-                            Icon(imageVector = Icons.Default.Email, contentDescription = null, tint = CmfMutedText)
+                            Icon(imageVector = Icons.Default.Email, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -566,8 +567,8 @@ fun AccountSyncDialog(
                         text = if (isRegisterTab) "CRIE SUA SENHA (MÍNIMO 6 DÍGITOS):" else "SENHA DA CONTA:",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        color = CmfDark
+                        fontFamily = FontFamily.SansSerif,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     OutlinedTextField(
@@ -582,7 +583,7 @@ fun AccountSyncDialog(
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                     contentDescription = null,
-                                    tint = CmfMutedText
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         },
@@ -598,8 +599,8 @@ fun AccountSyncDialog(
                             text = "CONFIRMAR SENHA:",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
-                            color = CmfDark
+                            fontFamily = FontFamily.SansSerif,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         OutlinedTextField(
@@ -614,7 +615,7 @@ fun AccountSyncDialog(
                                     Icon(
                                         imageVector = if (confirmPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                         contentDescription = null,
-                                        tint = CmfMutedText
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             },
@@ -669,7 +670,7 @@ fun AccountSyncDialog(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFD32F2F),
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = FontFamily.SansSerif
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                     }
@@ -780,8 +781,8 @@ private fun SyncItemRow(text: String) {
     Text(
         text = text,
         fontSize = 10.sp,
-        color = CmfDark,
-        fontFamily = FontFamily.Monospace
+        color = MaterialTheme.colorScheme.onSurface,
+        fontFamily = FontFamily.SansSerif
     )
 }
 
@@ -805,9 +806,9 @@ fun PasswordRequirementChip(
             Text(
                 text = if (isValid) "✓ $text" else "• $text",
                 fontSize = 8.5.sp,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Bold,
-                color = if (isValid) Color(0xFF2E7D32) else CmfMutedText
+                color = if (isValid) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

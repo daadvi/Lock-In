@@ -100,7 +100,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.example.ui.components.AppIconImage
 import com.example.ui.components.CmfTimePickerDialog
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.components.cmfTextFieldColors
 
@@ -238,7 +237,6 @@ fun FocusTimeScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize(), spacingDp = 22f)
 
             Column(
                 modifier = Modifier

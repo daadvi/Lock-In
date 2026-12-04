@@ -113,6 +113,10 @@ class FloatingIslandService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (intent == null) {
+            setLockInInForeground(false)
+            LockInAccessibilityService.instance?.recheckForeground()
+        }
         if (floatingView == null && Settings.canDrawOverlays(this)) {
             setupOverlayView()
         }
@@ -145,6 +149,13 @@ class FloatingIslandService : Service() {
         }
 
         return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        setLockInInForeground(false)
+        startForegroundAppWatcher()
+        LockInAccessibilityService.instance?.recheckForeground()
     }
 
     private fun startForegroundServiceNotification() {

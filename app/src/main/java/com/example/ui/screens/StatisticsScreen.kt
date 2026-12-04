@@ -91,7 +91,6 @@ import com.example.service.InstallFilterMode
 import com.example.service.StreakManager
 import androidx.compose.ui.graphics.Path
 import com.example.ui.components.AppIconImage
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.theme.BlockyFontFamily
 import com.example.ui.theme.LocalCustomTextColor
@@ -203,7 +202,6 @@ fun StatisticsScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize(), spacingDp = 22f)
 
             Column(
                 modifier = Modifier
@@ -250,14 +248,14 @@ fun StatisticsScreen(
                                 text = "$streakDays",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "STREAK",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -268,7 +266,7 @@ fun StatisticsScreen(
                         text = "LOCK IN",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = FontFamily.SansSerif,
                         letterSpacing = 2.sp,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -373,14 +371,14 @@ fun StatisticsScreen(
                                         text = "ANTES",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = FontFamily.SansSerif,
                                         letterSpacing = 1.sp,
                                         color = if (isBefore) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = "Antes do Lock in",
                                         fontSize = 8.sp,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = FontFamily.SansSerif,
                                         color = if (isBefore) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f) else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -401,14 +399,14 @@ fun StatisticsScreen(
                                         text = "DEPOIS",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = FontFamily.SansSerif,
                                         letterSpacing = 1.sp,
                                         color = if (isAfter) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = "A partir da instalação",
                                         fontSize = 8.sp,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = FontFamily.SansSerif,
                                         color = if (isAfter) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -496,7 +494,7 @@ fun StatisticsScreen(
                                     text = currentSelectedBar?.fullDateDesc ?: "SELECIONE UMA BARRA",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     letterSpacing = 1.sp,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center
@@ -538,7 +536,7 @@ fun StatisticsScreen(
                                     text = periodNavigationTitle.uppercase(),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     letterSpacing = 1.5.sp,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -607,7 +605,7 @@ fun StatisticsScreen(
                                         text = period.enLabel.uppercase(),
                                         fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = FontFamily.SansSerif,
                                         letterSpacing = 0.5.sp,
                                         color = tabText
                                     )
@@ -731,7 +729,7 @@ fun StatisticsScreen(
                                                 text = "$adherencePercent",
                                                 fontSize = 32.sp,
                                                 fontWeight = FontWeight.Black,
-                                                fontFamily = FontFamily.Monospace,
+                                                fontFamily = FontFamily.SansSerif,
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 letterSpacing = (-1).sp
                                             )
@@ -739,7 +737,7 @@ fun StatisticsScreen(
                                                 text = "%",
                                                 fontSize = 16.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                fontFamily = FontFamily.Monospace,
+                                                fontFamily = FontFamily.SansSerif,
                                                 color = accentColor,
                                                 modifier = Modifier.padding(bottom = 3.dp, start = 1.dp)
                                             )
@@ -747,7 +745,7 @@ fun StatisticsScreen(
                                         Text(
                                             text = "RESPEITADO",
                                             fontSize = 8.sp,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = FontFamily.SansSerif,
                                             fontWeight = FontWeight.Black,
                                             letterSpacing = 1.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -776,7 +774,7 @@ fun StatisticsScreen(
                                             text = if (isWithinLimits) "DISCIPLINA MANTIDA COM SUCESSO" else "ATENÇÃO AOS LIMITES DIÁRIOS",
                                             fontSize = 9.5.sp,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = FontFamily.SansSerif,
                                             color = badgeColor,
                                             letterSpacing = 0.5.sp
                                         )
@@ -792,7 +790,7 @@ fun StatisticsScreen(
                                         "Seu tempo de uso ultrapassou a meta em alguns momentos. Evite usar o Desbloqueio de Confiança para manter sua sequência intacta."
                                     },
                                     fontSize = 10.sp,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                     lineHeight = 15.sp,
@@ -834,7 +832,7 @@ fun StatisticsScreen(
                             text = if (installFilterMode == InstallFilterMode.BEFORE) "USO DOS APPS ANTES DO LOCK IN:" else "USO DOS APPS A PARTIR DO LOCK IN:",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 0.5.sp
                         )
@@ -852,7 +850,7 @@ fun StatisticsScreen(
                                 Text(
                                     text = if (!hasUsagePermission) "Permissão de uso pendente para listar apps." else "Nenhum aplicativo utilizado no período selecionado.",
                                     fontSize = 11.sp,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
                                 )
@@ -902,7 +900,7 @@ fun StatisticsScreen(
                                                     Text(
                                                         text = "MONITORADO • LIMITE ${app.limitMinutes}M",
                                                         fontSize = 9.sp,
-                                                        fontFamily = FontFamily.Monospace,
+                                                        fontFamily = FontFamily.SansSerif,
                                                         fontWeight = FontWeight.Bold,
                                                         color = accentColor
                                                     )
@@ -917,7 +915,7 @@ fun StatisticsScreen(
                                                 if (usedMin >= 60) "${usedMin / 60}h ${usedMin % 60}m" else "${usedMin} min"
                                             },
                                             fontSize = 11.sp,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = FontFamily.SansSerif,
                                             fontWeight = FontWeight.Bold,
                                             color = if (app.isRestricted && usedMin >= app.limitMinutes) accentColor else MaterialTheme.colorScheme.onSurface
                                         )
@@ -995,7 +993,7 @@ private fun StreakDetailModal(
                     text = streakDays.toString(),
                     fontSize = 54.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = accentColor,
                     letterSpacing = 2.sp
                 )
@@ -1004,7 +1002,7 @@ private fun StreakDetailModal(
                     text = "DIAS SEGUIDOS DE FOCO",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
@@ -1057,7 +1055,7 @@ private fun StreakDetailModal(
                             text = "QUADRADO QUEBRADO",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             letterSpacing = 1.sp,
                             color = accentColor
                         )
@@ -1067,7 +1065,7 @@ private fun StreakDetailModal(
                         Text(
                             text = "A sequência foi quebrada. Nenhum dia ativo no momento.",
                             fontSize = 9.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
@@ -1087,7 +1085,7 @@ private fun StreakDetailModal(
                             text = "DIAS SEGUIDOS CONCLUÍDOS ($streakDays)",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 0.5.sp
                         )
@@ -1120,7 +1118,7 @@ private fun StreakDetailModal(
                                                     text = "${dayIdx + 1}",
                                                     fontSize = 10.sp,
                                                     fontWeight = FontWeight.Black,
-                                                    fontFamily = FontFamily.Monospace,
+                                                    fontFamily = FontFamily.SansSerif,
                                                     color = Color.White
                                                 )
                                             }
@@ -1139,20 +1137,20 @@ private fun StreakDetailModal(
                             Text(
                                 text = "1º DIA",
                                 fontSize = 8.sp,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "RECORDE: $recordStreak DIAS",
                                 fontSize = 8.sp,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 fontWeight = FontWeight.Bold,
                                 color = accentColor
                             )
                             Text(
                                 text = "HOJE ($streakDays)",
                                 fontSize = 8.sp,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -1182,7 +1180,7 @@ private fun StreakDetailModal(
                                 text = "STREAK AUTOMÁTICO",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -1226,7 +1224,7 @@ private fun StatMiniBox(
                     text = label,
                     fontSize = 8.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = FontFamily.SansSerif,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Icon(
@@ -1241,7 +1239,7 @@ private fun StatMiniBox(
                 text = value,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = FontFamily.SansSerif,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(2.dp))

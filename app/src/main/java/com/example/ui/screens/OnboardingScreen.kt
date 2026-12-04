@@ -96,7 +96,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.service.FloatingIslandService
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.components.cmfTextFieldColors
 
@@ -135,7 +134,6 @@ fun OnboardingScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize())
 
             Column(
                 modifier = Modifier
@@ -319,7 +317,7 @@ internal fun LockLevelStepContent(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Black,
                                     color = palette.accent,
-                                    fontFamily = FontFamily.Monospace
+                                    fontFamily = FontFamily.SansSerif
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
@@ -343,7 +341,7 @@ internal fun LockLevelStepContent(
                                     text = "SELECIONADO",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     color = palette.accent
                                 )
                             }
@@ -370,14 +368,14 @@ internal fun LockLevelStepContent(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = FontFamily.SansSerif
                         )
                         Text(
                             text = "• Repetições de senha: ${level.passwordRepeatCount}x",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = palette.accent,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = FontFamily.SansSerif
                         )
                     }
                 }
@@ -636,7 +634,7 @@ private fun EmailAuthStepContent(
                         Text(
                             text = domain,
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             fontWeight = FontWeight.SemiBold,
                             color = CmfDark
                         )

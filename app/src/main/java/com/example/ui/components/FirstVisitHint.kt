@@ -206,7 +206,7 @@ fun FirstVisitHintOverlay(
         ) {
             Text(
                 text = guide.title,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
                 letterSpacing = 2.sp,
@@ -219,7 +219,7 @@ fun FirstVisitHintOverlay(
             )
             Text(
                 text = "COMO USAR",
-                fontFamily = FontFamily.Monospace,
+                fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
                 letterSpacing = 1.5.sp,

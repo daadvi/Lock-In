@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -252,11 +253,11 @@ fun HighFrictionSecurityChallengeFlow(
     }
 
     val isDark = LocalIsDarkTheme.current
-    val screenBg = if (isDark) Color(0xFF0C0C0E) else CmfWhite
+    val screenBg = if (isDark) Color(0xFF0C0C0E) else MaterialTheme.colorScheme.surface
     val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFA1A1AA) else CmfMutedText
+    val subtextColor = if (isDark) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
     val phraseBoxBg = if (isDark) Color(0xFF1E1E26) else Color(0xFFF3F4F6)
-    val phraseBoxBorder = if (isDark) Color(0xFF2E2E38) else CmfBorder
+    val phraseBoxBorder = if (isDark) Color(0xFF2E2E38) else MaterialTheme.colorScheme.outlineVariant
 
     val headerTitle = when (challengeType) {
         HighFrictionChallengeType.UNBLOCK_INSTALLATION -> "DESBLOQUEIO DE INSTALAÇÃO"
@@ -392,7 +393,7 @@ fun HighFrictionSecurityChallengeFlow(
                                     color = Color(0xFFC62828),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     lineHeight = 15.sp
                                 )
                             }
@@ -415,7 +416,7 @@ fun HighFrictionSecurityChallengeFlow(
                                 color = Color(0xFFE65100),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = FontFamily.SansSerif
                             )
                         }
                         Spacer(modifier = Modifier.height(12.dp))
@@ -450,7 +451,7 @@ fun HighFrictionSecurityChallengeFlow(
                                         when {
                                             isCompleted -> accentColor
                                             isCurrent -> accentColor.copy(alpha = 0.15f)
-                                            else -> CmfLightGray
+                                            else -> MaterialTheme.colorScheme.surfaceVariant
                                         }
                                     )
                                     .border(
@@ -464,8 +465,8 @@ fun HighFrictionSecurityChallengeFlow(
                                     text = if (isCompleted) "✓" else "$i/$targetPassCount",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = if (isCompleted) Color.White else if (isCurrent) accentColor else CmfMutedText
+                                    fontFamily = FontFamily.SansSerif,
+                                    color = if (isCompleted) Color.White else if (isCurrent) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -478,7 +479,7 @@ fun HighFrictionSecurityChallengeFlow(
                             text = "DIGITE A SENHA (${successfulPassCount + 1}ª VEZ DE $targetPassCount):",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = textColor
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -505,7 +506,7 @@ fun HighFrictionSecurityChallengeFlow(
                                     Icon(
                                         imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                         contentDescription = null,
-                                        tint = CmfMutedText
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             },

@@ -82,7 +82,7 @@ fun AppWidgetCard(
                 color = borderCol,
                 shape = RoundedCornerShape(16.dp)
             )
-            .tactilePress(scaleDown = 0.95f, onClick = onClick)
+            .tactilePress(scaleDown = 0.98f, onClick = onClick)
             .padding(14.dp)
             .testTag("app_widget_${app.packageName}")
     ) {
@@ -119,7 +119,7 @@ fun AppWidgetCard(
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
                                 text = "ESGOTADO",
-                                fontSize = 8.sp,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Black,
                                 fontFamily = BlockyFontFamily,
                                 color = Color.White
@@ -134,7 +134,7 @@ fun AppWidgetCard(
                     ) {
                         Text(
                             text = "SÓ SHORTS",
-                            fontSize = 8.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
@@ -148,7 +148,7 @@ fun AppWidgetCard(
                     ) {
                         Text(
                             text = "VÍDEOS",
-                            fontSize = 8.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
@@ -180,7 +180,7 @@ fun AppWidgetCard(
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = if (isZero) "00:00" else formattedTime,
-                        fontSize = 18.sp,
+                        fontSize = 25.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
                         color = if (isZero) Color(0xFFEF4444) else textColor,
@@ -188,7 +188,7 @@ fun AppWidgetCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (isZero) "esgotado" else "disp.",
+                        text = if (isZero) "esgotado" else "restantes",
                         fontSize = 10.sp,
                         fontFamily = BlockyFontFamily,
                         color = if (isZero) Color(0xFFEF4444) else CmfMutedText,

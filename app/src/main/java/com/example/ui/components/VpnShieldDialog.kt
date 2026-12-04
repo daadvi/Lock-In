@@ -139,7 +139,7 @@ fun VpnShieldDialog(
                                 text = "Firewall & DNS Local",
                                 color = CmfMutedText,
                                 fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = FontFamily.SansSerif
                             )
                         }
                     }
@@ -235,7 +235,7 @@ fun VpnShieldDialog(
                                 text = "BLOQUEIOS HOJE",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = CmfMutedText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -262,7 +262,7 @@ fun VpnShieldDialog(
                                 text = "APPS ESGOTADOS",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = CmfMutedText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -301,7 +301,7 @@ fun VpnShieldDialog(
                                 text = "EXCEÇÕES PARA APPS FINANCEIROS",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontFamily.SansSerif,
                                 color = Color(0xFF22C55E)
                             )
                             Text(
@@ -365,7 +365,7 @@ fun VpnShieldDialog(
                             text = "Gerenciar Sites",
                             color = accentColor,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -378,7 +378,7 @@ fun VpnShieldDialog(
                             text = "Entendido",
                             color = if (isDarkTheme) Color.Black else Color.White,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             fontWeight = FontWeight.Bold
                         )
                     }

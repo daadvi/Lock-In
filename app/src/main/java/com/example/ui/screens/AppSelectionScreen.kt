@@ -93,7 +93,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.example.ui.components.AppGroupConfigDialog
 import com.example.ui.components.AppIconImage
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.MiniAppIcon
 import com.example.ui.components.WebsiteBlacklistDialog
 import com.example.ui.components.cmfTextFieldColors
@@ -207,7 +206,6 @@ fun AppSelectionScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize())
 
             Column(
                 modifier = Modifier
