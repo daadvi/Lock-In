@@ -37,6 +37,9 @@ class BackgroundTaskInstrumentedTest {
             withTimeout(10000) {
                 while (FloatingIslandService.instance == null || !LimitTimerManager.isPackageMonitored(pkg)) delay(50)
             }
+            // MainActivity intentionally stops app timers when it resumes after unlocking.
+            scenario.onActivity { it.finishAndRemoveTask() }
+            withTimeout(10000) { while (FloatingIslandService.isLockInInForeground) delay(50) }
             LimitTimerManager.onAppForegroundChanged(app, pkg, false, isPictureInPicture = true)
             withTimeout(10000) { while (!LimitTimerManager.sessionState.value.isRunning) delay(50) }
             shell("input keyevent KEYCODE_SLEEP")
