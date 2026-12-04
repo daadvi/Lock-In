@@ -21,8 +21,8 @@ class ScreenLockReceiver : BroadcastReceiver() {
             LimitTimerManager.stopTimer(context)
             return
         }
-        if (action == Intent.ACTION_USER_PRESENT) LockInAccessibilityService.instance?.recheckForeground()
         if (action == Intent.ACTION_SCREEN_ON || action == Intent.ACTION_USER_PRESENT) {
+            if (LimitTimerManager.isDeviceInUse(context)) LockInAccessibilityService.instance?.recheckForeground()
             DailyResetManager.checkResetIfDue(context)
             if (FocusTimeManager.isFocusTimeActive(context)) {
                 // Never yank the screen back while the user deliberately opened an

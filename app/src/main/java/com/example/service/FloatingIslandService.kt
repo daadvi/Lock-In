@@ -67,9 +67,11 @@ class FloatingIslandService : Service() {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     watcherJob?.cancel()
+                    LimitTimerManager.stopTimer(this@FloatingIslandService)
                     floatingView?.visibility = View.GONE
                 }
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    if (!LimitTimerManager.isDeviceInUse(this@FloatingIslandService)) return
                     startForegroundAppWatcher()
                     val state = LimitTimerManager.sessionState.value
                     if (state.isRunning && floatingView != null && !isDemoMode) {
@@ -135,7 +137,7 @@ class FloatingIslandService : Service() {
                 }
             }
             ACTION_SHOW -> {
-                if (!LimitTimerManager.sessionState.value.isRunning || BankingSecurityHelper.shouldSuspendProtection()) return START_NOT_STICKY
+                if (!LimitTimerManager.isDeviceInUse(this) || !LimitTimerManager.sessionState.value.isRunning || BankingSecurityHelper.shouldSuspendProtection()) return START_NOT_STICKY
                 if (floatingView == null && Settings.canDrawOverlays(this)) {
                     setupOverlayView()
                 }
@@ -479,7 +481,7 @@ class FloatingIslandService : Service() {
                 }
 
                 val isPausedRule = state.appName?.contains("Pausado", ignoreCase = true) == true
-                val shouldShow = !BankingSecurityHelper.shouldSuspendProtection() &&
+                val shouldShow = LimitTimerManager.isDeviceInUse(this@FloatingIslandService) && !BankingSecurityHelper.shouldSuspendProtection() &&
                     ((state.isRunning && state.remainingSeconds > 0) || isPausedRule)
 
                 if (shouldShow) {
@@ -693,6 +695,10 @@ class FloatingIslandService : Service() {
                     continue
                 }
                 delay(3000L)
+                if (!LimitTimerManager.isDeviceInUse(this@FloatingIslandService)) {
+                    LimitTimerManager.stopTimer(applicationContext)
+                    continue
+                }
                 try {
                     val foregroundPackage = getForegroundPackage(usageStatsManager)
                     if (foregroundPackage != null) {
@@ -779,7 +785,7 @@ class FloatingIslandService : Service() {
 
     fun updateVisibilityForForegroundState() {
         scope.launch(Dispatchers.Main) {
-            if (isLockInInForeground) {
+            if (isLockInInForeground || !LimitTimerManager.isDeviceInUse(this@FloatingIslandService)) {
                 floatingView?.visibility = View.GONE
             } else {
                 val isRunning = LimitTimerManager.sessionState.value.isRunning
