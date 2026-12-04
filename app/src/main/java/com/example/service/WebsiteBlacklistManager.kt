@@ -132,12 +132,6 @@ object WebsiteBlacklistManager {
         for (blocked in currentList) {
             if (cleaned == blocked) return blocked
             if (cleaned.endsWith(".$blocked")) return blocked
-            if (blocked.contains(".") && cleaned.contains(blocked)) return blocked
-            // Check if domain without TLD matches e.g. "bet365"
-            val blockedNoTld = blocked.substringBeforeLast(".")
-            if (blockedNoTld.length >= 4 && cleaned.contains(blockedNoTld)) {
-                return blocked
-            }
         }
         return null
     }

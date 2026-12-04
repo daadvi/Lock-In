@@ -109,6 +109,10 @@ class FloatingIslandService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (BankingSecurityHelper.shouldSuspendProtection()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (floatingView == null && Settings.canDrawOverlays(this)) {
             setupOverlayView()
         }
@@ -127,6 +131,7 @@ class FloatingIslandService : Service() {
                 }
             }
             ACTION_SHOW -> {
+                if (!LimitTimerManager.sessionState.value.isRunning || BankingSecurityHelper.shouldSuspendProtection()) return START_NOT_STICKY
                 if (floatingView == null && Settings.canDrawOverlays(this)) {
                     setupOverlayView()
                 }
@@ -463,7 +468,8 @@ class FloatingIslandService : Service() {
                 }
 
                 val isPausedRule = state.appName?.contains("Pausado", ignoreCase = true) == true
-                val shouldShow = (state.isRunning && state.remainingSeconds > 0) || isPausedRule
+                val shouldShow = !BankingSecurityHelper.shouldSuspendProtection() &&
+                    ((state.isRunning && state.remainingSeconds > 0) || isPausedRule)
 
                 if (shouldShow) {
                     if (floatingView == null && Settings.canDrawOverlays(this@FloatingIslandService)) {
@@ -513,20 +519,11 @@ class FloatingIslandService : Service() {
                         (dotView?.background as? GradientDrawable)?.setColor(AndroidColor.parseColor("#71717A"))
                     } else {
                         val isShort = state.isShortVideo
-                        val isVideoApp = AppVideoCategoryHelper.isVideoPlatform(state.packageName, state.websiteDomain)
-                        val hasShortVideos = AppVideoCategoryHelper.hasShortVideos(state.packageName ?: "") ||
-                                AppVideoCategoryHelper.hasShortVideosForDomain(state.websiteDomain)
-
                         val baseTypeLabel = when {
                             state.isAppGroup && !state.appGroupName.isNullOrBlank() -> "GRUPO • ${state.appGroupName.take(9).uppercase()}"
                             state.isAppGroup -> "TEMPO EM GRUPO"
-                            isShort -> {
-                                if (state.packageName?.contains("instagram") == true) "REELS" else "SHORTS"
-                            }
-                            isVideoApp -> {
-                                if (hasShortVideos) "VÍDEO LONGO" else "VÍDEO"
-                            }
-                            !state.appName.isNullOrBlank() -> "APP"
+                            state.isVideoQuota && isShort -> if (state.packageName?.contains("instagram") == true) "REELS" else "SHORTS"
+                            state.isVideoQuota -> "LONGO"
                             else -> "APP"
                         }
                         val typeLabel = if (state.isPictureInPicture) "PIP • $baseTypeLabel" else baseTypeLabel
@@ -538,7 +535,7 @@ class FloatingIslandService : Service() {
                             isShort -> {
                                 labelTextView?.setTextColor(accentColor)
                             }
-                            typeLabel.contains("VÍDEO") -> {
+                            state.isVideoQuota && !isShort -> {
                                 labelTextView?.setTextColor(AndroidColor.parseColor("#38BDF8")) // Cyan for long videos
                             }
                             else -> {
@@ -690,7 +687,7 @@ class FloatingIslandService : Service() {
                     if (foregroundPackage != null) {
                         if (foregroundPackage == packageName) {
                             LimitTimerManager.stopTimer(applicationContext)
-                        } else if (BankingSecurityHelper.isBankingOrFinancialApp(foregroundPackage) || BankingSecurityHelper.isBankingProtectionPaused()) {
+                        } else if (BankingSecurityHelper.isBankingOrFinancialApp(foregroundPackage) || BankingSecurityHelper.shouldSuspendProtection()) {
                             // Completely exempt banking applications from floating overlay and monitoring
                             if (floatingView?.visibility == View.VISIBLE) {
                                 scope.launch(Dispatchers.Main) { floatingView?.visibility = View.GONE }
@@ -713,6 +710,7 @@ class FloatingIslandService : Service() {
                             LimitTimerManager.onAppForegroundChanged(
                                 context = applicationContext,
                                 packageName = foregroundPackage,
+                                isVideoActive = isShortVideoPlatform || AppVideoCategoryHelper.hasLongVideosOnly(foregroundPackage),
                                 isShortVideo = isShortVideoPlatform
                             )
                         }
@@ -809,6 +807,7 @@ class FloatingIslandService : Service() {
         }
 
         fun showIsland(context: Context) {
+            if (BankingSecurityHelper.shouldSuspendProtection() || isLockInInForeground) return
             val intent = Intent(context, FloatingIslandService::class.java).apply {
                 action = ACTION_SHOW
             }

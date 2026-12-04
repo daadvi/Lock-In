@@ -501,6 +501,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.example.service.LimitTimerManager.stopTimer(this)
+        com.example.service.BankingSecurityHelper.onForegroundChanged(this, packageName)
         com.example.service.FloatingIslandService.setLockInInForeground(true)
         com.example.service.DailyResetManager.checkResetIfDue(this)
         // Update all home screen widgets

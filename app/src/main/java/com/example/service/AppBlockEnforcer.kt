@@ -19,9 +19,6 @@ object AppBlockEnforcer {
     @Volatile
     private var depletedAppsMap: Map<String, String> = emptyMap()
 
-    // Thread-safe set of package names whose limits were depleted today (persists even if user attempts to deselect/unlimit)
-    private val depletedTodayPackages = java.util.Collections.synchronizedSet(mutableSetOf<String>())
-
     @Volatile
     private var lastBlockTriggerEpoch: Long = 0L
 
@@ -48,23 +45,10 @@ object AppBlockEnforcer {
         }
     }
 
-    private fun recomputeDepletedMap() {
+    @Synchronized private fun recomputeDepletedMap() {
         val map = mutableMapOf<String, String>()
         for (app in currentAppsList) {
-            val isDepletedNow = (app.totalLimitMinutes > 0 && app.isLimitDepleted) ||
-                    (app.individualLimitMinutes > 0 && app.individualRemainingSeconds <= 0L) ||
-                    (app.shortVideoLimitMinutes > 0 && app.shortVideoRemainingSeconds <= 0L)
-
-            if (isDepletedNow) {
-                depletedTodayPackages.add(app.packageName)
-            } else if (app.individualRemainingSeconds > 0L && app.shortVideoRemainingSeconds > 0L) {
-                // Restored positively by reset or trust unlock
-                depletedTodayPackages.remove(app.packageName)
-            }
-
-            // An app is in the depleted block map if it's currently limited & depleted,
-            // OR if its limit was depleted today and has not been legitimately reset/unlocked
-            if (isDepletedNow || (depletedTodayPackages.contains(app.packageName) && app.individualRemainingSeconds <= 0L)) {
+            if (app.useAbsoluteTime && app.isLimitDepleted) {
                 map[app.packageName] = app.appName
             }
         }
@@ -76,9 +60,11 @@ object AppBlockEnforcer {
                 }
             }
         }
+        val restoredPackages = depletedAppsMap.keys - map.keys
         depletedAppsMap = map
         try {
             LockInApplication.instance?.let { app ->
+                for (pkg in restoredPackages) LockInVpnManager.clearDepletedApp(app, pkg)
                 for (pkg in map.keys) {
                     LockInVpnManager.registerDepletedApp(app, pkg)
                 }
@@ -87,17 +73,7 @@ object AppBlockEnforcer {
         Log.d(TAG, "Updated depleted apps count: ${map.size} -> ${map.keys}")
     }
 
-    fun markAppDepleted(packageName: String) {
-        if (packageName.isBlank()) return
-        depletedTodayPackages.add(packageName)
-        try {
-            LockInApplication.instance?.let { LockInVpnManager.registerDepletedApp(it, packageName) }
-        } catch (_: Exception) {}
-        recomputeDepletedMap()
-    }
-
     fun clearDepletedForPackage(packageName: String) {
-        depletedTodayPackages.remove(packageName)
         try {
             LockInApplication.instance?.let { LockInVpnManager.clearDepletedApp(it, packageName) }
         } catch (_: Exception) {}
@@ -105,7 +81,6 @@ object AppBlockEnforcer {
     }
 
     fun clearAllDepletedForToday() {
-        depletedTodayPackages.clear()
         try {
             LockInApplication.instance?.let { LockInVpnManager.clearAllDepletedApps(it) }
         } catch (_: Exception) {}
@@ -118,6 +93,7 @@ object AppBlockEnforcer {
     }
 
     fun isAppDepleted(packageName: String): Boolean {
+        if (BankingSecurityHelper.isBankingOrFinancialApp(packageName)) return false
         if (packageName.isBlank()) return false
         // Never mark system packages, launcher, or Lock In itself as depleted
         val lower = packageName.lowercase()
@@ -126,7 +102,7 @@ object AppBlockEnforcer {
             lower == "com.android.packageinstaller" || lower.contains("keyboard") || lower.contains("inputmethod")) {
             return false
         }
-        return depletedAppsMap.containsKey(packageName) || depletedTodayPackages.contains(packageName)
+        return depletedAppsMap.containsKey(packageName)
     }
 
     fun isAppMonitored(packageName: String): Boolean {
@@ -138,7 +114,9 @@ object AppBlockEnforcer {
     }
 
     fun triggerBlockScreen(context: Context, packageName: String, force: Boolean = false) {
-        if (DeviceAdminManager.isUninstallAuthorized(context)) {
+        val session = LimitTimerManager.sessionState.value
+        if (!session.isPictureInPicture && LockInAccessibilityService.foregroundPackage?.let { it != packageName } == true) return
+        if (DeviceAdminManager.isUninstallAuthorized(context) || BankingSecurityHelper.shouldSuspendProtection()) {
             return
         }
         val now = System.currentTimeMillis()
@@ -150,8 +128,6 @@ object AppBlockEnforcer {
 
         val appName = getDepletedAppName(packageName)
         try {
-            // Dismiss target app process and window without sending device to Home Launcher
-            LockInAccessibilityService.closeAndDismissApp(context, packageName)
             val intent = Intent(context, BlockedActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or

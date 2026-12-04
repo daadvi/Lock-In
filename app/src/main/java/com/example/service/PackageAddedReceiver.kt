@@ -36,7 +36,6 @@ class PackageAddedReceiver : BroadcastReceiver() {
 
             // Immediately dismiss/close any attempt to foreground the newly installed blacklisted app
             try {
-                LockInAccessibilityService.closeAndDismissApp(context, pkgName)
             } catch (_: Exception) {}
 
             // 1. Immediately launch BlockedActivity pop-up with uninstall-only mode

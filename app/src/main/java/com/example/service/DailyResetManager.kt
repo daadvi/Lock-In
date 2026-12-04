@@ -98,6 +98,7 @@ object DailyResetManager {
                 Log.d(TAG, "Triggering automatic daily reset at $now")
 
                 // 1. Reset Room database timers: apps, websites, app groups
+                LimitTimerManager.finishDay(context)
                 app.repository.resetAllAppTimers()
                 app.repository.resetAllWebsiteTimers()
                 app.repository.resetAllAppGroupTimers()
@@ -116,7 +117,7 @@ object DailyResetManager {
                 AppUnlockDailyTracker.resetForNewDay(context)
                 val updatedApps = app.repository.getAllAppsList()
                 AppBlockEnforcer.updateDepletedList(updatedApps)
-                LimitTimerManager.onDailyReset()
+                LockInAccessibilityService.instance?.recheckForeground()
 
                 // 6. Update widgets
                 com.example.widget.LockInWidgetManager.updateAllWidgets(context)

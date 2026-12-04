@@ -385,6 +385,7 @@ object FocusTimeManager {
     fun notifyAllowedAppLaunched(packageName: String) = Unit
 
     fun isPackageAllowed(context: Context, packageName: String): Boolean {
+        if (BankingSecurityHelper.isBankingOrFinancialApp(packageName)) return true
         if (PhoneAppHelper.isPhoneDialerApp(context, packageName)) return true
         return packageName in getAllowedPackagesSet(context)
     }
@@ -395,6 +396,8 @@ object FocusTimeManager {
      * notification instead of silently doing nothing.
      */
     fun bringFocusLockToFront(context: Context) {
+        if (BankingSecurityHelper.shouldSuspendProtection()) return
+        if (LockInAccessibilityService.foregroundPackage?.let { isPackageAllowed(context, it) } == true) return
         try {
             val intent = Intent(context, FocusLockActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or

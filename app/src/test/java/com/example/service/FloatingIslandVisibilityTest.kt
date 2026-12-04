@@ -106,6 +106,8 @@ class FloatingIslandVisibilityTest {
         awaitMonitored(pkg)
         try {
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false, isVideoActive = true)
+            awaitState { it.isRunning && it.packageName == pkg }
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2))
             awaitState(15000) { it.isBlocked && it.packageName == pkg }
             awaitDepleted(pkg)
             val started = awaitStartedActivity()

@@ -298,14 +298,14 @@ fun VpnShieldDialog(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "ISENÇÃO BANCÁRIA TOTAL",
+                                text = "EXCEÇÕES PARA APPS FINANCEIROS",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = FontFamily.Monospace,
                                 color = Color(0xFF22C55E)
                             )
                             Text(
-                                text = "50+ bancos (Nubank, Itaú, BB, Caixa, Inter...) nunca passam pelo túnel VPN. Zero interferência.",
+                                text = "Apps financeiros conhecidos são excluídos do túnel. A VPN pausa ao abrir um desses apps e volta oito segundos depois da saída. Alguns bancos também verificam os serviços de acessibilidade habilitados.",
                                 fontSize = 10.sp,
                                 color = if (isDarkTheme) Color(0xFFC8E6C9) else Color(0xFF1B5E20)
                             )
@@ -333,7 +333,7 @@ fun VpnShieldDialog(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "100% no seu aparelho: nenhum dado, tráfego ou navegação sai do seu celular.",
+                            text = "A filtragem ocorre no aparelho. Consultas de DNS permitidas são enviadas a resolvedores externos. O Lock In não usa um servidor próprio de VPN.",
                             fontSize = 11.sp,
                             color = primaryText
                         )

@@ -75,6 +75,7 @@ object LockInVpnManager {
     }
 
     fun startVpn(context: Context) {
+        if (BankingSecurityHelper.shouldSuspendProtection()) return
         try {
             val intent = Intent(context, LockInVpnService::class.java).apply {
                 action = LockInVpnService.ACTION_START
@@ -95,8 +96,13 @@ object LockInVpnManager {
             val intent = Intent(context, LockInVpnService::class.java).apply {
                 action = LockInVpnService.ACTION_STOP
             }
-            context.startService(intent)
-            _isVpnRunning.value = false
+            val service = LockInVpnService.instance
+            if (service != null) {
+                service.requestStop()
+            } else {
+                context.stopService(intent)
+                _isVpnRunning.value = false
+            }
             Log.i(TAG, "Requested LockInVpnService stop")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to stop LockInVpnService", e)

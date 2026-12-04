@@ -17,6 +17,11 @@ class ScreenLockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
         Log.d("ScreenLockReceiver", "Action received: $action")
+        if (action == Intent.ACTION_SCREEN_OFF) {
+            LimitTimerManager.stopTimer(context)
+            return
+        }
+        if (action == Intent.ACTION_USER_PRESENT) LockInAccessibilityService.instance?.recheckForeground()
         if (action == Intent.ACTION_SCREEN_ON || action == Intent.ACTION_USER_PRESENT) {
             DailyResetManager.checkResetIfDue(context)
             if (FocusTimeManager.isFocusTimeActive(context)) {

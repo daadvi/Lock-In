@@ -471,15 +471,7 @@ fun AppSelectionScreen(
                             val isSelected = existingEntity?.isLimited == true
                             val groupForApp = appGroups.firstOrNull { it.containsPackage(appItem.packageName) }
                             val isDepleted = com.example.service.AppBlockEnforcer.isAppDepleted(appItem.packageName) ||
-                                    (existingEntity != null && (
-                                        existingEntity.isLimitDepleted ||
-                                        existingEntity.isBlocked ||
-                                        (existingEntity.isLimited && existingEntity.totalLimitMinutes > 0 && (
-                                            (existingEntity.useAbsoluteTime && existingEntity.individualRemainingSeconds <= 0L) ||
-                                            (existingEntity.limitShortVideosOnly && existingEntity.shortVideoRemainingSeconds <= 0L) ||
-                                            (!existingEntity.useAbsoluteTime && !existingEntity.limitShortVideosOnly && (existingEntity.shortVideoRemainingSeconds <= 0L || existingEntity.longVideoRemainingSeconds <= 0L))
-                                        ))
-                                    ))
+                                    existingEntity?.isLimitDepleted == true
 
                             AppItemRow(
                                 item = appItem,
@@ -1014,7 +1006,7 @@ fun AppSelectionScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "O Lock In protege e isenta automaticamente todos os aplicativos bancários e carteiras digitais. Isso impede que os mecanismos de segurança dos bancos (Pix/Fraude) emitam alertas ou bloqueiem seu acesso.",
+                        text = "O Lock In pausa os bloqueios e a VPN ao reconhecer este app. A proteção volta oito segundos depois que você sai. Cada banco aplica suas próprias regras de segurança.",
                         fontSize = 11.5.sp,
                         color = if (isDark) Color(0xFFA1A1AA) else CmfMutedText,
                         textAlign = TextAlign.Center,
@@ -1510,6 +1502,19 @@ fun AppItemRow(
                         modifier = Modifier.fillMaxWidth(),
                         label = "TEMPO LIMITE DIÁRIO (ABSOLUTO)",
                         minutes = entity.individualLimitMinutes,
+                        onCustomTime = { minutes ->
+                            if (isDepleted) {
+                                onDepletedAttempt?.invoke()
+                            } else {
+                                val newMinutes = minutes.coerceIn(1, 1440)
+                                onUpdateEntity(entity.copy(
+                                    individualLimitMinutes = newMinutes,
+                                    individualRemainingSeconds = newMinutes * 60L,
+                                    useAbsoluteTime = true,
+                                    limitShortVideosOnly = false
+                                ))
+                            }
+                        },
                         onIncrement = {
                             if (isDepleted) {
                                 onDepletedAttempt?.invoke()

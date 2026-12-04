@@ -56,6 +56,26 @@ class CloudBackupSecurityTest {
 
     private fun fixture(owner: String) = JSONObject().put("email", owner).put("userName", "Restored")
 
+    @Test fun backupRestoresLongVideoQuotaAndBlockStateExactly() = runBlocking {
+        assertTrue(CloudSyncManager.registerAccount(app, email, password).isSuccess)
+        val original = com.example.data.local.RestrictedAppEntity(
+            "test.backup.video", "Video", useAbsoluteTime = false,
+            limitLongVideosAlso = false, longVideoLimitMinutes = 47,
+            longVideoRemainingSeconds = 61, isBlocked = true, lastUsedTimestamp = 12345L)
+        try {
+            app.repository.insertOrUpdateApp(original)
+            assertTrue(CloudSyncManager.syncDataToCloud(app).success)
+            settledBackupFile()
+            app.repository.insertOrUpdateApp(original.copy(longVideoLimitMinutes = 25, longVideoRemainingSeconds = 1500, isBlocked = false))
+            assertTrue(CloudSyncManager.restoreDataFromCloud(app, email, afterTrustChallenge = true).success)
+            assertEquals(original, app.repository.getApp(original.packageName))
+        } finally {
+            app.repository.deleteApp(original.packageName)
+            AppBlockEnforcer.updateDepletedList(app.repository.getAllAppsList())
+            AppBlockEnforcer.clearDepletedForPackage(original.packageName)
+        }
+    }
+
     @Test fun punctuationDistinctAccountsHaveIndependentBackups() = runBlocking {
         val first = "a.b@example.test"
         val second = "a+b@example.test"

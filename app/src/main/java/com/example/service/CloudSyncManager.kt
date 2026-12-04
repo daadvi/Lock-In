@@ -366,6 +366,11 @@ object CloudSyncManager {
                         put("useAbsoluteTime", a.useAbsoluteTime)
                         put("isShortVideoPlatform", a.isShortVideoPlatform)
                         put("limitShortVideosOnly", a.limitShortVideosOnly)
+                        put("limitLongVideosAlso", a.limitLongVideosAlso)
+                        put("longVideoLimitMinutes", a.longVideoLimitMinutes)
+                        put("longVideoRemainingSeconds", a.longVideoRemainingSeconds)
+                        put("isBlocked", a.isBlocked)
+                        put("lastUsedTimestamp", a.lastUsedTimestamp)
                         put("shortVideoLimitMinutes", a.shortVideoLimitMinutes)
                         put("shortVideoRemainingSeconds", a.shortVideoRemainingSeconds)
                         put("hasVideoContent", a.hasVideoContent)
@@ -499,6 +504,10 @@ object CloudSyncManager {
             number(a, "individualLimitMinutes"); number(a, "shortVideoLimitMinutes")
             number(a, "individualRemainingSeconds", 0, Int.MAX_VALUE.toLong() * 60)
             number(a, "shortVideoRemainingSeconds", 0, Int.MAX_VALUE.toLong() * 60)
+            number(a, "longVideoLimitMinutes")
+            number(a, "longVideoRemainingSeconds", 0, Int.MAX_VALUE.toLong() * 60)
+            number(a, "lastUsedTimestamp", 0, Long.MAX_VALUE)
+            for (key in listOf("limitLongVideosAlso", "isBlocked")) if (a.has(key)) require(a.get(key) is Boolean)
         }
         array(root, "restrictedWebsites", 1000) { value ->
             val w = value as JSONObject; text(w, "domain"); number(w, "limitMinutes")
@@ -583,6 +592,11 @@ object CloudSyncManager {
                             useAbsoluteTime = aObj.optBoolean("useAbsoluteTime", true),
                             isShortVideoPlatform = aObj.optBoolean("isShortVideoPlatform", false),
                             limitShortVideosOnly = aObj.optBoolean("limitShortVideosOnly", false),
+                            limitLongVideosAlso = aObj.optBoolean("limitLongVideosAlso", true),
+                            longVideoLimitMinutes = aObj.optInt("longVideoLimitMinutes", 25),
+                            longVideoRemainingSeconds = aObj.optLong("longVideoRemainingSeconds", 25 * 60L),
+                            isBlocked = aObj.optBoolean("isBlocked", false),
+                            lastUsedTimestamp = aObj.optLong("lastUsedTimestamp", 0L),
                             shortVideoLimitMinutes = aObj.optInt("shortVideoLimitMinutes", 15),
                             shortVideoRemainingSeconds = aObj.optLong("shortVideoRemainingSeconds", 15 * 60L),
                             hasVideoContent = aObj.optBoolean("hasVideoContent", false),

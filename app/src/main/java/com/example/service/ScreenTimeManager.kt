@@ -152,7 +152,7 @@ object ScreenTimeManager {
                 }
 
                 // If phone screen is interactive / active
-                if (!isInteractive) continue
+                if (!isInteractive || BankingSecurityHelper.shouldSuspendProtection()) continue
 
                 // Check background limit depletion
                 val currentRem = _remainingSecondsFlow.value
@@ -235,6 +235,8 @@ object ScreenTimeManager {
     }
 
     fun bringLockoutToFront(context: Context) {
+        if (BankingSecurityHelper.shouldSuspendProtection()) return
+        if (LockInAccessibilityService.foregroundPackage?.let { FocusTimeManager.isPackageAllowed(context, it) } == true) return
         try {
             val intent = Intent(context, BlockedActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

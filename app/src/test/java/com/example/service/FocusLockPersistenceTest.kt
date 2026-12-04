@@ -192,7 +192,7 @@ class FocusLockPersistenceTest {
         val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply {
             packageName = "com.google.android.apps.nexuslauncher"
         }
-        service.onAccessibilityEvent(event)
+        service.processAccessibilityEvent(event)
         event.recycle()
         // O bounce é adiado (a lista de apps liberados pode abrir a partir do launcher);
         // a tela só volta quando o foreground continua no launcher após o atraso.

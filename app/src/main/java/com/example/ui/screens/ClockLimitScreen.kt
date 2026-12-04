@@ -483,7 +483,7 @@ fun IndividualAppClockCard(
         badge = if (app.isShortVideoPlatform) "SUPORTA SHORTS" else "APP"
     ) {
         Column {
-            val isDepleted = app.isLimitDepleted || app.isBlocked || (app.individualRemainingSeconds <= 0L && app.individualLimitMinutes > 0)
+            val isDepleted = app.isLimitDepleted
             if (isDepleted) {
                 Box(
                     modifier = Modifier
