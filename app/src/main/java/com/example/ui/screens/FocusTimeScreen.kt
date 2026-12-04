@@ -264,7 +264,7 @@ fun FocusTimeScreen(
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "FOCUS TIME",
+                        text = "FOCO E ROTINAS",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
@@ -357,7 +357,7 @@ fun FocusTimeScreen(
                                         )
                                         Spacer(modifier = Modifier.height(3.dp))
                                         Text(
-                                            text = "Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Você pode escolher até 3 apps; telefone e apps financeiros conhecidos também permanecem acessíveis. Alguns bancos exigem pausar a acessibilidade em Ajustes.",
+                                            text = "Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Você pode escolher até 3 apps; telefone e apps financeiros conhecidos também permanecem acessíveis. A pausa dos apps financeiros reconhecidos é automática.",
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             lineHeight = 16.sp
@@ -1399,7 +1399,7 @@ fun FocusTimeScreen(
                 onDismissRequest = { showConfirmStartDialog = false },
                 title = {
                     Text(
-                        text = "CONFIRMAR FOCUS TIME",
+                        text = "CONFIRMAR FOCO",
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
                         fontSize = 14.sp

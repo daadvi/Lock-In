@@ -133,7 +133,7 @@ fun AccountSyncDialog(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                 .padding(20.dp)
         ) {
             Column(
@@ -443,7 +443,7 @@ fun AccountSyncDialog(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
-                                color = if (!isRegisterTab) Color.White else CmfDark
+                                color = if (!isRegisterTab) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Box(
@@ -463,7 +463,7 @@ fun AccountSyncDialog(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
-                                color = if (isRegisterTab) Color.White else CmfDark
+                                color = if (isRegisterTab) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -519,7 +519,7 @@ fun AccountSyncDialog(
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = FontFamily.SansSerif,
-                                    color = if (isSelected) Color.White else CmfDark
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }

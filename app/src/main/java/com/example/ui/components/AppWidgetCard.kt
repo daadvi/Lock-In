@@ -191,7 +191,7 @@ fun AppWidgetCard(
                         text = if (isZero) "esgotado" else "restantes",
                         fontSize = 10.sp,
                         fontFamily = BlockyFontFamily,
-                        color = if (isZero) Color(0xFFEF4444) else CmfMutedText,
+                        color = if (isZero) Color(0xFFEF4444) else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 2.dp)
                     )
                 }

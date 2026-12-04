@@ -602,7 +602,7 @@ fun StatisticsScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = period.enLabel.uppercase(),
+                                        text = period.ptLabel.uppercase(),
                                         fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold,
                                         fontFamily = FontFamily.SansSerif,

@@ -527,7 +527,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        com.example.service.FloatingIslandService.setLockInInForeground(false)
+        if (isFinishing) com.example.service.FloatingIslandService.setLockInInForeground(false)
         super.onDestroy()
     }
 }

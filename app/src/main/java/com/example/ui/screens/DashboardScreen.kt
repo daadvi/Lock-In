@@ -256,7 +256,7 @@ fun DashboardScreen(
                                         text = "CONTINUAR FOCADO",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                             }
@@ -650,7 +650,7 @@ fun DashboardScreen(
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = BlockyFontFamily,
-                                        color = Color.White,
+                                        color = MaterialTheme.colorScheme.onPrimary,
                                         softWrap = false,
                                         maxLines = 1
                                     )
@@ -1120,7 +1120,7 @@ fun AdjustScreenTimeDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("SALVAR", fontWeight = FontWeight.Bold, color = Color.White, fontFamily = FontFamily.SansSerif)
+                Text("SALVAR", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontFamily = FontFamily.SansSerif)
             }
         },
         dismissButton = {

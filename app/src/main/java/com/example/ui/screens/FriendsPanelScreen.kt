@@ -107,12 +107,12 @@ fun FriendsPanelScreen(
     val context = LocalContext.current
     val isDarkTheme = LocalIsDarkTheme.current
 
-    val screenBg = if (isDarkTheme) Color(0xFF101012) else MaterialTheme.colorScheme.surface
-    val cardBg = if (isDarkTheme) Color(0xFF18181B) else MaterialTheme.colorScheme.surface
-    val cardBorder = if (isDarkTheme) Color(0xFF27272A) else MaterialTheme.colorScheme.outlineVariant
+    val screenBg = MaterialTheme.colorScheme.background
+    val cardBg = MaterialTheme.colorScheme.surface
+    val cardBorder = MaterialTheme.colorScheme.outlineVariant
     val textColor = if (isDarkTheme) Color.White else CmfDark
     val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
-    val accentRed = Color(0xFFD71920) // Nothing Brand Red
+    val accentRed = MaterialTheme.colorScheme.primary
     val accentGreen = Color(0xFF10B981)
 
     val partyState by FriendsPartyManager.partyState.collectAsStateWithLifecycle()
@@ -152,7 +152,7 @@ fun FriendsPanelScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "FRIENDS PANEL",
+                                text = "AMIGOS",
                                 modifier = Modifier,
                                 fontFamily = BlockyFontFamily,
                                 fontWeight = FontWeight.Black,
@@ -604,7 +604,7 @@ private fun NotConnectedHeroCard(
                     .testTag("friends_create_party_button"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = accentRed,
-                    contentColor = Color.White
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -957,7 +957,7 @@ private fun InstallRequestCard(
                             .testTag("friends_approve_install_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = accentGreen,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(10.dp)
                     ) {
@@ -974,7 +974,7 @@ private fun InstallRequestCard(
                             .testTag("friends_reject_install_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = accentRed,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(10.dp)
                     ) {
@@ -1068,7 +1068,7 @@ private fun LeaveRequestCard(
                             .testTag("friends_approve_leave_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF10B981),
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(10.dp)
                     ) {
@@ -1083,7 +1083,7 @@ private fun LeaveRequestCard(
                             .testTag("friends_reject_leave_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFFEF4444),
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(10.dp)
                     ) {
@@ -1563,7 +1563,7 @@ private fun LeavePartySection(
                     .testTag("friends_request_leave_button"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (hasPendingInstall) Color(0xFF3F3F46) else accentRed,
-                    contentColor = Color.White
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(10.dp)
             ) {
