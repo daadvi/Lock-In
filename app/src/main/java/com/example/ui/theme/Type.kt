@@ -8,13 +8,30 @@ import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 val BlockyFontFamily = FontFamily(
-    Font(R.font.barlow_regular, FontWeight.Normal),
-    Font(R.font.barlow_bold, FontWeight.Bold),
-    Font(R.font.barlow_black, FontWeight.Black)
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.Black).map { weight ->
+        Font(
+            R.font.dm_sans,
+            weight = weight,
+            variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(
+                androidx.compose.ui.text.font.FontVariation.weight(weight.weight)
+            )
+        )
+    }
 )
-val DotFontFamily = FontFamily(Font(R.font.doto, FontWeight.Bold))
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val DotFontFamily = FontFamily(
+    Font(
+        R.font.doto,
+        weight = FontWeight.Bold,
+        variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(
+            androidx.compose.ui.text.font.FontVariation.weight(700),
+            androidx.compose.ui.text.font.FontVariation.Setting("ROND", 100f)
+        )
+    )
+)
 // Shared typography for screens and dialogs.
 val Typography = Typography(
     displayLarge = TextStyle(

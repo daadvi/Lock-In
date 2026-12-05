@@ -30,12 +30,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +44,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxSize
 import com.example.ui.theme.LockInDesign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
@@ -73,106 +76,95 @@ fun AppBottomDock(
         listOf(
             DockNavItem(
                 screen = Screen.DASHBOARD,
-                icon = Icons.Default.Dashboard,
+                icon = Icons.Outlined.Home,
                 label = "Início",
                 testTag = "dock_nav_dashboard"
             ),
             DockNavItem(
                 screen = Screen.FOCUS_TIME,
-                icon = Icons.Default.Lock,
+                icon = Icons.Outlined.Lock,
                 label = "Foco",
                 testTag = "dock_nav_lock_routines"
             ),
             DockNavItem(
                 screen = Screen.STATISTICS,
-                icon = Icons.Default.BarChart,
+                icon = Icons.Outlined.BarChart,
                 label = "Uso",
                 testTag = "dock_nav_status"
             ),
             DockNavItem(
                 screen = Screen.FRIENDS_PANEL,
-                icon = Icons.Default.Groups,
+                icon = Icons.Outlined.Groups,
                 label = "Amigos",
                 testTag = "dock_nav_friends"
             ),
             DockNavItem(
                 screen = Screen.APP_SELECTION,
-                icon = Icons.Default.Apps,
+                icon = Icons.Outlined.Apps,
                 label = "Apps",
                 testTag = "dock_nav_apps"
             ),
             DockNavItem(
                 screen = Screen.SETTINGS,
-                icon = Icons.Default.Settings,
+                icon = Icons.Outlined.Settings,
                 label = "Ajustes",
                 testTag = "dock_nav_settings"
             )
         )
     }
 
-    val isDark = com.example.ui.theme.LocalIsDarkTheme.current
-    val dockBg = Color(0xFF191919)
-    val selectedPillBg = Color(0xFFF7F7F5)
-    val unselectedIconColor = Color(0xFFBDBDBD)
-
-    // Outer floating pill dock with rounded corners and subtle shadow/border
-    Box(
+    val selectedScreen = when (currentScreen) {
+        Screen.CLOCK_LIMIT, Screen.WEB_LINKS -> Screen.APP_SELECTION
+        Screen.STYLING, Screen.RESET_SETTINGS, Screen.PERMISSIONS -> Screen.SETTINGS
+        else -> currentScreen
+    }
+    val selectedIndex = items.indexOfFirst { it.screen == selectedScreen }.coerceAtLeast(0)
+    val dockShape = RoundedCornerShape(28.dp)
+    BoxWithConstraints(
         modifier = modifier.widthIn(max = 520.dp).fillMaxWidth()
-            .shadow(LockInDesign.dockElevation, RoundedCornerShape(50), clip = false)
-            .clip(RoundedCornerShape(50))
-            .background(dockBg)
+            .shadow(LockInDesign.dockElevation, dockShape, clip = false)
+            .clip(dockShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f), dockShape)
             .padding(4.dp)
     ) {
-        Row(
-            modifier = Modifier.selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(0.dp)
-        ) {
-            items.forEach { item ->
-                val isSelected = when (item.screen) {
-                    Screen.DASHBOARD -> currentScreen == Screen.DASHBOARD
-                    Screen.FOCUS_TIME -> currentScreen == Screen.FOCUS_TIME
-                    Screen.STATISTICS -> currentScreen == Screen.STATISTICS
-                    Screen.FRIENDS_PANEL -> currentScreen == Screen.FRIENDS_PANEL
-                    Screen.APP_SELECTION -> currentScreen == Screen.APP_SELECTION || currentScreen == Screen.CLOCK_LIMIT || currentScreen == Screen.WEB_LINKS
-                    Screen.SETTINGS -> currentScreen == Screen.SETTINGS || currentScreen == Screen.STYLING || currentScreen == Screen.RESET_SETTINGS || currentScreen == Screen.PERMISSIONS
-                    else -> currentScreen == item.screen
-                }
-
-                val animatedBgColor by animateColorAsState(
-                    targetValue = if (isSelected) selectedPillBg else Color.Transparent,
-                    label = "dock_pill_bg_${item.screen}"
-                )
-
+        val cellWidth = maxWidth / items.size
+        val indicatorOffset by animateDpAsState(
+            cellWidth * selectedIndex + 4.dp,
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+            label = "dock_selection_position"
+        )
+        Box(
+            Modifier.align(Alignment.CenterStart).offset(x = indicatorOffset)
+                .width(cellWidth - 8.dp).heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer)
+        )
+        Row(Modifier.fillMaxWidth().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+            items.forEachIndexed { index, item ->
+                val isSelected = selectedIndex == index
                 val iconTint by animateColorAsState(
-                    targetValue = if (isSelected) Color(0xFF191919) else unselectedIconColor,
-                    label = "dock_pill_tint_${item.screen}"
+                    if (isSelected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                    label = "dock_tint_$index"
                 )
-
                 Box(
-                    modifier = Modifier
-                        .heightIn(min = LockInDesign.dockItemHeight)
-                        .weight(1f)
-                        .padding(vertical = 4.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(animatedBgColor)
+                    Modifier.weight(1f).heightIn(min = LockInDesign.dockItemHeight)
+                        .clip(RoundedCornerShape(20.dp))
                         .semantics { if (compact) contentDescription = item.label }
                         .selectable(selected = isSelected, role = Role.Tab, onClick = {
                             if (currentScreen != item.screen) {
                                 com.example.util.AppHaptics.tap(context)
                                 onNavigate(item.screen)
                             }
-                        })
-                        .testTag(item.testTag),
+                        }).testTag(item.testTag),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(imageVector = item.icon, contentDescription = null, tint = iconTint,
-                            modifier = Modifier.size(22.dp))
-                        if (!compact) Text(item.label, fontSize = 12.sp, lineHeight = 14.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = iconTint)
+                        Icon(item.icon, null, tint = iconTint, modifier = Modifier.size(22.dp))
+                        if (!compact) Text(item.label, fontSize = 11.sp, lineHeight = 14.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = iconTint)
                     }
                 }
             }
