@@ -153,6 +153,9 @@ class PermissionSetupUiTest {
     @Test fun missingAndroidSettingsScreenShowsRecoveryInstructions() {
         val access = FakeAccess().apply { canOpen = false }
         show(access)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTag("permission_next").filter(isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("permission_next").performClick()
         compose.onNodeWithTag("permission_list").performScrollToNode(hasTestTag("permission_feedback"))
         compose.onNodeWithTag("permission_feedback").assertTextContains("Não foi possível abrir essa tela", substring = true)

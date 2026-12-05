@@ -92,8 +92,10 @@ class ScreenOffTimerTest {
         }
         try {
             withTimeout(5000) { transactionStarted.await() }
-            LimitTimerManager.onAppForegroundChanged(app, pkg, false, isPictureInPicture = true)
-            power.setIsInteractive(false)
+            synchronized(LimitTimerManager) {
+                LimitTimerManager.onAppForegroundChanged(app, pkg, false, isPictureInPicture = true)
+                power.setIsInteractive(false)
+            }
         } finally {
             releaseTransaction.complete(Unit)
         }
