@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -58,10 +59,10 @@ fun DeviceInstructionsCard(
     val isDark = LocalIsDarkTheme.current
     val profile = remember { DeviceInstructionHelper.getProfile() }
 
-    val cardBg = if (isDark) Color(0xFF16161B) else Color.White
-    val borderColor = if (isDark) Color(0xFF2E2E36) else CmfBorder
-    val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFA1A1AA) else CmfMutedText
+    val cardBg = MaterialTheme.colorScheme.surface
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subtextColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     NothingCard(
         modifier = modifier.fillMaxWidth().testTag("device_instructions_card"),
@@ -114,7 +115,7 @@ fun DeviceInstructionsCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(if (isDark) Color(0xFF1F1F26) else CmfLightGray, RoundedCornerShape(12.dp))
+                    .background(if (isDark) Color(0xFF1F1F26) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -171,7 +172,7 @@ fun DeviceInstructionsCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(if (isDark) Color(0xFF1F1F26) else CmfLightGray, RoundedCornerShape(12.dp))
+                    .background(if (isDark) Color(0xFF1F1F26) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {

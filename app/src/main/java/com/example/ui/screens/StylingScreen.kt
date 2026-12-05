@@ -8,6 +8,14 @@ import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.example.service.FloatingIslandService
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.FloatingIslandCapsule
 import com.example.ui.components.InteractiveIslandCanvas
 import com.example.ui.components.NothingCard
@@ -70,6 +77,7 @@ import com.example.ui.theme.LocalCustomTextColor
 
 data class PaletteColor(val hex: String, val label: String)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StylingScreen(
     currentTextColorHex: String,
@@ -103,7 +111,6 @@ fun StylingScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize())
 
             Column(
                 modifier = Modifier
@@ -123,16 +130,16 @@ fun StylingScreen(
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = CmfDark
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "ESTILIZAÇÃO & ILHA FLUTUANTE",
+                        text = "Ilha e cores",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Monospace,
-                        color = CmfDark,
+                        fontFamily = FontFamily.SansSerif,
+                        color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = 1.sp
                     )
                 }
@@ -146,22 +153,22 @@ fun StylingScreen(
                     // Accent Color Card
                     item {
                         NothingCard(
-                            title = "COR DOS TEXTOS & DESTAQUES",
-                            badge = "CMF AESTHETIC"
+                            title = "Cor de destaque"
                         ) {
                             Column {
                                 Text(
-                                    text = "Por padrão, os fundos são brancos e os textos são laranja CMF. Escolha sua cor de preferência:",
+                                    text = colorPresets.firstOrNull { it.hex.equals(currentTextColorHex, true) }?.label ?: "Cor personalizada",
                                     fontSize = 12.sp,
-                                    color = CmfMutedText,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 16.sp
                                 )
 
                                 Spacer(modifier = Modifier.height(14.dp))
 
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth().selectableGroup(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     colorPresets.forEach { item ->
                                         val isSelected = currentTextColorHex.equals(item.hex, ignoreCase = true)
@@ -169,23 +176,23 @@ fun StylingScreen(
                                         Box(
                                             contentAlignment = Alignment.Center,
                                             modifier = Modifier
-                                                .size(42.dp)
+                                                .size(48.dp)
                                                 .clip(CircleShape)
+                                                .selectable(isSelected, role = Role.RadioButton) { onSaveTextColorHex(item.hex) }
+                                                .semantics { contentDescription = item.label }
+                                                .padding(4.dp)
                                                 .background(c)
                                                 .border(
                                                     width = if (isSelected) 3.dp else 1.dp,
-                                                    color = if (isSelected) CmfDark else CmfBorder,
+                                                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
                                                     shape = CircleShape
                                                 )
-                                                .clickable {
-                                                    onSaveTextColorHex(item.hex)
-                                                }
                                         ) {
                                             if (isSelected) {
                                                 Icon(
                                                     imageVector = Icons.Default.Check,
-                                                    contentDescription = "Selecionado",
-                                                    tint = if (item.hex == "#000000") Color.White else Color.White,
+                                                    contentDescription = null,
+                                                    tint = if (c.luminance() > 0.179f) Color.Black else Color.White,
                                                     modifier = Modifier.size(20.dp)
                                                 )
                                             }
@@ -199,8 +206,7 @@ fun StylingScreen(
                     // Floating Island Size Card
                     item {
                         NothingCard(
-                            title = "TAMANHO DA ILHA FLUTUANTE",
-                            badge = selectedSize
+                            title = "Tamanho da ilha"
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -213,8 +219,8 @@ fun StylingScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(if (isSelected) accentColor else CmfLightGray)
-                                            .border(1.dp, if (isSelected) accentColor else CmfBorder, RoundedCornerShape(8.dp))
+                                            .background(if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                                            .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                                             .clickable {
                                                 selectedSize = key
                                                 onSaveIslandSettings(key, selectedOpacity, selectedPosX, selectedPosY)
@@ -225,8 +231,8 @@ fun StylingScreen(
                                             text = label,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
-                                            color = if (isSelected) Color.White else CmfDark
+                                            fontFamily = FontFamily.SansSerif,
+                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                 }
@@ -253,15 +259,15 @@ fun StylingScreen(
                                     colors = SliderDefaults.colors(
                                         thumbColor = accentColor,
                                         activeTrackColor = accentColor,
-                                        inactiveTrackColor = CmfLightGray
+                                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
                                     )
                                 )
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("20% (Muito sutil)", fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = CmfMutedText)
-                                    Text("100% (Sólida)", fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = CmfMutedText)
+                                    Text("20% (Muito sutil)", fontSize = 10.sp, fontFamily = FontFamily.SansSerif, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("100% (Sólida)", fontSize = 10.sp, fontFamily = FontFamily.SansSerif, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -277,7 +283,7 @@ fun StylingScreen(
                                 Text(
                                     text = "Arraste a ilha no quadro abaixo para definir onde ela aparecerá sobre os seus aplicativos:",
                                     fontSize = 11.sp,
-                                    color = CmfMutedText,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 15.sp
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
@@ -311,7 +317,7 @@ fun StylingScreen(
                                 Text(
                                     text = "Ative a ilha flutuante para que ela apareça na tela do seu celular agora mesmo. Você pode arrastá-la, minimizar e tocar nela para retornar ao app.",
                                     fontSize = 11.sp,
-                                    color = CmfMutedText,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 15.sp
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
@@ -334,9 +340,9 @@ fun StylingScreen(
                                         },
                                         modifier = Modifier.fillMaxWidth().height(44.dp),
                                         shape = RoundedCornerShape(8.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935))
+                                        colors = ButtonDefaults.buttonColors()
                                     ) {
-                                        Text("Conceder Permissão de Sobreposição", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                        Text("Permitir sobreposição", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 } else {
                                     Row(
@@ -354,11 +360,11 @@ fun StylingScreen(
                                             Icon(
                                                 imageVector = Icons.Default.Layers,
                                                 contentDescription = null,
-                                                tint = Color.White,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Exibir Ilha na Tela", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                            Text("Exibir ilha", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                         }
 
                                         Button(
@@ -367,9 +373,9 @@ fun StylingScreen(
                                             },
                                             modifier = Modifier.weight(1f).height(44.dp),
                                             shape = RoundedCornerShape(8.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = CmfLightGray)
+                                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                                         ) {
-                                            Text("Ocultar Ilha", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CmfDark)
+                                            Text("Ocultar Ilha", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                         }
                                     }
                                 }

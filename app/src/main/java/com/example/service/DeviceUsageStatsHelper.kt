@@ -33,25 +33,18 @@ data class DeviceStatsResult(
     val chartBars: List<ChartBarData>,
     val totalDeviceMinutes: Int,
     val totalRestrictedMinutes: Int,
-    val savedMinutes: Int,
-    val adherenceRatio: Float,
     val topApps: List<DeviceAppUsageItem>,
-    val periodLabel: String
+    val periodLabel: String,
+    val status: UsageDataStatus
 )
+
+enum class UsageDataStatus { AVAILABLE, EMPTY, PERMISSION_REQUIRED, ERROR }
 
 object DeviceUsageStatsHelper {
 
-    fun getAppInstallTime(context: Context): Long {
-        return try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0)).firstInstallTime
-            } else {
-                @Suppress("DEPRECATION")
-                context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
-            }
-        } catch (_: Exception) {
-            System.currentTimeMillis() - 7 * 24 * 3600 * 1000L
-        }
+    private fun getAppInstallTime(context: Context): Long {
+        @Suppress("DEPRECATION")
+        return context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
     }
 
     fun hasUsageAccessPermission(context: Context): Boolean {
@@ -97,316 +90,177 @@ object DeviceUsageStatsHelper {
         restrictedApps: List<RestrictedAppEntity>,
         filterMode: InstallFilterMode = InstallFilterMode.AFTER
     ): DeviceStatsResult {
-        val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
-        val hasPermission = hasUsageAccessPermission(context)
-        val ignored = getIgnoredPackages(context)
-        val restrictedMap = restrictedApps.associateBy { it.packageName }
-
-        if (usm == null || !hasPermission) {
-            return generateFallbackStats(period, offset, restrictedApps, filterMode)
-        }
-
+        fun unavailable(status: UsageDataStatus) = DeviceStatsResult(emptyList(), 0, 0, emptyList(), "", status)
         return try {
-            when (period) {
-                StatsPeriod.DAY -> queryDayStats(context, usm, offset, ignored, restrictedMap, filterMode)
-                StatsPeriod.WEEK -> queryWeekStats(context, usm, offset, ignored, restrictedMap, filterMode)
-                StatsPeriod.MONTH -> queryMonthStats(context, usm, offset, ignored, restrictedMap, filterMode)
-                StatsPeriod.YEAR -> queryYearStats(context, usm, offset, ignored, restrictedMap, filterMode)
+            if (!hasUsageAccessPermission(context)) return unavailable(UsageDataStatus.PERMISSION_REQUIRED)
+            val manager = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+                ?: return unavailable(UsageDataStatus.ERROR)
+            val install = getAppInstallTime(context)
+            val now = System.currentTimeMillis()
+            val before = filterMode == InstallFilterMode.BEFORE
+            val calendar = Calendar.getInstance().apply {
+                timeInMillis = if (before) (install - 1).coerceAtLeast(0) else now
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
             }
-        } catch (e: Exception) {
-            generateFallbackStats(period, offset, restrictedApps, filterMode)
+            val field = when (period) {
+                StatsPeriod.DAY -> Calendar.DAY_OF_YEAR
+                StatsPeriod.WEEK -> {
+                    calendar.add(Calendar.DAY_OF_YEAR, -((calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7))
+                    Calendar.WEEK_OF_YEAR
+                }
+                StatsPeriod.MONTH -> { calendar.set(Calendar.DAY_OF_MONTH, 1); Calendar.MONTH }
+                StatsPeriod.YEAR -> { calendar.set(Calendar.DAY_OF_YEAR, 1); Calendar.YEAR }
+            }
+            calendar.add(field, offset)
+            val first = calendar.timeInMillis
+            val limit = (calendar.clone() as Calendar).apply { add(field, 1) }.timeInMillis
+            val start = if (before) first else maxOf(first, install)
+            val end = minOf(limit, if (before) install else now)
+            val locale = Locale("pt", "BR")
+            fun date(pattern: String, millis: Long) = SimpleDateFormat(pattern, locale).format(Date(millis))
+            val label = when (period) {
+                StatsPeriod.DAY -> date("d 'de' MMMM, yyyy", first)
+                StatsPeriod.WEEK -> date("d MMM", first) + " – " + date("d MMM yyyy", limit - 1)
+                StatsPeriod.MONTH -> date("MMMM yyyy", first)
+                StatsPeriod.YEAR -> date("yyyy", first)
+            }
+            val restricted = restrictedApps.associateBy { it.packageName }
+            if (end <= start) return buildResult(context, emptyList(), emptyMap(), restricted, label)
+
+            val ignored = getIgnoredPackages(context)
+            val totals = mutableMapOf<String, Long>()
+            val buckets = mutableListOf<ChartBarData>()
+            if (period == StatsPeriod.DAY) {
+                val hourly = LongArray(24)
+                readEvents(manager, start, end, ignored) { pkg, from, until ->
+                    totals[pkg] = totals.getOrDefault(pkg, 0L) + until - from
+                    var cursor = from
+                    while (cursor < until) {
+                        calendar.timeInMillis = cursor
+                        val hour = calendar.get(Calendar.HOUR_OF_DAY)
+                        calendar.set(Calendar.MINUTE, 0)
+                        calendar.set(Calendar.SECOND, 0)
+                        calendar.set(Calendar.MILLISECOND, 0)
+                        calendar.add(Calendar.HOUR_OF_DAY, 1)
+                        val next = calendar.timeInMillis.coerceIn(cursor + 1, until)
+                        hourly[hour] += next - cursor
+                        cursor = next
+                    }
+                }
+                if (totals.isEmpty()) {
+                    readDailyTotals(manager, start, end, ignored).forEach { (_, pkg, millis) ->
+                        totals[pkg] = totals.getOrDefault(pkg, 0L) + millis
+                    }
+                } else {
+                    hourly.forEachIndexed { hour, millis ->
+                        val minutes = (millis / 60_000L).toInt()
+                        buckets.add(ChartBarData("${hour}h", minutes, "${hour}h · $minutes min"))
+                    }
+                }
+            } else {
+                val slotFormat = if (period == StatsPeriod.YEAR) "MMM" else if (period == StatsPeriod.WEEK) "EEE" else "d"
+                val calendarField = if (period == StatsPeriod.YEAR) Calendar.MONTH else Calendar.DAY_OF_YEAR
+                val boundary = Calendar.getInstance()
+                fun dayStart(time: Long): Long {
+                    boundary.timeInMillis = time
+                    boundary.set(Calendar.HOUR_OF_DAY, 0)
+                    boundary.set(Calendar.MINUTE, 0)
+                    boundary.set(Calendar.SECOND, 0)
+                    boundary.set(Calendar.MILLISECOND, 0)
+                    return boundary.timeInMillis
+                }
+                val perDay = readDailyTotals(manager, start, end, ignored).groupBy { dayStart(it.first) }
+                val eventDays = mutableMapOf<Long, MutableMap<String, Long>>()
+                readEvents(manager, start, end, ignored) { pkg, from, until ->
+                    var cursor = from
+                    while (cursor < until) {
+                        val day = dayStart(cursor)
+                        boundary.add(Calendar.DAY_OF_YEAR, 1)
+                        val next = minOf(boundary.timeInMillis, until)
+                        val totalsForDay = eventDays.getOrPut(day) { mutableMapOf() }
+                        totalsForDay[pkg] = totalsForDay.getOrDefault(pkg, 0L) + next - cursor
+                        cursor = next
+                    }
+                }
+                while (calendar.timeInMillis < limit) {
+                    val bucketStart = calendar.timeInMillis
+                    val bucketEnd = (calendar.clone() as Calendar).apply { add(calendarField, 1) }.timeInMillis
+                    var duration = 0L
+                    while (calendar.timeInMillis < bucketEnd) {
+                        val day = calendar.timeInMillis
+                        calendar.add(Calendar.DAY_OF_YEAR, 1)
+                        val from = maxOf(start, day)
+                        val until = minOf(end, calendar.timeInMillis)
+                        if (from >= until) continue
+                        val records = perDay[day].orEmpty()
+                        val eventTotals = eventDays[day]
+                        val partialDay = from != day || until != calendar.timeInMillis
+                        if (eventTotals != null && (records.isEmpty() || partialDay)) {
+                            eventTotals.forEach { (pkg, millis) ->
+                                duration += millis
+                                totals[pkg] = totals.getOrDefault(pkg, 0L) + millis
+                            }
+                        } else {
+                            records.forEach { (_, pkg, millis) ->
+                                duration += millis
+                                totals[pkg] = totals.getOrDefault(pkg, 0L) + millis
+                            }
+                        }
+                    }
+                    val minutes = (duration / 60_000L).toInt()
+                    val description = date(if (period == StatsPeriod.YEAR) "MMMM yyyy" else "d MMM", bucketStart)
+                    buckets.add(ChartBarData(date(slotFormat, bucketStart), minutes, "$description · $minutes min"))
+                }
+            }
+            buildResult(context, buckets, totals, restricted, label)
+        } catch (_: SecurityException) {
+            unavailable(UsageDataStatus.PERMISSION_REQUIRED)
+        } catch (_: Exception) {
+            unavailable(UsageDataStatus.ERROR)
         }
     }
 
-    private fun queryDayStats(
-        context: Context,
-        usm: UsageStatsManager,
-        offset: Int,
-        ignored: Set<String>,
-        restrictedMap: Map<String, RestrictedAppEntity>,
-        filterMode: InstallFilterMode
-    ): DeviceStatsResult {
-        val installTime = getAppInstallTime(context)
-        val cal = Calendar.getInstance()
-        if (filterMode == InstallFilterMode.BEFORE) {
-            cal.timeInMillis = installTime
-            cal.add(Calendar.DAY_OF_YEAR, offset - 1)
-        } else {
-            cal.add(Calendar.DAY_OF_YEAR, offset)
-        }
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-        val startOfDay = if (filterMode == InstallFilterMode.AFTER && offset == 0) {
-            maxOf(cal.timeInMillis, installTime)
-        } else {
-            cal.timeInMillis
-        }
+    private fun readDailyTotals(
+        manager: UsageStatsManager, start: Long, end: Long, ignored: Set<String>
+    ): List<Triple<Long, String, Long>> {
+        // Android can return whole buckets that extend past either requested boundary.
+        val stats = checkNotNull(manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end))
+        return stats.filter { it.firstTimeStamp >= start && it.lastTimeStamp <= end &&
+            it.packageName !in ignored && it.totalTimeInForeground > 0 }
+            .map { Triple(it.firstTimeStamp, it.packageName, it.totalTimeInForeground) }
+    }
 
-        cal.set(Calendar.HOUR_OF_DAY, 23)
-        cal.set(Calendar.MINUTE, 59)
-        cal.set(Calendar.SECOND, 59)
-        cal.set(Calendar.MILLISECOND, 999)
-        val endLimit = if (filterMode == InstallFilterMode.BEFORE) minOf(cal.timeInMillis, installTime) else minOf(cal.timeInMillis, System.currentTimeMillis())
-        val endOfDay = maxOf(endLimit, startOfDay + 1000L)
-
-        val hourlyMinutes = IntArray(24) { 0 }
-        val packageTimeMap = mutableMapOf<String, Long>()
-
-        // 1. Process usage events for hourly precision
-        val events = usm.queryEvents(startOfDay, maxOf(endOfDay, startOfDay + 1000L))
+    private fun readEvents(
+        manager: UsageStatsManager, start: Long, end: Long, ignored: Set<String>,
+        record: (String, Long, Long) -> Unit
+    ) {
+        val events = checkNotNull(manager.queryEvents((start - 86_400_000L).coerceAtLeast(0L), end))
         val event = UsageEvents.Event()
-        var currentPkg: String? = null
-        var lastResumedTime = 0L
-
+        var active: String? = null
+        var resumed = start
+        fun close(at: Long) {
+            val from = maxOf(start, resumed)
+            active?.let { if (at > from) record(it, from, at) }
+            active = null
+        }
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            val pkg = event.packageName ?: continue
-            if (ignored.contains(pkg)) continue
-
-            val ts = event.timeStamp
             when (event.eventType) {
                 UsageEvents.Event.ACTIVITY_RESUMED -> {
-                    currentPkg = pkg
-                    lastResumedTime = ts
+                    close(event.timeStamp)
+                    active = event.packageName?.takeUnless { it in ignored }
+                    resumed = event.timeStamp
                 }
-                UsageEvents.Event.ACTIVITY_PAUSED, UsageEvents.Event.ACTIVITY_STOPPED -> {
-                    if (currentPkg == pkg && lastResumedTime > 0L) {
-                        val duration = (ts - lastResumedTime).coerceAtLeast(0L)
-                        packageTimeMap[pkg] = (packageTimeMap[pkg] ?: 0L) + duration
-
-                        // Attribute minutes to the hour slot
-                        val eventCal = Calendar.getInstance().apply { timeInMillis = lastResumedTime }
-                        val hour = eventCal.get(Calendar.HOUR_OF_DAY).coerceIn(0, 23)
-                        val durationMin = (duration / 60_000L).toInt()
-                        hourlyMinutes[hour] = (hourlyMinutes[hour] + durationMin).coerceAtMost(60)
-
-                        lastResumedTime = 0L
-                        currentPkg = null
-                    }
-                }
+                UsageEvents.Event.ACTIVITY_PAUSED, UsageEvents.Event.ACTIVITY_STOPPED ->
+                    if (event.packageName == active) close(event.timeStamp)
+                UsageEvents.Event.SCREEN_NON_INTERACTIVE, UsageEvents.Event.KEYGUARD_SHOWN,
+                UsageEvents.Event.DEVICE_SHUTDOWN, UsageEvents.Event.DEVICE_STARTUP -> close(event.timeStamp)
             }
         }
-
-        // If queryEvents returned limited data (some OEMs prune event logs), fallback to interval daily stats
-        if (packageTimeMap.isEmpty()) {
-            val statsList = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, startOfDay, endOfDay)
-            statsList?.forEach { stat ->
-                if (!ignored.contains(stat.packageName) && stat.totalTimeInForeground > 0) {
-                    packageTimeMap[stat.packageName] = stat.totalTimeInForeground
-                }
-            }
-            // Distribute across typical daylight hours if events were pruned
-            val totalMins = (packageTimeMap.values.sum() / 60_000L).toInt()
-            if (totalMins > 0) {
-                val activeHours = listOf(8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22)
-                val perHour = totalMins / activeHours.size
-                activeHours.forEach { h -> hourlyMinutes[h] = perHour.coerceAtMost(60) }
-            }
-        }
-
-        val bars = (0..23).map { hour ->
-            val mins = hourlyMinutes[hour]
-            ChartBarData(
-                label = "${hour}h",
-                valueMinutes = mins,
-                fullDateDesc = "HORÁRIO ${hour}:00 • ${mins} MIN"
-            )
-        }
-
-        val dayDateFormat = SimpleDateFormat("dd 'DE' MMMM", Locale("pt", "BR"))
-        val dateLabel = when (offset) {
-            0 -> "HOJE • ${dayDateFormat.format(Date(startOfDay)).uppercase()}"
-            -1 -> "ONTEM • ${dayDateFormat.format(Date(startOfDay)).uppercase()}"
-            else -> dayDateFormat.format(Date(startOfDay)).uppercase()
-        }
-
-        return buildResult(context, bars, packageTimeMap, restrictedMap, dateLabel)
-    }
-
-    private fun queryWeekStats(
-        context: Context,
-        usm: UsageStatsManager,
-        offset: Int,
-        ignored: Set<String>,
-        restrictedMap: Map<String, RestrictedAppEntity>,
-        filterMode: InstallFilterMode
-    ): DeviceStatsResult {
-        val installTime = getAppInstallTime(context)
-        val cal = Calendar.getInstance()
-        cal.firstDayOfWeek = Calendar.MONDAY
-        if (filterMode == InstallFilterMode.BEFORE) {
-            cal.timeInMillis = installTime
-            cal.add(Calendar.WEEK_OF_YEAR, offset - 1)
-        } else {
-            cal.add(Calendar.WEEK_OF_YEAR, offset)
-        }
-        cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-
-        val dayNames = listOf("SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM")
-        val fullDayNames = listOf("SEGUNDA-FEIRA", "TERÇA-FEIRA", "QUARTA-FEIRA", "QUINTA-FEIRA", "SEXTA-FEIRA", "SÁBADO", "DOMINGO")
-        val bars = mutableListOf<ChartBarData>()
-        val packageTimeMap = mutableMapOf<String, Long>()
-
-        val now = System.currentTimeMillis()
-
-        for (i in 0 until 7) {
-            val dayStart = cal.timeInMillis
-            cal.add(Calendar.DAY_OF_YEAR, 1)
-            val dayEnd = if (filterMode == InstallFilterMode.BEFORE) minOf(cal.timeInMillis - 1, installTime) else minOf(cal.timeInMillis - 1, now)
-
-            var dayMinutes = 0
-            if (dayStart <= dayEnd) {
-                val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, dayStart, maxOf(dayEnd, dayStart + 1000L))
-                stats?.forEach { s ->
-                    if (!ignored.contains(s.packageName) && s.totalTimeInForeground > 0) {
-                        dayMinutes += (s.totalTimeInForeground / 60_000L).toInt()
-                        packageTimeMap[s.packageName] = (packageTimeMap[s.packageName] ?: 0L) + s.totalTimeInForeground
-                    }
-                }
-            }
-
-            bars.add(
-                ChartBarData(
-                    label = dayNames[i],
-                    valueMinutes = dayMinutes,
-                    fullDateDesc = "${fullDayNames[i]} • ${dayMinutes / 60}H ${dayMinutes % 60}MIN"
-                )
-            )
-        }
-
-        val baseLabel = if (offset == 0) "ESTA SEMANA" else "SEMANA ANTERIOR"
-        val weekLabel = if (filterMode == InstallFilterMode.BEFORE) "$baseLabel (ANTES)" else "$baseLabel (DEPOIS)"
-        return buildResult(context, bars, packageTimeMap, restrictedMap, weekLabel)
-    }
-
-    private fun queryMonthStats(
-        context: Context,
-        usm: UsageStatsManager,
-        offset: Int,
-        ignored: Set<String>,
-        restrictedMap: Map<String, RestrictedAppEntity>,
-        filterMode: InstallFilterMode
-    ): DeviceStatsResult {
-        val installTime = getAppInstallTime(context)
-        val cal = Calendar.getInstance()
-        if (filterMode == InstallFilterMode.BEFORE) {
-            cal.timeInMillis = installTime
-            cal.add(Calendar.MONTH, offset - 1)
-        } else {
-            cal.add(Calendar.MONTH, offset)
-        }
-        cal.set(Calendar.DAY_OF_MONTH, 1)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-
-        val monthFormat = SimpleDateFormat("MMMM yyyy", Locale("pt", "BR"))
-        val monthLabel = monthFormat.format(cal.time).uppercase()
-        val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-
-        val bars = mutableListOf<ChartBarData>()
-        val packageTimeMap = mutableMapOf<String, Long>()
-        val now = System.currentTimeMillis()
-
-        val dayNamesShort = listOf("DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB")
-
-        for (day in 1..daysInMonth) {
-            cal.set(Calendar.DAY_OF_MONTH, day)
-            val dayStart = cal.timeInMillis
-            val dayEnd = if (filterMode == InstallFilterMode.BEFORE) minOf(dayStart + 86_400_000L - 1, installTime) else minOf(dayStart + 86_400_000L - 1, now)
-
-            var dayMinutes = 0
-            if (dayStart <= dayEnd) {
-                val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, dayStart, maxOf(dayEnd, dayStart + 1000L))
-                stats?.forEach { s ->
-                    if (!ignored.contains(s.packageName) && s.totalTimeInForeground > 0) {
-                        dayMinutes += (s.totalTimeInForeground / 60_000L).toInt()
-                        packageTimeMap[s.packageName] = (packageTimeMap[s.packageName] ?: 0L) + s.totalTimeInForeground
-                    }
-                }
-            }
-
-            val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1
-            val dayName = dayNamesShort.getOrElse(dayOfWeek) { "DIA" }
-
-            bars.add(
-                ChartBarData(
-                    label = "$day",
-                    valueMinutes = dayMinutes,
-                    fullDateDesc = "$dayName $day • ${dayMinutes / 60}H ${dayMinutes % 60}MIN"
-                )
-            )
-        }
-
-        val fullMonthLabel = if (filterMode == InstallFilterMode.BEFORE) "$monthLabel (ANTES)" else "$monthLabel (DEPOIS)"
-        return buildResult(context, bars, packageTimeMap, restrictedMap, fullMonthLabel)
-    }
-
-    private fun queryYearStats(
-        context: Context,
-        usm: UsageStatsManager,
-        offset: Int,
-        ignored: Set<String>,
-        restrictedMap: Map<String, RestrictedAppEntity>,
-        filterMode: InstallFilterMode
-    ): DeviceStatsResult {
-        val installTime = getAppInstallTime(context)
-        val cal = Calendar.getInstance()
-        cal.add(Calendar.YEAR, offset)
-        cal.set(Calendar.DAY_OF_YEAR, 1)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-
-        val targetYear = cal.get(Calendar.YEAR)
-        val monthNames = listOf("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ")
-        val fullMonthNames = listOf("JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO")
-
-        val bars = mutableListOf<ChartBarData>()
-        val packageTimeMap = mutableMapOf<String, Long>()
-        val now = System.currentTimeMillis()
-
-        for (m in 0..11) {
-            cal.set(Calendar.MONTH, m)
-            cal.set(Calendar.DAY_OF_MONTH, 1)
-            val monthStart = cal.timeInMillis
-            val maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-            cal.set(Calendar.DAY_OF_MONTH, maxDay)
-            cal.set(Calendar.HOUR_OF_DAY, 23)
-            cal.set(Calendar.MINUTE, 59)
-            cal.set(Calendar.SECOND, 59)
-            val monthEnd = if (filterMode == InstallFilterMode.BEFORE) minOf(cal.timeInMillis, installTime) else minOf(cal.timeInMillis, now)
-
-            var monthMinutes = 0
-            if (monthStart <= monthEnd) {
-                val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_MONTHLY, monthStart, maxOf(monthEnd, monthStart + 1000L))
-                stats?.forEach { s ->
-                    if (!ignored.contains(s.packageName) && s.totalTimeInForeground > 0) {
-                        monthMinutes += (s.totalTimeInForeground / 60_000L).toInt()
-                        packageTimeMap[s.packageName] = (packageTimeMap[s.packageName] ?: 0L) + s.totalTimeInForeground
-                    }
-                }
-            }
-
-            bars.add(
-                ChartBarData(
-                    label = monthNames[m],
-                    valueMinutes = monthMinutes,
-                    fullDateDesc = "${fullMonthNames[m]} $targetYear • ${monthMinutes / 60}H ${monthMinutes % 60}MIN"
-                )
-            )
-        }
-
-        val yearLabel = if (filterMode == InstallFilterMode.BEFORE) "$targetYear (ANTES)" else "$targetYear (DEPOIS)"
-        return buildResult(context, bars, packageTimeMap, restrictedMap, yearLabel)
+        close(end)
     }
 
     private fun buildResult(
@@ -437,7 +291,7 @@ object DeviceUsageStatsHelper {
             }
 
             val mins = (millis / 60_000L).toInt()
-            if (mins > 0 || isRestricted) {
+            if (millis > 0) {
                 val limitMinutes = restrictedMap[pkg]?.individualLimitMinutes ?: 0
                 appUsageList.add(
                     DeviceAppUsageItem(
@@ -451,93 +305,18 @@ object DeviceUsageStatsHelper {
             }
         }
 
-        // Also ensure any restricted app is present even if 0 usage recorded today
-        restrictedMap.values.forEach { restricted ->
-            if (restricted.isLimited && appUsageList.none { it.packageName == restricted.packageName }) {
-                appUsageList.add(
-                    DeviceAppUsageItem(
-                        packageName = restricted.packageName,
-                        appName = restricted.appName,
-                        foregroundMinutes = 0,
-                        isRestricted = true,
-                        limitMinutes = restricted.individualLimitMinutes
-                    )
-                )
-            }
-        }
-
-        // Prioritize: restricted apps first, then highest usage down
-        val sortedApps = appUsageList.sortedWith(
-            compareByDescending<DeviceAppUsageItem> { it.isRestricted }
-                .thenByDescending { it.foregroundMinutes }
-        )
+        val sortedApps = appUsageList.sortedByDescending { packageTimeMap[it.packageName] }
 
         val totalDeviceMinutes = (totalDeviceMillis / 60_000L).toInt()
         val totalRestrictedMinutes = (totalRestrictedMillis / 60_000L).toInt()
-
-        // Adherence: how well the user stayed within restricted limits
-        val totalAllowedLimit = restrictedMap.values.filter { it.isLimited }.sumOf { it.individualLimitMinutes }
-        val adherence = if (totalAllowedLimit <= 0) {
-            0.95f
-        } else if (totalRestrictedMinutes <= totalAllowedLimit) {
-            1.0f
-        } else {
-            (totalAllowedLimit.toFloat() / totalRestrictedMinutes).coerceIn(0.15f, 1.0f)
-        }
-
-        // Estimated minutes saved based on typical phone addiction baselines (3 hours = 180 min)
-        val savedMinutes = maxOf(0, 180 - totalRestrictedMinutes)
 
         return DeviceStatsResult(
             chartBars = bars,
             totalDeviceMinutes = totalDeviceMinutes,
             totalRestrictedMinutes = totalRestrictedMinutes,
-            savedMinutes = savedMinutes,
-            adherenceRatio = adherence,
             topApps = sortedApps,
-            periodLabel = periodLabel
-        )
-    }
-
-    private fun generateFallbackStats(
-        period: StatsPeriod,
-        offset: Int,
-        restrictedApps: List<RestrictedAppEntity>,
-        filterMode: InstallFilterMode = InstallFilterMode.AFTER
-    ): DeviceStatsResult {
-        val bars = when (period) {
-            StatsPeriod.DAY -> (0..23).map { hour ->
-                ChartBarData(label = "${hour}h", valueMinutes = 0, fullDateDesc = "HORÁRIO ${hour}:00 • 0 MIN")
-            }
-            StatsPeriod.WEEK -> listOf("SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM").map {
-                ChartBarData(label = it, valueMinutes = 0, fullDateDesc = "$it • 0 MIN")
-            }
-            StatsPeriod.MONTH -> (1..30).map {
-                ChartBarData(label = "$it", valueMinutes = 0, fullDateDesc = "DIA $it • 0 MIN")
-            }
-            StatsPeriod.YEAR -> listOf("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ").map {
-                ChartBarData(label = it, valueMinutes = 0, fullDateDesc = "$it • 0 MIN")
-            }
-        }
-
-        val appItems = restrictedApps.map {
-            DeviceAppUsageItem(
-                packageName = it.packageName,
-                appName = it.appName,
-                foregroundMinutes = 0,
-                isRestricted = it.isLimited,
-                limitMinutes = it.individualLimitMinutes
-            )
-        }
-
-        return DeviceStatsResult(
-            chartBars = bars,
-            totalDeviceMinutes = 0,
-            totalRestrictedMinutes = 0,
-            savedMinutes = 0,
-            adherenceRatio = 1.0f,
-            topApps = appItems,
-            periodLabel = "PERMISSÃO PENDENTE"
+            periodLabel = periodLabel,
+            status = if (totalDeviceMillis > 0) UsageDataStatus.AVAILABLE else UsageDataStatus.EMPTY
         )
     }
 

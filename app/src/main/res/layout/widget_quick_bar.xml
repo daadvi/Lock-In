@@ -28,9 +28,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:fontFamily="monospace"
-            android:text="5d"
-            android:textColor="#FFFFFF"
+            android:fontFamily="sans-serif-medium"
+            android:text="…"
+            android:textColor="@color/widget_ink"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -45,7 +45,7 @@
         <ImageView
             android:layout_width="14dp"
             android:layout_height="14dp"
-            android:contentDescription="Relógio"
+            android:contentDescription="Tempo restante"
             android:src="@drawable/ic_widget_clock" />
 
         <TextView
@@ -53,9 +53,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:fontFamily="monospace"
-            android:text="23:00"
-            android:textColor="#FFFFFF"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:text="…"
+            android:textColor="@color/widget_ink"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -73,12 +74,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_widget_accent_button"
-            android:fontFamily="monospace"
+            android:fontFamily="sans-serif-medium"
             android:paddingHorizontal="12dp"
             android:paddingVertical="5dp"
-            android:text="FOCO"
-            android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
+            android:text="Foco"
+            android:textColor="@color/widget_action_ink"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 

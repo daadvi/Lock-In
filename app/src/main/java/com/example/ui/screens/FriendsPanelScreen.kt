@@ -107,13 +107,13 @@ fun FriendsPanelScreen(
     val context = LocalContext.current
     val isDarkTheme = LocalIsDarkTheme.current
 
-    val screenBg = if (isDarkTheme) Color(0xFF101012) else CmfWhite
-    val cardBg = if (isDarkTheme) Color(0xFF18181B) else CmfWhite
-    val cardBorder = if (isDarkTheme) Color(0xFF27272A) else CmfBorder
+    val screenBg = MaterialTheme.colorScheme.background
+    val cardBg = MaterialTheme.colorScheme.surface
+    val cardBorder = MaterialTheme.colorScheme.outlineVariant
     val textColor = if (isDarkTheme) Color.White else CmfDark
-    val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else CmfMutedText
-    val accentRed = Color(0xFFD71920) // Nothing Brand Red
-    val accentGreen = Color(0xFF10B981)
+    val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
+    val accentRed = MaterialTheme.colorScheme.primary
+    val accentGreen = if (isDarkTheme) Color(0xFF69D8A4) else Color(0xFF176640)
 
     val partyState by FriendsPartyManager.partyState.collectAsStateWithLifecycle()
     val isJoined by FriendsPartyManager.isJoined.collectAsStateWithLifecycle()
@@ -152,7 +152,7 @@ fun FriendsPanelScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "FRIENDS PANEL",
+                                text = "Amigos",
                                 modifier = Modifier,
                                 fontFamily = BlockyFontFamily,
                                 fontWeight = FontWeight.Black,
@@ -160,12 +160,7 @@ fun FriendsPanelScreen(
                                 letterSpacing = 1.sp,
                                 color = textColor
                             )
-                            Text(
-                                text = if (isJoined) syncStatus else "RESPONSABILIDADE MÚTUA",
-                                fontSize = 10.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = if (isJoined) accentGreen else subtextColor
-                            )
+                            if (isJoined) Text(syncStatus, style = MaterialTheme.typography.bodySmall, color = subtextColor)
                         }
                     }
                 },
@@ -221,8 +216,8 @@ fun FriendsPanelScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF26262B))
-                            .border(1.dp, Color(0xFF3F3F46), RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                             .padding(14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -235,13 +230,13 @@ fun FriendsPanelScreen(
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = bannerMessage ?: "",
-                                fontSize = 12.sp,
-                                color = Color.White,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(
                                 onClick = { bannerMessage = null },
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -527,7 +522,7 @@ fun FriendsPanelScreen(
 
             // Bottom space for dock
             item {
-                Spacer(modifier = Modifier.height(100.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
@@ -562,7 +557,7 @@ private fun NotConnectedHeroCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Shield,
-                        contentDescription = "Proteção de Amigos",
+                        contentDescription = null,
                         tint = accentRed,
                         modifier = Modifier.size(24.dp)
                     )
@@ -570,14 +565,14 @@ private fun NotConnectedHeroCard(
                 Spacer(modifier = Modifier.width(14.dp))
                 Column {
                     Text(
-                        text = "PAINEL DE AMIGOS",
+                        text = "Grupo de foco",
                         fontFamily = BlockyFontFamily,
                         fontWeight = FontWeight.Black,
                         fontSize = 15.sp,
                         color = textColor
                     )
                     Text(
-                        text = "Responsabilidade Mútua & Foco",
+                        text = "Convide quem vai acompanhar você.",
                         fontSize = 12.sp,
                         color = subtextColor
                     )
@@ -587,8 +582,8 @@ private fun NotConnectedHeroCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Conecte dois ou mais aparelhos usando um código de grupo. Vocês acompanharão o tempo de tela uns dos outros, apps usados e quantidade de respeito aos limites em tempo real.\n\n" +
-                        "🔒 Se qualquer usuário tentar instalar um app bloqueado, os outros amigos recebem uma notificação imediata e a instalação só será permitida se um amigo autorizar!",
+                text = "Compartilhe um código para reunir os participantes. O grupo pode acompanhar o uso dos apps e os limites.\n\n" +
+                        "Quando alguém pedir para instalar um app bloqueado, outro participante precisa aprovar.",
                 fontSize = 13.sp,
                 color = subtextColor,
                 lineHeight = 18.sp
@@ -604,7 +599,7 @@ private fun NotConnectedHeroCard(
                     .testTag("friends_create_party_button"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = accentRed,
-                    contentColor = Color.White
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -615,7 +610,7 @@ private fun NotConnectedHeroCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "CRIAR NOVO GRUPO (PARTY)",
+                    text = "Criar grupo",
                     fontFamily = BlockyFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
@@ -648,7 +643,7 @@ private fun JoinWithCodeCard(
     ) {
         Column {
             Text(
-                text = "ENTRAR COM CÓDIGO",
+                text = "Entrar em um grupo",
                 fontFamily = BlockyFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
@@ -667,7 +662,8 @@ private fun JoinWithCodeCard(
             OutlinedTextField(
                 value = code,
                 onValueChange = onCodeChange,
-                placeholder = { Text("LCK2-…", color = subtextColor.copy(alpha = 0.6f)) },
+                label = { Text("Código do convite") },
+                placeholder = { Text("LCK2-…", color = subtextColor) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("friends_code_input_field"),
@@ -824,9 +820,8 @@ private fun PartyHeaderCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF222226))
-                    .border(1.dp, Color(0xFF333338), RoundedCornerShape(12.dp))
-                    .clickable { onCopyCode() }
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable(onClickLabel = "Copiar convite", onClick = onCopyCode)
                     .padding(horizontal = 14.dp, vertical = 12.dp)
                     .testTag("friends_copy_code_pill")
             ) {
@@ -835,20 +830,19 @@ private fun PartyHeaderCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text(
-                            text = "CÓDIGO DO GRUPO (COMPARTILHE COM SEU AMIGO)",
-                            fontSize = 9.sp,
-                            fontFamily = FontFamily.Monospace,
+                            text = "Convite do grupo",
+                            fontSize = 13.sp,
+                            fontFamily = FontFamily.SansSerif,
                             color = subtextColor
                         )
                         Text(
-                            text = if (PartyMessageSecurity.isValidCode(state.partyCode)) "LCK2 • TOQUE PARA COPIAR" else state.partyCode,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
-                            color = Color.White,
-                            letterSpacing = 2.sp
+                            text = if (PartyMessageSecurity.isValidCode(state.partyCode)) "Código disponível" else state.partyCode,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = FontFamily.SansSerif,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -957,7 +951,7 @@ private fun InstallRequestCard(
                             .testTag("friends_approve_install_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = accentGreen,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(10.dp)
                     ) {
@@ -974,7 +968,7 @@ private fun InstallRequestCard(
                             .testTag("friends_reject_install_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = accentRed,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(10.dp)
                     ) {
@@ -1068,7 +1062,7 @@ private fun LeaveRequestCard(
                             .testTag("friends_approve_leave_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF10B981),
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(10.dp)
                     ) {
@@ -1083,7 +1077,7 @@ private fun LeaveRequestCard(
                             .testTag("friends_reject_leave_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFFEF4444),
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(10.dp)
                     ) {
@@ -1187,7 +1181,7 @@ private fun MemberStatsCard(
                             text = "${member.respectPercentage}%",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             color = if (member.respectPercentage >= 85) accentGreen else Color(0xFFF59E0B)
                         )
                         Text(
@@ -1234,7 +1228,7 @@ private fun MemberStatsCard(
                         Text(
                             text = "${usedMinutes / 60}h ${usedMinutes % 60}m / ${limitMinutes / 60}h ${limitMinutes % 60}m",
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             fontWeight = FontWeight.Bold,
                             color = textColor
                         )
@@ -1259,7 +1253,7 @@ private fun MemberStatsCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6))
-                        .border(1.dp, if (isDark) cardBorder else CmfBorder, RoundedCornerShape(12.dp))
+                        .border(1.dp, if (isDark) cardBorder else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {
                     Row(
@@ -1308,7 +1302,7 @@ private fun MemberStatsCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6))
-                        .border(1.dp, if (isDark) cardBorder else CmfBorder, RoundedCornerShape(10.dp))
+                        .border(1.dp, if (isDark) cardBorder else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -1367,7 +1361,7 @@ private fun MemberStatsCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             val pillBg = if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6)
-            val pillBorder = if (isDark) cardBorder else CmfBorder
+            val pillBorder = if (isDark) cardBorder else MaterialTheme.colorScheme.outlineVariant
             val respectHours = member.respectMinutesToday / 60
             val respectMins = member.respectMinutesToday % 60
             val respectTimeFormatted = if (respectHours > 0) "${respectHours}h ${respectMins}m" else "${respectMins}m"
@@ -1468,7 +1462,7 @@ private fun MemberStatsCard(
                                 Text(
                                     text = "${appMin}m",
                                     fontSize = 10.sp,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     color = accentRed,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1563,7 +1557,7 @@ private fun LeavePartySection(
                     .testTag("friends_request_leave_button"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (hasPendingInstall) Color(0xFF3F3F46) else accentRed,
-                    contentColor = Color.White
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(10.dp)
             ) {
@@ -1678,7 +1672,7 @@ fun PartyPrivacyControlCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
                     .background(if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6))
-                    .border(1.dp, if (isDark) Color(0xFF33333C) else CmfBorder, RoundedCornerShape(8.dp))
+                    .border(1.dp, if (isDark) Color(0xFF33333C) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

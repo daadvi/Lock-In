@@ -11,12 +11,16 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -69,13 +73,13 @@ fun AppBottomDock(
             DockNavItem(
                 screen = Screen.FOCUS_TIME,
                 icon = Icons.Default.Lock,
-                label = "Bloqueio & Rotinas",
+                label = "Foco",
                 testTag = "dock_nav_lock_routines"
             ),
             DockNavItem(
                 screen = Screen.STATISTICS,
                 icon = Icons.Default.BarChart,
-                label = "Estatísticas",
+                label = "Uso",
                 testTag = "dock_nav_status"
             ),
             DockNavItem(
@@ -101,23 +105,14 @@ fun AppBottomDock(
 
     val isDark = com.example.ui.theme.LocalIsDarkTheme.current
     val dockBg = MaterialTheme.colorScheme.surface
-    val dockBorder = MaterialTheme.colorScheme.outlineVariant
     val selectedPillBg = accentColor.copy(alpha = if (isDark) 0.18f else 0.12f)
     val unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     // Outer floating pill dock with rounded corners and subtle shadow/border
     Box(
-        modifier = modifier.widthIn(max = 336.dp)
-            .shadow(
-                elevation = 8.dp,
-                shape = RoundedCornerShape(32.dp),
-                ambientColor = if (isDark) Color(0x33000000) else Color(0x14000000),
-                spotColor = if (isDark) Color(0x4D000000) else Color(0x1F000000)
-            )
-            .clip(RoundedCornerShape(32.dp))
+        modifier = modifier.widthIn(max = 520.dp).fillMaxWidth()
             .background(dockBg)
-            .border(1.dp, dockBorder, RoundedCornerShape(32.dp))
-            .padding(horizontal = 6.dp, vertical = 6.dp)
+            .padding(horizontal = 2.dp, vertical = 4.dp)
     ) {
         Row(
             modifier = Modifier.selectableGroup(),
@@ -147,9 +142,9 @@ fun AppBottomDock(
 
                 Box(
                     modifier = Modifier
-                        .height(48.dp)
+                        .heightIn(min = 56.dp)
                         .weight(1f)
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .background(animatedBgColor)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = {
                             if (currentScreen != item.screen) {
@@ -160,12 +155,14 @@ fun AppBottomDock(
                         .testTag(item.testTag),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = item.label,
-                        tint = iconTint,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(imageVector = item.icon, contentDescription = null, tint = iconTint,
+                            modifier = Modifier.size(22.dp))
+                        Text(item.label, fontSize = 12.sp, lineHeight = 14.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = iconTint)
+                    }
                 }
             }
         }

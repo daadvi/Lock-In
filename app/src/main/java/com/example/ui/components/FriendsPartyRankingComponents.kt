@@ -179,7 +179,7 @@ fun FocusRankingPodiumCard(
                                             text = positionLabel,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = FontFamily.SansSerif,
                                             color = medalColor
                                         )
                                     }
@@ -190,14 +190,14 @@ fun FocusRankingPodiumCard(
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = accentRed,
-                                            fontFamily = FontFamily.Monospace
+                                            fontFamily = FontFamily.SansSerif
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "⏱️ $respectTimeFormatted de respeito",
                                             fontSize = 10.sp,
                                             color = subtextColor,
-                                            fontFamily = FontFamily.Monospace
+                                            fontFamily = FontFamily.SansSerif
                                         )
                                     }
                                 }
@@ -360,7 +360,7 @@ fun LiveActivityFeedCard(
                                         text = tagLabel,
                                         fontSize = 8.sp,
                                         fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = FontFamily.SansSerif,
                                         color = Color.White
                                     )
                                 }

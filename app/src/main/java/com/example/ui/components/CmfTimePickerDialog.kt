@@ -7,6 +7,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,23 +69,32 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/**
- * Nothing CMF Style Interactive Analog/Digital Clock Dialog.
- * Allows setting ANY custom time (0-23 hours and 0-59 minutes)
- * with an interactive radial dial, digital toggle inputs, and fine steppers.
- */
 @Composable
 fun CmfTimePickerDialog(
     initialHour: Int = 12,
     initialMinute: Int = 0,
     title: String = "DEFINIR HORÁRIO",
+    isDuration: Boolean = false,
     accentColor: Color,
     onConfirm: (hour: Int, minute: Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedHour by remember { mutableIntStateOf(initialHour.coerceIn(0, 23)) }
-    var selectedMinute by remember { mutableIntStateOf(initialMinute.coerceIn(0, 59)) }
+    val lastHour = if (isDuration) 24 else 23
+    var selectedHour by remember { mutableIntStateOf(initialHour.coerceIn(0, lastHour)) }
+    var selectedMinute by remember { mutableIntStateOf(if (selectedHour == 24) 0 else initialMinute.coerceIn(0, 59)) }
     var isSelectingHour by remember { mutableStateOf(true) }
+
+    fun stepTime(hours: Int = 0, minutes: Int = 0) {
+        if (isDuration) {
+            val total = ((selectedHour + hours) * 60 + selectedMinute + minutes).coerceIn(0, 1440)
+            selectedHour = total / 60
+            selectedMinute = total % 60
+            if (selectedHour == 24) isSelectingHour = true
+        } else {
+            selectedHour = (selectedHour + hours + 24) % 24
+            selectedMinute = (selectedMinute + minutes + 60) % 60
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
@@ -92,7 +107,7 @@ fun CmfTimePickerDialog(
                 .testTag("cmf_time_picker_dialog")
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Header Title
@@ -131,7 +146,7 @@ fun CmfTimePickerDialog(
                             .clip(RoundedCornerShape(12.dp))
                             .background(hourBg)
                             .border(1.5.dp, hourBorder, RoundedCornerShape(12.dp))
-                            .clickable { isSelectingHour = true },
+                            .selectable(selected = isSelectingHour, role = Role.Tab) { isSelectingHour = true },
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -178,7 +193,7 @@ fun CmfTimePickerDialog(
                             .clip(RoundedCornerShape(12.dp))
                             .background(minBg)
                             .border(1.5.dp, minBorder, RoundedCornerShape(12.dp))
-                            .clickable { isSelectingHour = false },
+                            .selectable(selected = !isSelectingHour, enabled = selectedHour < 24, role = Role.Tab) { isSelectingHour = false },
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -204,12 +219,13 @@ fun CmfTimePickerDialog(
                 // Interactive CMF Radial Clock Face
                 CmfRadialClockFace(
                     value = if (isSelectingHour) selectedHour else selectedMinute,
-                    maxValue = if (isSelectingHour) 24 else 60,
+                    isDuration = isDuration,
                     isHourMode = isSelectingHour,
                     accentColor = accentColor,
                     onValueChange = { newVal ->
                         if (isSelectingHour) {
-                            selectedHour = newVal % 24
+                            selectedHour = newVal
+                            if (selectedHour == 24) selectedMinute = 0
                         } else {
                             selectedMinute = newVal % 60
                         }
@@ -224,11 +240,11 @@ fun CmfTimePickerDialog(
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CmfPillButton(label = "-1h") { selectedHour = (selectedHour - 1 + 24) % 24 }
-                    CmfPillButton(label = "-5m") { selectedMinute = (selectedMinute - 5 + 60) % 60 }
-                    CmfPillButton(label = "+1m") { selectedMinute = (selectedMinute + 1) % 60 }
-                    CmfPillButton(label = "+5m") { selectedMinute = (selectedMinute + 5) % 60 }
-                    CmfPillButton(label = "+1h") { selectedHour = (selectedHour + 1) % 24 }
+                    CmfPillButton(label = "-1h") { stepTime(hours = -1) }
+                    CmfPillButton(label = "-5m") { stepTime(minutes = -5) }
+                    CmfPillButton(label = "+1m") { stepTime(minutes = 1) }
+                    CmfPillButton(label = "+5m") { stepTime(minutes = 5) }
+                    CmfPillButton(label = "+1h") { stepTime(hours = 1) }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -255,7 +271,7 @@ fun CmfTimePickerDialog(
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = accentColor,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -276,8 +292,9 @@ private fun CmfPillButton(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 6.dp),
+            .clickable(role = Role.Button, onClick = onClick)
+            .sizeIn(minWidth = 44.dp, minHeight = 48.dp)
+            .padding(horizontal = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -293,12 +310,14 @@ private fun CmfPillButton(
 @Composable
 private fun CmfRadialClockFace(
     value: Int,
-    maxValue: Int,
+    isDuration: Boolean,
     isHourMode: Boolean,
     accentColor: Color,
     onValueChange: (Int) -> Unit
 ) {
     val textMeasurer = rememberTextMeasurer()
+    val updateValue by rememberUpdatedState(onValueChange)
+    val innerTopHour = if (isDuration && value == 24) 24 else 0
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
     // Clean, minimalist color palette
@@ -311,7 +330,7 @@ private fun CmfRadialClockFace(
     Box(
         modifier = Modifier
             .size(246.dp)
-            .pointerInput(isHourMode) {
+            .pointerInput(isHourMode, innerTopHour) {
                 fun processOffset(offset: Offset, sizePx: Float) {
                     val center = sizePx / 2f
                     val dx = offset.x - center
@@ -330,16 +349,15 @@ private fun CmfRadialClockFace(
 
                         if (dist < midR) {
                             // Inner circle (24h format): 13..23, and 00
-                            val h24 = if (h == 12) 0 else h + 12
-                            onValueChange(h24)
+                            updateValue(if (h == 12) innerTopHour else h + 12)
                         } else {
                             // Outer circle: 1..12
-                            onValueChange(h)
+                            updateValue(h)
                         }
                     } else {
                         // 60-minute mapping (each minute is 6 degrees)
                         val minute = ((angle / 6f).roundToInt()) % 60
-                        onValueChange(minute)
+                        updateValue(minute)
                     }
                 }
 
@@ -347,7 +365,7 @@ private fun CmfRadialClockFace(
                     processOffset(offset, size.width.toFloat())
                 }
             }
-            .pointerInput(isHourMode) {
+            .pointerInput(isHourMode, innerTopHour) {
                 detectDragGestures { change, _ ->
                     val center = size.width / 2f
                     val dx = change.position.x - center
@@ -365,14 +383,13 @@ private fun CmfRadialClockFace(
                         if (h == 0) h = 12
 
                         if (dist < midR) {
-                            val h24 = if (h == 12) 0 else h + 12
-                            onValueChange(h24)
+                            updateValue(if (h == 12) innerTopHour else h + 12)
                         } else {
-                            onValueChange(h)
+                            updateValue(h)
                         }
                     } else {
                         val minute = ((angle / 6f).roundToInt()) % 60
-                        onValueChange(minute)
+                        updateValue(minute)
                     }
                 }
             },
@@ -430,7 +447,7 @@ private fun CmfRadialClockFace(
             }
 
             // Target position calculation
-            val isInnerSelected = isHourMode && ((value in 13..23) || (value == 0))
+            val isInnerSelected = isHourMode && (value >= 13 || value == 0)
             val targetRadius = if (isInnerSelected) innerRadius else outerRadius
             val angleRad = if (isHourMode) {
                 val hourForAngle = if (value == 0) 12 else (value % 12)
@@ -497,7 +514,7 @@ private fun CmfRadialClockFace(
 
                 // 2. Inner Circle: 13..23 and 00
                 for (i in 1..12) {
-                    val innerVal = if (i == 12) 0 else i + 12
+                    val innerVal = if (i == 12) innerTopHour else i + 12
                     val label = if (innerVal == 0) "00" else "$innerVal"
                     val numAngle = (i * 30.0 - 90.0) * (PI / 180.0)
                     val numX = center.x + innerRadius * cos(numAngle).toFloat()

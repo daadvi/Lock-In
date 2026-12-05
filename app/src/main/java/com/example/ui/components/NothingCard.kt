@@ -69,12 +69,12 @@ fun NothingCard(
                 ) {
                     if (title != null) {
                         Text(
-                            text = title.uppercase(),
-                            fontSize = 12.sp,
+                            text = title,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            letterSpacing = 0.5.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            letterSpacing = 0.sp,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
@@ -92,13 +92,13 @@ fun NothingCard(
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = badge.uppercase(),
-                                fontSize = 10.sp,
+                                text = badge,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
                                 color = accentColor,
-                                softWrap = false,
-                                maxLines = 1
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

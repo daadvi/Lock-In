@@ -3,7 +3,6 @@ package com.example.service
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.os.PowerManager
 import android.util.Log
 import com.example.BlockedActivity
 import com.example.LockInApplication
@@ -124,7 +123,6 @@ object ScreenTimeManager {
     fun startMonitoring(context: Context) {
         tickerJob?.cancel()
         tickerJob = scope.launch {
-            val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
             var saveCounter = 0
 
             while (isActive) {
@@ -133,9 +131,6 @@ object ScreenTimeManager {
                 if (DeviceAdminManager.isUninstallAuthorized(context)) {
                     continue
                 }
-
-                val isInteractive = powerManager?.isInteractive ?: true
-
 
                 if (!_isEnabledFlow.value) continue
 
@@ -152,7 +147,7 @@ object ScreenTimeManager {
                 }
 
                 // If phone screen is interactive / active
-                if (!isInteractive || BankingSecurityHelper.shouldSuspendProtection()) continue
+                if (!LimitTimerManager.isDeviceInUse(context) || BankingSecurityHelper.shouldSuspendProtection()) continue
 
                 // Check background limit depletion
                 val currentRem = _remainingSecondsFlow.value

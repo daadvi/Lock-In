@@ -1,7 +1,9 @@
 package com.example.service
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import android.os.SystemClock
 import androidx.room.withTransaction
 import com.example.BlockedActivity
@@ -116,10 +118,18 @@ object LimitTimerManager {
     private var budgetId: String? = null
     private val fractions = mutableMapOf<String, Long>()
 
+    internal fun isDeviceInUse(context: Context): Boolean =
+        context.getSystemService(PowerManager::class.java)?.isInteractive != false &&
+            context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != true
+
     @Synchronized fun onAppForegroundChanged(
         context: Context, packageName: String, isShortVideo: Boolean, isVideoActive: Boolean = true,
         isPaused: Boolean = false, urlDomain: String? = null, isPictureInPicture: Boolean = false
     ) {
+        if (!isDeviceInUse(context)) {
+            stopTimer(context)
+            return
+        }
         if (!isPictureInPicture && LockInAccessibilityService.foregroundPackage?.let { it != packageName } == true) return
         if (BankingSecurityHelper.shouldSuspendProtection() || BankingSecurityHelper.isBankingOrFinancialApp(packageName) ||
             packageName == context.packageName ||
@@ -170,7 +180,12 @@ object LimitTimerManager {
                 else -> "$name (Vídeo Longo)"
             }
             synchronized(this@LimitTimerManager) {
-                if (window !== next || BankingSecurityHelper.shouldSuspendProtection() ||
+                if (window !== next) return@launch
+                if (!isDeviceInUse(context)) {
+                    stopTimer(context)
+                    return@launch
+                }
+                if (BankingSecurityHelper.shouldSuspendProtection() ||
                     !next.pip && LockInAccessibilityService.foregroundPackage?.let { it != next.pkg } == true) return@launch
                 currentGroup = group
                 currentWebsite = manualSite
@@ -200,7 +215,7 @@ object LimitTimerManager {
 
     private fun enforce(context: Context, state: ActiveSessionState) {
         val pkg = state.packageName ?: return
-        if (BankingSecurityHelper.shouldSuspendProtection()) return
+        if (!isDeviceInUse(context) || BankingSecurityHelper.shouldSuspendProtection()) return
         if (currentApp?.useAbsoluteTime == false || state.isPictureInPicture && LockInAccessibilityService.foregroundPackage != pkg) {
             LockInAccessibilityService.instance?.leaveExhaustedVideo(pkg, state.isShortVideo, state.isPictureInPicture)
         } else {
@@ -208,10 +223,12 @@ object LimitTimerManager {
         }
     }
 
-    private fun chargeElapsed(): ActiveSessionState {
+    private fun chargeElapsed(context: Context): ActiveSessionState {
         val state = _sessionState.value
         val id = budgetId ?: return state
         if (!state.isRunning) return state
+        // A delayed screen-off callback must not charge the interval spent asleep or locked.
+        if (!isDeviceInUse(context)) return state
         val now = SystemClock.elapsedRealtime()
         val millis = (now - lastTick).coerceAtLeast(0) + (fractions[id] ?: 0)
         lastTick = now
@@ -227,7 +244,11 @@ object LimitTimerManager {
                 delay(1000L)
                 synchronized(this@LimitTimerManager) {
                     if (window !== owner) return@launch
-                    val state = chargeElapsed()
+                    if (!isDeviceInUse(context)) {
+                        stopTimer(context)
+                        return@launch
+                    }
+                    val state = chargeElapsed(context)
                     _sessionState.value = state
                     if (savedAt - state.remainingSeconds >= 4 || state.isBlocked) {
                         queueSave(state, scope)
@@ -292,7 +313,7 @@ object LimitTimerManager {
         currentSwitchJob = null
         timerJob?.cancel()
         timerJob = null
-        if (_sessionState.value.isRunning) queueSave(chargeElapsed(), persistenceScope)
+        if (_sessionState.value.isRunning) queueSave(chargeElapsed(context), persistenceScope)
         val wasVisible = _sessionState.value.isRunning || _sessionState.value.isBlocked
         window = null
         budgetId = null

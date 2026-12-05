@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -95,7 +96,7 @@ fun PlayStoreBlacklistDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(CmfWhite)
+                .background(MaterialTheme.colorScheme.surface)
                 .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
                 .padding(20.dp)
         ) {
@@ -112,7 +113,7 @@ fun PlayStoreBlacklistDialog(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Black,
                             fontFamily = BlockyFontFamily,
-                            color = CmfDark,
+                            color = MaterialTheme.colorScheme.onSurface,
                             letterSpacing = 1.sp
                         )
                         Text(
@@ -128,7 +129,7 @@ fun PlayStoreBlacklistDialog(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Fechar",
-                            tint = CmfDark
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -141,7 +142,7 @@ fun PlayStoreBlacklistDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (isEnabled) accentColor.copy(alpha = 0.08f) else Color(0xFFF7F7F9))
-                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else CmfBorder, RoundedCornerShape(8.dp))
+                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -152,12 +153,12 @@ fun PlayStoreBlacklistDialog(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = CmfDark
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (isEnabled) "Bloqueio ativo para apps na blacklist." else "Proteção temporariamente desativada.",
                             fontSize = 10.sp,
-                            color = CmfMutedText
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Switch(
@@ -290,7 +291,7 @@ fun PlayStoreBlacklistDialog(
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
-                    color = CmfMutedText
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -305,7 +306,7 @@ fun PlayStoreBlacklistDialog(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(CmfLightGray)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable {
                                         PlayStoreBlacklistManager.addApp(context, suggestion)
                                     }
@@ -314,9 +315,9 @@ fun PlayStoreBlacklistDialog(
                                 Text(
                                     text = "+ $suggestion",
                                     fontSize = 10.sp,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     fontWeight = FontWeight.Bold,
-                                    color = CmfDark
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -331,7 +332,7 @@ fun PlayStoreBlacklistDialog(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Black,
                     fontFamily = BlockyFontFamily,
-                    color = CmfDark
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -347,7 +348,7 @@ fun PlayStoreBlacklistDialog(
                         Text(
                             text = "Nenhum app na Blacklist. Adicione acima os aplicativos da Play Store que você quer impedir de baixar!",
                             fontSize = 11.sp,
-                            color = CmfMutedText,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
@@ -364,7 +365,7 @@ fun PlayStoreBlacklistDialog(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(6.dp))
                                     .background(Color(0xFFF4F4F6))
-                                    .border(1.dp, CmfBorder, RoundedCornerShape(6.dp))
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -382,7 +383,7 @@ fun PlayStoreBlacklistDialog(
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = BlockyFontFamily,
-                                        color = CmfDark
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
 
@@ -399,7 +400,7 @@ fun PlayStoreBlacklistDialog(
                                     Icon(
                                         imageVector = if (isAbsoluteInstallBlock) Icons.Default.Lock else Icons.Default.Close,
                                         contentDescription = if (isAbsoluteInstallBlock) "Bloqueado pelo Modo Absoluto" else "Remover",
-                                        tint = if (isAbsoluteInstallBlock) Color(0xFFEF4444) else CmfMutedText,
+                                        tint = if (isAbsoluteInstallBlock) Color(0xFFEF4444) else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }
@@ -431,7 +432,7 @@ fun PlayStoreBlacklistDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(CmfWhite)
+                    .background(MaterialTheme.colorScheme.surface)
                     .border(2.dp, Color(0xFFEF4444), RoundedCornerShape(16.dp))
                     .padding(20.dp)
             ) {
@@ -461,7 +462,7 @@ fun PlayStoreBlacklistDialog(
                         else
                             "A opção 'Bloqueio de instalação absoluta' está ativada nas Configurações.\n\nNão há forma de tirar nenhum app da lista de bloqueio de instalação enquanto este modo estiver ativo.\n\nPara desbloquear remoções, você deve desativar esse modo nas Configurações cumprindo o desafio de 3 etapas com o código enviado ao seu e-mail.",
                         fontSize = 11.sp,
-                        color = CmfDark,
+                        color = MaterialTheme.colorScheme.onSurface,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         lineHeight = 16.sp
                     )
@@ -498,7 +499,7 @@ fun PlayStoreBlacklistDialog(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(CmfWhite)
+                    .background(MaterialTheme.colorScheme.surface)
             ) {
                 HighFrictionSecurityChallengeFlow(
                     challengeType = HighFrictionChallengeType.UNBLOCK_INSTALLATION,

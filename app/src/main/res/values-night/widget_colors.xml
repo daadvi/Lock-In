@@ -1,0 +1,8 @@
+<resources>
+    <color name="widget_surface">#1B1E19</color>
+    <color name="widget_ink">#F2F4EE</color>
+    <color name="widget_secondary">#C3C8BD</color>
+    <color name="widget_accent">#FF985E</color>
+    <color name="widget_action_ink">#251208</color>
+    <color name="widget_inset">#2C3229</color>
+</resources>

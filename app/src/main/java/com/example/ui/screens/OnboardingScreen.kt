@@ -96,7 +96,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.service.FloatingIslandService
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.components.cmfTextFieldColors
 
@@ -135,7 +134,6 @@ fun OnboardingScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize())
 
             Column(
                 modifier = Modifier
@@ -319,7 +317,7 @@ internal fun LockLevelStepContent(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Black,
                                     color = palette.accent,
-                                    fontFamily = FontFamily.Monospace
+                                    fontFamily = FontFamily.SansSerif
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
@@ -343,7 +341,7 @@ internal fun LockLevelStepContent(
                                     text = "SELECIONADO",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = FontFamily.SansSerif,
                                     color = palette.accent
                                 )
                             }
@@ -370,14 +368,14 @@ internal fun LockLevelStepContent(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = FontFamily.SansSerif
                         )
                         Text(
                             text = "• Repetições de senha: ${level.passwordRepeatCount}x",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = palette.accent,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = FontFamily.SansSerif
                         )
                     }
                 }
@@ -395,11 +393,11 @@ internal fun LockLevelStepContent(
             shape = RoundedCornerShape(10.dp)
         ) {
             Text(
-                text = "CONFIRMAR NÍVEL E ENTRAR NO LOCK IN",
+                text = "Confirmar nível e entrar",
                 fontWeight = FontWeight.Bold,
                 fontFamily = BlockyFontFamily,
-                fontSize = 12.sp,
-                color = Color.White
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
 
@@ -636,7 +634,7 @@ private fun EmailAuthStepContent(
                         Text(
                             text = domain,
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = FontFamily.SansSerif,
                             fontWeight = FontWeight.SemiBold,
                             color = CmfDark
                         )
@@ -965,12 +963,13 @@ private fun EmailAuthStepContent(
                     .height(52.dp)
                     .testTag("email_auth_submit_button"),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (isLoginTab) CmfDark else accentColor)
+                colors = ButtonDefaults.buttonColors(containerColor = accentColor,
+                    contentColor = MaterialTheme.colorScheme.onPrimary)
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
-                        color = Color.White,
+                        color = androidx.compose.material3.LocalContentColor.current,
                         strokeWidth = 2.dp
                     )
                 } else {
@@ -981,7 +980,7 @@ private fun EmailAuthStepContent(
                         Icon(
                             imageVector = if (isLoginTab) Icons.Default.Login else Icons.Default.Check,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = androidx.compose.material3.LocalContentColor.current,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -990,7 +989,7 @@ private fun EmailAuthStepContent(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = Color.White
+                            color = androidx.compose.material3.LocalContentColor.current
                         )
                     }
                 }

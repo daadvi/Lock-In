@@ -153,6 +153,9 @@ class LockInAccessibilityService : AccessibilityService() {
         if (event == null || processingStopped) return
         val pkg = event.packageName?.toString()
         if (pkg != null && (pkg.contains("inputmethod") || pkg.contains("keyboard"))) return
+        // Overlay windows belong to Lock-In but do not move the user into its activity.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg == packageName &&
+            event.className?.toString()?.endsWith("Activity") != true) return
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg != null) {
             windowGeneration++
             foregroundPackage = pkg

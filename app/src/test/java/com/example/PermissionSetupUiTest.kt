@@ -141,6 +141,10 @@ class PermissionSetupUiTest {
         })
         var continued = false
         show(access) { continued = true }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTag("onboarding_permissions_next_button")
+                .filter(isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("onboarding_permissions_next_button").performClick()
         assertTrue(continued)
         compose.onNodeWithText("Continuar com funções limitadas?").assertDoesNotExist()

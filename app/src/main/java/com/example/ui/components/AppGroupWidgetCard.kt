@@ -131,7 +131,7 @@ fun AppGroupWidgetCard(
                 Box(
                     modifier = Modifier
                         .background(
-                            if (isZero) accentColor else accentColor.copy(alpha = 0.12f),
+                            if (isZero) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant,
                             RoundedCornerShape(6.dp)
                         )
                         .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -141,25 +141,25 @@ fun AppGroupWidgetCard(
                             Icon(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.size(9.dp)
                             )
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
-                                text = "BLOQUEADO",
-                                fontSize = 8.sp,
+                                text = "Esgotado",
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onErrorContainer
                             )
                         }
                     } else {
                         Text(
-                            text = "CONJUNTO",
-                            fontSize = 8.sp,
+                            text = "Grupo",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = accentColor
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -184,7 +184,7 @@ fun AppGroupWidgetCard(
                 text = "${packageList.size} apps inclusos",
                 fontSize = 10.sp,
                 fontFamily = BlockyFontFamily,
-                color = CmfMutedText
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -198,6 +198,7 @@ fun AppGroupWidgetCard(
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = formattedTime,
+                        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
@@ -207,10 +208,10 @@ fun AppGroupWidgetCard(
 
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (isZero) "esgotado" else "disp.",
+                        text = if (isZero) "esgotado" else "restantes",
                         fontSize = 10.sp,
                         fontFamily = BlockyFontFamily,
-                        color = if (isZero) accentColor else CmfMutedText,
+                        color = if (isZero) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 2.dp)
                     )
                 }

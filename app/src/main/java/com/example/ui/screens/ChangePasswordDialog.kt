@@ -52,12 +52,12 @@ internal fun ChangePasswordDialog(
         (!recovering || keyguard.isDeviceSecure)
     Dialog(onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-            Surface(modifier = Modifier.fillMaxWidth().widthIn(max = 520.dp).heightIn(max = dialogHeight).testTag("password_dialog"),
+        Box(Modifier.fillMaxSize().imePadding().padding(16.dp), contentAlignment = Alignment.Center) {
+            Surface(modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = dialogHeight).testTag("password_dialog"),
                 shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (recovering) "RECUPERAR SENHA" else "SENHA DE CONFIANÇA", style = MaterialTheme.typography.titleMedium)
+                Text(if (recovering) "Recuperar senha" else "Senha de confiança", style = MaterialTheme.typography.titleLarge)
                 if (recovering) {
                     Text("Confirme o PIN, padrão ou senha de bloqueio do Android para definir uma nova senha de confiança. Nenhum código é enviado por e-mail.",
                         style = MaterialTheme.typography.bodyMedium)

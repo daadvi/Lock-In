@@ -16,6 +16,30 @@ import org.junit.runner.RunWith
 class CustomTimeInstrumentedTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun reopeningFullDayLimitKeepsAll1440Minutes() {
+        var saved = -1
+        compose.setContent { LockInTheme {
+            com.example.ui.components.DigitalClockDisplay(1440, { saved = it })
+        } }
+        compose.onNodeWithContentDescription("Abrir Relógio").performClick()
+        compose.onNodeWithText("CONFIRMAR").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1440, saved) }
+    }
+
+    @Test fun clockHourAfter23IsMidnight() {
+        var saved: Pair<Int, Int>? = null
+        compose.setContent { LockInTheme {
+            com.example.ui.components.CmfTimePickerDialog(
+                initialHour = 23, initialMinute = 45,
+                accentColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                onConfirm = { hour, minute -> saved = hour to minute }, onDismiss = {}
+            )
+        } }
+        compose.onNodeWithText("+1h").performScrollTo().performClick()
+        compose.onNodeWithText("CONFIRMAR").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(0 to 45, saved) }
+    }
+
     @Test fun blockingRoutineCanSelectGamesAndExcludesFinancialApps() {
         val game = com.example.ui.screens.SelectableApp("test.fixture.game", "Game QA", true)
         val bank = com.example.ui.screens.SelectableApp("com.nu.production", "Bank QA", false)
