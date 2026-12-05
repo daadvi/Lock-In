@@ -119,7 +119,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.ui.components.NothingCard
-import com.example.ui.theme.CmfMutedText
 import com.example.ui.theme.LocalCustomTextColor
 import com.example.ui.theme.LocalIsDarkTheme
 
@@ -794,11 +793,11 @@ private fun InfoCreditsDialog(
     onShowJuanPabloInfo: () -> Unit
 ) {
     val isDark = LocalIsDarkTheme.current
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val dialogBorder = if (isDark) Color(0xFF2E2E34) else Color(0xFFE2E2E6)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val bodyColor = if (isDark) Color(0xFFC7C7CF) else Color(0xFF4A4A52)
-    val creditBoxBg = if (isDark) Color(0xFF222226) else Color(0xFFF4F4F6)
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val dialogBorder = MaterialTheme.colorScheme.outlineVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val creditBoxBg = MaterialTheme.colorScheme.surfaceVariant
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
@@ -809,7 +808,7 @@ private fun InfoCreditsDialog(
                 .border(1.dp, dialogBorder, RoundedCornerShape(18.dp))
                 .padding(20.dp)
         ) {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -837,7 +836,7 @@ private fun InfoCreditsDialog(
                         Text(
                             text = "Versão ${com.example.BuildConfig.VERSION_NAME}",
                             fontSize = 10.sp,
-                            color = CmfMutedText
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -846,9 +845,9 @@ private fun InfoCreditsDialog(
 
                 Text(
                     text = "Criado com arquitetura 100% nativa em Jetpack Compose, Kotlin e Room Database. Projetado sob a premissa de que sua atenção é o seu recurso mais valioso.",
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     color = bodyColor,
-                    lineHeight = 16.sp
+                    lineHeight = 20.sp
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -862,12 +861,12 @@ private fun InfoCreditsDialog(
                 ) {
                     Column {
                         Text(
-                            text = "ÁREA DE CRÉDITOS",
-                            fontSize = 9.sp,
+                            text = "Créditos",
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.SansSerif,
                             color = accentColor,
-                            letterSpacing = 1.sp
+                            letterSpacing = 0.sp
                         )
                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -907,18 +906,18 @@ private fun InfoCreditsDialog(
 
                 Button(
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isDark) Color(0xFF2C2C32) else Color(0xFFE4E4E7)
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 ) {
                     Text(
-                        text = "FECHAR",
-                        fontSize = 11.sp,
+                        text = "Fechar",
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.SansSerif,
-                        color = if (isDark) Color.White else Color(0xFF18181B)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -940,26 +939,24 @@ private fun ResetDefaultsConfirmDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF18181B))
-                .border(1.dp, Color(0xFF2E2E34), RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
                 .padding(20.dp)
         ) {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    text = "RESTAURAR PADRÕES?",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.SansSerif,
-                    color = Color.White
+                    text = "Restaurar padrões?",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
                     text = "Tema, vibração, alertas e ilha serão redefinidos. A pausa consciente e o modo estrito serão desativados. Suas senhas e listas de apps não serão apagadas.",
-                    fontSize = 11.sp,
-                    color = CmfMutedText,
-                    lineHeight = 15.sp
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -970,20 +967,20 @@ private fun ResetDefaultsConfirmDialog(
                 ) {
                     Button(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f).height(44.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2C2C32))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                     ) {
-                        Text("CANCELAR", fontSize = 10.sp, color = Color.White)
+                        Text("Cancelar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     Button(
                         onClick = onConfirm,
-                        modifier = Modifier.weight(1f).height(44.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("RESTAURAR", fontSize = 10.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Restaurar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
                     }
                 }
             }
@@ -1001,12 +998,11 @@ private fun DeviceAdminStatusDialog(
     onDismiss: () -> Unit,
     onStartUninstallProtocol: () -> Unit
 ) {
-    val isDark = LocalIsDarkTheme.current
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val dialogBorder = if (isDark) Color(0xFF2E2E34) else Color(0xFFE2E2E6)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val bodyColor = if (isDark) Color(0xFFC7C7CF) else Color(0xFF4A4A52)
-    val boxBg = if (isDark) Color(0xFF222226) else Color(0xFFF4F4F6)
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val dialogBorder = MaterialTheme.colorScheme.outlineVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val boxBg = MaterialTheme.colorScheme.surfaceVariant
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Box(
@@ -1017,7 +1013,7 @@ private fun DeviceAdminStatusDialog(
                 .border(1.dp, dialogBorder, RoundedCornerShape(16.dp))
                 .padding(20.dp)
         ) {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -1044,8 +1040,8 @@ private fun DeviceAdminStatusDialog(
                         )
                         Text(
                             text = "Administrador do Dispositivo Ativado",
-                            fontSize = 10.sp,
-                            color = Color(0xFF10B981)
+                            fontSize = 12.sp,
+                            color = bodyColor
                         )
                     }
                 }
@@ -1054,9 +1050,9 @@ private fun DeviceAdminStatusDialog(
 
                 Text(
                     text = "O Lock In está protegido contra desinstalação. Para remover o aplicativo, você deve cumprir obrigatoriamente o protocolo de segurança:",
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     color = bodyColor,
-                    lineHeight = 16.sp
+                    lineHeight = 20.sp
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -1070,9 +1066,9 @@ private fun DeviceAdminStatusDialog(
                 ) {
                     Text(
                         text = "• Digitar a Senha de Confiança $passwordRepeats vez${if (passwordRepeats > 1) "es consecutivas" else ""} (sem errar).\n• Completar as frases de confirmação exibidas no protocolo.\n• Proibido copiar e colar.",
-                        fontSize = 10.sp,
-                        color = if (isDark) Color(0xFFFFB74D) else Color(0xFFE65100),
-                        lineHeight = 15.sp
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 20.sp
                     )
                 }
 
@@ -1084,22 +1080,22 @@ private fun DeviceAdminStatusDialog(
                 ) {
                     Button(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f).height(44.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isDark) Color(0xFF2C2C32) else Color(0xFFE4E4E7)
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                     ) {
-                        Text("FECHAR", fontSize = 10.sp, color = if (isDark) Color.White else Color(0xFF18181B))
+                        Text("Fechar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     Button(
                         onClick = onStartUninstallProtocol,
-                        modifier = Modifier.weight(1f).height(44.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("DESINSTALAR...", fontSize = 10.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Desinstalar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
                     }
                 }
             }
@@ -1124,7 +1120,7 @@ private fun CreditItemRow(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = "Informações sobre $name", onClick = onClick)
             .padding(vertical = 4.dp, horizontal = 4.dp)
     } else {
         Modifier
@@ -1167,25 +1163,20 @@ private fun CreditItemRow(
                 )
                 Text(
                     text = role,
-                    fontSize = 10.sp,
-                    color = CmfMutedText,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontFamily = FontFamily.SansSerif
                 )
             }
         }
 
         if (hasInfoIcon) {
-            IconButton(
-                onClick = { onClick?.invoke() },
-                modifier = Modifier.size(28.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Informações sobre $name",
-                    tint = LocalCustomTextColor.current,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = null,
+                tint = LocalCustomTextColor.current,
+                modifier = Modifier.size(24.dp)
+            )
         }
     }
 }
@@ -1195,11 +1186,10 @@ private fun JuanPabloSpecialThanksDialog(
     accentColor: Color,
     onDismiss: () -> Unit
 ) {
-    val isDark = LocalIsDarkTheme.current
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val bodyColor = if (isDark) Color(0xFFE4E4E7) else Color(0xFF27272A)
-    val quoteBoxBg = if (isDark) Color(0xFF222226) else Color(0xFFF4F4F6)
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val quoteBoxBg = MaterialTheme.colorScheme.surfaceVariant
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Box(
@@ -1210,7 +1200,10 @@ private fun JuanPabloSpecialThanksDialog(
                 .border(1.5.dp, accentColor, RoundedCornerShape(18.dp))
                 .padding(22.dp)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -1229,12 +1222,12 @@ private fun JuanPabloSpecialThanksDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "AGRADECIMENTO ESPECIAL",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Black,
+                    text = "Agradecimento especial",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
                     color = accentColor,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.sp
                 )
 
                 Text(
@@ -1247,8 +1240,8 @@ private fun JuanPabloSpecialThanksDialog(
 
                 Text(
                     text = "Principal Tester e System Breaker",
-                    fontSize = 10.sp,
-                    color = CmfMutedText,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontFamily = FontFamily.SansSerif
                 )
 
@@ -1259,14 +1252,14 @@ private fun JuanPabloSpecialThanksDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(quoteBoxBg)
-                        .border(1.dp, if (isDark) Color(0xFF33333A) else Color(0xFFE2E2E6), RoundedCornerShape(10.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
                         .padding(14.dp)
                 ) {
                     Text(
                         text = "Agradecimentos especiais para Juan Pablo. Sem ele o Lock In não teria a qualidade que tem hoje e iversas funcionalidades não existiriam. Sem ele o Lock In estaria com mal funcionamento e praticamente não haveria forma de usá-lo. -- Obrigado Juan, por me ajudar tanto! --",
-                        fontSize = 11.5.sp,
+                        fontSize = 14.sp,
                         color = bodyColor,
-                        lineHeight = 17.sp,
+                        lineHeight = 20.sp,
                         fontFamily = FontFamily.SansSerif,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
@@ -1278,11 +1271,11 @@ private fun JuanPabloSpecialThanksDialog(
                     onClick = onDismiss,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp),
+                        .height(48.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accentColor,
-                        contentColor = Color.White
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text(

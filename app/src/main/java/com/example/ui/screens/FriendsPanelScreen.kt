@@ -1484,11 +1484,11 @@ private fun MemberStatsCard(
                             FriendsPartyManager.sendCheer(context, member.displayName)
                             android.widget.Toast.makeText(context, "Você mandou força para ${member.displayName}! 💪", android.widget.Toast.LENGTH_SHORT).show()
                         },
-                        modifier = Modifier.weight(1f).height(38.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22C55E)),
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text("💪 Mandar Força", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Mandar força", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
                     }
 
                     Button(
@@ -1496,11 +1496,11 @@ private fun MemberStatsCard(
                             FriendsPartyManager.sendNudge(context, member.displayName)
                             android.widget.Toast.makeText(context, "Você cobrou foco de ${member.displayName}! ⏰", android.widget.Toast.LENGTH_SHORT).show()
                         },
-                        modifier = Modifier.weight(1f).height(38.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text("⏰ Cobrar Foco", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Cobrar foco", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
                     }
                 }
             }

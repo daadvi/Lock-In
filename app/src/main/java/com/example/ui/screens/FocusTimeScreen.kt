@@ -717,7 +717,7 @@ fun FocusTimeScreen(
                                                                         }
                                                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                                                 ) {
-                                                                    Text(text = "+ LIBERAR", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color.White)
+                                                                    Text(text = "+ Liberar", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                                                                 }
                                                             }
                                                         }
@@ -840,11 +840,11 @@ fun FocusTimeScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "BLOQUEAR DISPOSITIVO AGORA",
+                                        text = "Bloquear dispositivo agora",
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Black,
                                         fontFamily = BlockyFontFamily,
-                                        letterSpacing = 1.sp
+                                        letterSpacing = 0.sp
                                     )
                                 }
                             }
@@ -888,7 +888,7 @@ fun FocusTimeScreen(
                                     onClick = { showRoutineTypeChoiceDialog = true },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = accentColor,
-                                        contentColor = Color.White
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier.testTag("add_routine_button")
@@ -946,7 +946,7 @@ fun FocusTimeScreen(
                                             onClick = { showRoutineTypeChoiceDialog = true },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = accentColor,
-                                                contentColor = Color.White
+                                                contentColor = MaterialTheme.colorScheme.onPrimary
                                             ),
                                             shape = RoundedCornerShape(8.dp),
                                             modifier = Modifier.testTag("empty_state_add_routine_button")
@@ -1515,7 +1515,7 @@ fun FocusTimeScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                     ) {
-                        Text("Salvar Preset", fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Salvar Preset", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
                 dismissButton = {
@@ -2157,7 +2157,7 @@ fun AppExceptionPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("multi_app_picker_confirm"),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
@@ -2426,7 +2426,7 @@ if (targetPackages.isNotEmpty()) {
                                     .clickable { showAppPicker = true }
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
-                                Text("+ Add (${selectedAllowed.size}/3)", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("+ Adicionar (${selectedAllowed.size}/3)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                             }
                         }
                     }
@@ -2462,7 +2462,7 @@ if (targetPackages.isNotEmpty()) {
                             onSave(routine)
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
                         Text("Salvar")
                     }

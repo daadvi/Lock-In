@@ -153,7 +153,7 @@ object LockInWidgetManager {
             views.setTextViewText(R.id.widget_focus_secondary_text, secondaryText)
             views.setTextViewText(R.id.widget_focus_routine_label, routineLabel)
             views.setTextViewText(R.id.widget_focus_action_btn, actionText)
-            views.setContentDescription(R.id.widget_focus_root, "Foco. $primaryText. $secondaryText. $actionText")
+            views.setContentDescription(R.id.widget_focus_root, listOf("Foco", primaryText, secondaryText, routineLabel, actionText).filter { it.isNotBlank() }.joinToString(". "))
 
             val focusIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -197,7 +197,14 @@ object LockInWidgetManager {
 
             views.setTextViewText(R.id.widget_bar_streak, "${streak}d")
             views.setTextViewText(R.id.widget_bar_clock, clockText)
-            views.setContentDescription(R.id.widget_bar_root, "Sequência de $streak dias. Tempo restante $clockText. Abrir foco")
+            val streakDescription = if (streak == 1) "1 dia" else "$streak dias"
+            val timeDescription = when {
+                limitMinutes <= 0 -> "Sem limite diário"
+                !enabled -> "Limite pausado"
+                isLockout -> "Limite atingido"
+                else -> "Tempo restante $clockText"
+            }
+            views.setContentDescription(R.id.widget_bar_root, "Sequência de $streakDescription. $timeDescription. Abrir foco")
 
             val openIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

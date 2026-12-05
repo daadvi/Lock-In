@@ -423,7 +423,7 @@ fun AppSelectionScreen(
                         label = { Text("Buscar app") },
                         placeholder = { Text("Nome ou pacote") },
                         leadingIcon = {
-                            Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = CmfMutedText)
+                            Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         },
                         singleLine = true,
                         modifier = Modifier
@@ -437,11 +437,11 @@ fun AppSelectionScreen(
 
                     Text(
                         text = "Apps instalados",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
-                        color = CmfMutedText,
-                        letterSpacing = 0.5.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        letterSpacing = 0.sp
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))

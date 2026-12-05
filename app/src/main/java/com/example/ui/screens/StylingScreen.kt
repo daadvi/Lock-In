@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,7 +72,6 @@ import com.example.ui.components.NothingCard
 import com.example.ui.theme.CmfBorder
 import com.example.ui.theme.CmfDark
 import com.example.ui.theme.CmfLightGray
-import com.example.ui.theme.CmfMutedText
 import com.example.ui.theme.CmfWhite
 import com.example.ui.theme.LocalCustomTextColor
 
@@ -209,7 +209,7 @@ fun StylingScreen(
                             title = "Tamanho da ilha"
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().selectableGroup(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 listOf("SMALL" to "Pequena", "MEDIUM" to "Média (Padrão)", "LARGE" to "Grande").forEach { (key, label) ->
@@ -218,10 +218,11 @@ fun StylingScreen(
                                         contentAlignment = Alignment.Center,
                                         modifier = Modifier
                                             .weight(1f)
+                                            .heightIn(min = 48.dp)
                                             .clip(RoundedCornerShape(8.dp))
                                             .background(if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant)
                                             .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
-                                            .clickable {
+                                            .selectable(selected = isSelected, role = Role.RadioButton) {
                                                 selectedSize = key
                                                 onSaveIslandSettings(key, selectedOpacity, selectedPosX, selectedPosY)
                                             }
@@ -229,7 +230,7 @@ fun StylingScreen(
                                     ) {
                                         Text(
                                             text = label,
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = FontFamily.SansSerif,
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
@@ -282,9 +283,9 @@ fun StylingScreen(
                             Column {
                                 Text(
                                     text = "Arraste a ilha no quadro abaixo para definir onde ela aparecerá sobre os seus aplicativos:",
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    lineHeight = 15.sp
+                                    lineHeight = 20.sp
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -316,9 +317,9 @@ fun StylingScreen(
                             Column {
                                 Text(
                                     text = "Ative a ilha flutuante para que ela apareça na tela do seu celular agora mesmo. Você pode arrastá-la, minimizar e tocar nela para retornar ao app.",
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    lineHeight = 15.sp
+                                    lineHeight = 20.sp
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -338,7 +339,7 @@ fun StylingScreen(
                                                 }
                                             }
                                         },
-                                        modifier = Modifier.fillMaxWidth().height(44.dp),
+                                        modifier = Modifier.fillMaxWidth().height(48.dp),
                                         shape = RoundedCornerShape(8.dp),
                                         colors = ButtonDefaults.buttonColors()
                                     ) {
@@ -353,7 +354,7 @@ fun StylingScreen(
                                             onClick = {
                                                 FloatingIslandService.startTestIsland(context)
                                             },
-                                            modifier = Modifier.weight(1f).height(44.dp),
+                                            modifier = Modifier.weight(1f).height(48.dp),
                                             shape = RoundedCornerShape(8.dp),
                                             colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                                         ) {
@@ -371,11 +372,11 @@ fun StylingScreen(
                                             onClick = {
                                                 FloatingIslandService.stopTestIsland(context)
                                             },
-                                            modifier = Modifier.weight(1f).height(44.dp),
+                                            modifier = Modifier.weight(1f).height(48.dp),
                                             shape = RoundedCornerShape(8.dp),
                                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                                         ) {
-                                            Text("Ocultar Ilha", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                            Text("Ocultar ilha", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                                         }
                                     }
                                 }
