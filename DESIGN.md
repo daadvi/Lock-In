@@ -8,7 +8,7 @@ The selected direction combines a structural dashboard with a typographic time d
 
 ## Native Android matrix
 
-Compose, Android 24+. Validate at 320 dp and 411 dp width, normal and 130% font size, light and dark themes. Touch targets are at least 48 dp where space permits. Dock labels and selected semantics remain available to accessibility services. The dock occupies layout space and stays inside navigation insets.
+Compose, Android 24+. Validate at 320 dp and 411 dp width, normal and 130% font size, light and dark themes. Touch targets are at least 48 dp where space permits. Dock names and selected semantics remain available to accessibility services. Below 360 dp width or above 115% text scaling, the dock shows icons with full accessible names to avoid colliding labels. The dock occupies layout space and stays inside navigation insets.
 
 ## Tokens
 

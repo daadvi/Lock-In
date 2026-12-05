@@ -10,6 +10,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
@@ -64,6 +68,7 @@ fun AppBottomDock(
     modifier: Modifier = Modifier
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val compact = LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale > 1.15f
     val items = remember {
         listOf(
             DockNavItem(
@@ -151,6 +156,7 @@ fun AppBottomDock(
                         .padding(vertical = 4.dp)
                         .clip(RoundedCornerShape(50))
                         .background(animatedBgColor)
+                        .semantics { contentDescription = item.label }
                         .selectable(selected = isSelected, role = Role.Tab, onClick = {
                             if (currentScreen != item.screen) {
                                 com.example.util.AppHaptics.tap(context)
@@ -164,7 +170,7 @@ fun AppBottomDock(
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(imageVector = item.icon, contentDescription = null, tint = iconTint,
                             modifier = Modifier.size(22.dp))
-                        Text(item.label, fontSize = 12.sp, lineHeight = 14.sp,
+                        if (!compact) Text(item.label, fontSize = 12.sp, lineHeight = 14.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = iconTint)
                     }
