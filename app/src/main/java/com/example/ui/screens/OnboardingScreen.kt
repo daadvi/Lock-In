@@ -317,7 +317,7 @@ internal fun LockLevelStepContent(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Black,
                                     color = palette.accent,
-                                    fontFamily = FontFamily.SansSerif
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
@@ -341,7 +341,7 @@ internal fun LockLevelStepContent(
                                     text = "SELECIONADO",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = palette.accent
                                 )
                             }
@@ -368,14 +368,14 @@ internal fun LockLevelStepContent(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = "• Repetições de senha: ${level.passwordRepeatCount}x",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = palette.accent,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
                 }
@@ -634,7 +634,7 @@ private fun EmailAuthStepContent(
                         Text(
                             text = domain,
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = CmfDark
                         )
@@ -1034,9 +1034,9 @@ private fun EmailAuthStepContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(CmfWhite)
-                    .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
+                    .border(1.5.dp, CmfDark, RoundedCornerShape(8.dp))
                     .padding(20.dp)
             ) {
                 Column(

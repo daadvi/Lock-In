@@ -223,7 +223,7 @@ fun WebLinksScreen(
                     text = "Sites monitorados (${websites.size})",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -269,7 +269,7 @@ fun WebLinksScreen(
                             text = "APP JÁ CONFIGURADO",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -348,13 +348,13 @@ fun WebItemRow(
                     text = website.domain,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = if (website.isBlocked) "Bloqueado • 00:00" else "${website.remainingSeconds / 60}m restantes",
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = if (website.isBlocked) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

@@ -171,7 +171,7 @@ fun AbsoluteInstallBlockDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(8.dp),
             color = cardBg,
             border = androidx.compose.foundation.BorderStroke(1.dp, borderColor)
         ) {
@@ -201,7 +201,7 @@ fun AbsoluteInstallBlockDialog(
                                 text = if (isEnabling) "BLOQUEIO ABSOLUTO" else "DESATIVAR BLOQUEIO",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = textColor
                             )
                         }
@@ -242,7 +242,7 @@ fun AbsoluteInstallBlockDialog(
                                             text = "PROTEÇÃO CONTRA RECAÍDAS 100% INVIOLÁVEL",
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = accentColor
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
@@ -287,7 +287,7 @@ fun AbsoluteInstallBlockDialog(
                             Text(
                                 text = "ATIVAR BLOQUEIO ABSOLUTO",
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = Color.White
                             )
                         }
@@ -315,7 +315,7 @@ fun AbsoluteInstallBlockDialog(
                                                 text = "NÍVEL ${LockLevel.DEV_DREAM.title.uppercase()}: BLOQUEIO PERMANENTE",
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Black,
-                                                fontFamily = FontFamily.SansSerif,
+                                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                 color = Color(0xFFEF4444)
                                             )
                                             Spacer(modifier = Modifier.height(8.dp))
@@ -336,7 +336,7 @@ fun AbsoluteInstallBlockDialog(
                                         Text(
                                             text = "ENTENDIDO",
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = Color.White
                                         )
                                     }
@@ -369,7 +369,7 @@ fun AbsoluteInstallBlockDialog(
                                                 text = label,
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Black,
-                                                fontFamily = FontFamily.SansSerif,
+                                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                 color = Color.White
                                             )
                                         }
@@ -383,7 +383,7 @@ fun AbsoluteInstallBlockDialog(
                                             text = "ETAPA 1: DIGITE A SENHA $targetPassCount VEZ${if (targetPassCount > 1) "ES CONSECUTIVAS" else ""} (${successfulPassCount + 1}/$targetPassCount)",
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = Color(0xFFEF4444)
                                         )
                                         Text(
@@ -422,7 +422,7 @@ fun AbsoluteInstallBlockDialog(
                                                             fontSize = 10.sp,
                                                             fontWeight = FontWeight.Bold,
                                                             color = Color.White,
-                                                            fontFamily = FontFamily.SansSerif
+                                                            fontFamily = com.example.ui.theme.BlockyFontFamily
                                                         )
                                                     }
                                                 }
@@ -510,7 +510,7 @@ fun AbsoluteInstallBlockDialog(
                                                 text = if (successfulPassCount + 1 >= targetPassCount) "CONCLUIR SENHAS E IR PARA A FRASE"
                                                 else "CONFIRMAR SENHA (${successfulPassCount + 1}/$targetPassCount)",
                                                 fontWeight = FontWeight.Bold,
-                                                fontFamily = FontFamily.SansSerif,
+                                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                 fontSize = 11.sp,
                                                 color = Color.White
                                             )
@@ -523,7 +523,7 @@ fun AbsoluteInstallBlockDialog(
                                             text = "ETAPA 2: DIGITE A FRASE DO NÍVEL ${currentLockLevel.title.uppercase(java.util.Locale.ROOT)}",
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = Color(0xFFEF4444)
                                         )
                                         Text(
@@ -596,7 +596,7 @@ fun AbsoluteInstallBlockDialog(
                                             Text(
                                                 text = "CONFIRMAR FRASE E SOLICITAR CÓDIGO POR E-MAIL",
                                                 fontWeight = FontWeight.Bold,
-                                                fontFamily = FontFamily.SansSerif,
+                                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                 fontSize = 10.5.sp,
                                                 color = Color.White
                                             )
@@ -609,7 +609,7 @@ fun AbsoluteInstallBlockDialog(
                                             text = "ETAPA 3: DIGITE A SENHA DE 8 CARACTERES DO E-MAIL",
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = Color(0xFFEF4444)
                                         )
                                         Text(
@@ -652,7 +652,7 @@ fun AbsoluteInstallBlockDialog(
                                                     Toast.makeText(context, "Novo código enviado para seu e-mail/notificação!", Toast.LENGTH_SHORT).show()
                                                 }
                                             ) {
-                                                Text("REENVIAR CÓDIGO", fontSize = 10.sp, fontFamily = FontFamily.SansSerif)
+                                                Text("REENVIAR CÓDIGO", fontSize = 10.sp, fontFamily = com.example.ui.theme.BlockyFontFamily)
                                             }
 
                                             Button(
@@ -673,7 +673,7 @@ fun AbsoluteInstallBlockDialog(
                                                 Text(
                                                     text = "FINALIZAR E DESATIVAR",
                                                     fontWeight = FontWeight.Bold,
-                                                    fontFamily = FontFamily.SansSerif,
+                                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                     fontSize = 10.sp,
                                                     color = Color.White
                                                 )

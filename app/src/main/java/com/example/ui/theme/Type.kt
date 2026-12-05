@@ -3,10 +3,17 @@ package com.example.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-val BlockyFontFamily = FontFamily.SansSerif
+val BlockyFontFamily = FontFamily(
+    Font(R.font.barlow_regular, FontWeight.Normal),
+    Font(R.font.barlow_bold, FontWeight.Bold),
+    Font(R.font.barlow_black, FontWeight.Black)
+)
+val DotFontFamily = FontFamily(Font(R.font.doto, FontWeight.Bold))
 
 // Shared typography for screens and dialogs.
 val Typography = Typography(

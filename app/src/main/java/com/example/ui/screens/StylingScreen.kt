@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.DotFontFamily
+import com.example.ui.theme.BlockyFontFamily
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -75,8 +78,6 @@ import com.example.ui.theme.CmfLightGray
 import com.example.ui.theme.CmfWhite
 import com.example.ui.theme.LocalCustomTextColor
 
-data class PaletteColor(val hex: String, val label: String)
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StylingScreen(
@@ -92,14 +93,7 @@ fun StylingScreen(
     val accentColor = LocalCustomTextColor.current
     val context = LocalContext.current
 
-    val colorPresets = listOf(
-        PaletteColor("#FF5500", "CMF Laranja (Padrão)"),
-        PaletteColor("#E53935", "Vermelho Fogo"),
-        PaletteColor("#000000", "Preto Monocromático"),
-        PaletteColor("#2979FF", "Azul Elétrico"),
-        PaletteColor("#00C853", "Verde Foco"),
-        PaletteColor("#AA00FF", "Roxo Profundo")
-    )
+    val colorPresets = com.example.ui.theme.TextColorPresets
 
     var selectedSize by remember { mutableStateOf(currentIslandSize) }
     var selectedOpacity by remember { mutableFloatStateOf(currentIslandOpacity) }
@@ -136,11 +130,11 @@ fun StylingScreen(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Ilha e cores",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.SansSerif,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = DotFontFamily,
                         color = MaterialTheme.colorScheme.onSurface,
-                        letterSpacing = 1.sp
+                        letterSpacing = 0.sp
                     )
                 }
 
@@ -157,7 +151,7 @@ fun StylingScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = colorPresets.firstOrNull { it.hex.equals(currentTextColorHex, true) }?.label ?: "Cor personalizada",
+                                    text = colorPresets.firstOrNull { it.hex.equals(currentTextColorHex, true) }?.name ?: "Cor salva",
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 16.sp
@@ -167,35 +161,32 @@ fun StylingScreen(
 
                                 FlowRow(
                                     modifier = Modifier.fillMaxWidth().selectableGroup(),
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     colorPresets.forEach { item ->
                                         val isSelected = currentTextColorHex.equals(item.hex, ignoreCase = true)
                                         val c = Color(item.hex.toColorInt())
-                                        Box(
-                                            contentAlignment = Alignment.Center,
+                                        Column(
                                             modifier = Modifier
-                                                .size(48.dp)
-                                                .clip(CircleShape)
+                                                .width(112.dp)
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
                                                 .selectable(isSelected, role = Role.RadioButton) { onSaveTextColorHex(item.hex) }
-                                                .semantics { contentDescription = item.label }
-                                                .padding(4.dp)
-                                                .background(c)
-                                                .border(
-                                                    width = if (isSelected) 3.dp else 1.dp,
-                                                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
-                                                    shape = CircleShape
-                                                )
+                                                .semantics { contentDescription = item.name }
+                                                .padding(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            if (isSelected) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Check,
-                                                    contentDescription = null,
-                                                    tint = if (c.luminance() > 0.179f) Color.Black else Color.White,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
+                                            Box(Modifier.fillMaxWidth().height(40.dp)
+                                                .background(c, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+                                                if (isSelected) {
+                                                    Icon(Icons.Default.Check, null,
+                                                        tint = if (c.luminance() > 0.179f) Color.Black else Color.White,
+                                                        modifier = Modifier.size(20.dp))
+                                                }
                                             }
+                                            Text(item.name, style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.onSurface)
                                         }
                                     }
                                 }
@@ -232,7 +223,7 @@ fun StylingScreen(
                                             text = label,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = BlockyFontFamily,
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                         )
                                     }
@@ -267,8 +258,8 @@ fun StylingScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("20% (Muito sutil)", fontSize = 10.sp, fontFamily = FontFamily.SansSerif, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("100% (Sólida)", fontSize = 10.sp, fontFamily = FontFamily.SansSerif, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("20% (Muito sutil)", fontSize = 10.sp, fontFamily = BlockyFontFamily, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("100% (Sólida)", fontSize = 10.sp, fontFamily = BlockyFontFamily, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }

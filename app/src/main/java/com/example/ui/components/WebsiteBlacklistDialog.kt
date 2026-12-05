@@ -97,9 +97,9 @@ fun WebsiteBlacklistDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.5.dp, borderColor, RoundedCornerShape(18.dp))
+                .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -136,7 +136,7 @@ fun WebsiteBlacklistDialog(
                                 text = "Navegadores & Rede",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = com.example.ui.theme.BlockyFontFamily
                             )
                         }
                     }
@@ -175,13 +175,13 @@ fun WebsiteBlacklistDialog(
                             color = primaryText,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = if (isEnabled) "Sites da lista são bloqueados em navegadores" else "Bloqueio de sites desativado",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
                     Switch(
@@ -221,7 +221,7 @@ fun WebsiteBlacklistDialog(
                                 text = if (isVpnRunning) "Escudo DNS Ativo (Bloqueio sem brechas)" else "Reforçar com Escudo DNS Local",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = if (isVpnRunning) Color(0xFF22C55E) else accentColor
                             )
                         }
@@ -229,7 +229,7 @@ fun WebsiteBlacklistDialog(
                             text = "CONFIGURAR >",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = if (isVpnRunning) Color(0xFF22C55E) else accentColor
                         )
                     }
@@ -322,7 +322,7 @@ fun WebsiteBlacklistDialog(
                                 color = if (alreadyAdded) accentColor else primaryText,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = com.example.ui.theme.BlockyFontFamily
                             )
                         }
                     }
@@ -355,7 +355,7 @@ fun WebsiteBlacklistDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
                 } else {
@@ -392,7 +392,7 @@ fun WebsiteBlacklistDialog(
                                         color = primaryText,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        fontFamily = FontFamily.SansSerif
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily
                                     )
                                 }
 
@@ -439,13 +439,13 @@ fun WebsiteBlacklistDialog(
                             color = Color(0xFFFF9800),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = "Digite sua senha de confiança para desbloquear este site:",
                             color = primaryText,
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         ManualEntryTextField(

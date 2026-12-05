@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.DotFontFamily
+
 import com.example.ui.theme.BlockyFontFamily
 
 import android.content.Context
@@ -232,10 +234,10 @@ fun FocusTimeScreen(
     }
 
     val isDark = LocalIsDarkTheme.current
-    val textColor = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
-    val tabBg = if (isDark) Color(0xFF1B1B22) else MaterialTheme.colorScheme.surfaceVariant
-    val activeTabBg = if (isDark) Color(0xFF262630) else MaterialTheme.colorScheme.surface
-    val activeTabTextColor = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val tabBg = MaterialTheme.colorScheme.surfaceVariant
+    val activeTabBg = accentColor
+    val activeTabTextColor = MaterialTheme.colorScheme.onPrimary
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -270,7 +272,8 @@ fun FocusTimeScreen(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Foco e rotinas",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontFamily = DotFontFamily,
                         color = textColor
                     )
                 }
@@ -279,7 +282,7 @@ fun FocusTimeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(tabBg)
                         .selectableGroup()
                         .padding(4.dp)
@@ -296,7 +299,7 @@ fun FocusTimeScreen(
                     ) {
                         Text(
                             text = "Foco agora",
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = if (selectedTab == 0) activeTabTextColor else MaterialTheme.colorScheme.onSurfaceVariant
@@ -315,7 +318,7 @@ fun FocusTimeScreen(
                     ) {
                         Text(
                             text = "Rotinas",
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = if (selectedTab == 1) activeTabTextColor else MaterialTheme.colorScheme.onSurfaceVariant
@@ -337,10 +340,10 @@ fun FocusTimeScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .background(if (isDark) Color(0xFF2C1712) else Color(0xFFFFF0ED))
                                     .testTag("focus_warning_card")
-                                    .border(1.5.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(8.dp))
                                     .padding(14.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.Top) {
@@ -830,7 +833,7 @@ fun FocusTimeScreen(
                                     containerColor = if (LocalIsDarkTheme.current) MaterialTheme.colorScheme.surfaceVariant else Color.Black,
                                     contentColor = Color.White
                                 ),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(8.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
@@ -911,8 +914,8 @@ fun FocusTimeScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
-                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
                                         .padding(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -970,9 +973,9 @@ fun FocusTimeScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
+                                        .clip(RoundedCornerShape(8.dp))
                                         .background(MaterialTheme.colorScheme.surface)
-                                        .border(1.dp, if (isExpanded) accentColor.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                                        .border(1.dp, if (isExpanded) accentColor.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
                                         .padding(14.dp)
                                 ) {
                                     // App Header Card - Clicking expands/collapses routines
@@ -1118,9 +1121,9 @@ fun FocusTimeScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
+                                        .clip(RoundedCornerShape(8.dp))
                                         .background(MaterialTheme.colorScheme.surface)
-                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
                                         .padding(14.dp)
                                 ) {
                                     Row(
@@ -1591,9 +1594,9 @@ fun AppRoutineDetailCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(8.dp))
             .padding(14.dp)
     ) {
         Row(
@@ -1776,7 +1779,7 @@ fun RoutineWeekdayElevator(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { onToggleDay(dayNumber) }
                     .padding(vertical = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -1797,7 +1800,7 @@ fun RoutineWeekdayElevator(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(92.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(3.dp)
                 ) {
@@ -1979,9 +1982,9 @@ fun AppExceptionPickerDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                 .padding(18.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -2213,9 +2216,9 @@ fun CreateRoutineDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
                 .padding(18.dp)
         ) {
             Column(

@@ -131,9 +131,9 @@ fun AccountSyncDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(
@@ -232,7 +232,7 @@ fun AccountSyncDialog(
                                 Text(
                                     text = account.email,
                                     fontSize = 11.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
@@ -302,13 +302,13 @@ fun AccountSyncDialog(
                             text = "ÚLTIMO BACKUP:",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = dateFormatted,
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -518,7 +518,7 @@ fun AccountSyncDialog(
                                     text = provider.displayName,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
@@ -532,7 +532,7 @@ fun AccountSyncDialog(
                         text = "E-MAIL:",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -567,7 +567,7 @@ fun AccountSyncDialog(
                         text = if (isRegisterTab) "CRIE SUA SENHA (MÍNIMO 6 DÍGITOS):" else "SENHA DA CONTA:",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -599,7 +599,7 @@ fun AccountSyncDialog(
                             text = "CONFIRMAR SENHA:",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -669,7 +669,7 @@ fun AccountSyncDialog(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.error,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                     }
@@ -781,7 +781,7 @@ private fun SyncItemRow(text: String) {
         text = text,
         fontSize = 10.sp,
         color = MaterialTheme.colorScheme.onSurface,
-        fontFamily = FontFamily.SansSerif
+        fontFamily = com.example.ui.theme.BlockyFontFamily
     )
 }
 
@@ -805,7 +805,7 @@ fun PasswordRequirementChip(
             Text(
                 text = if (isValid) "✓ $text" else "• $text",
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = com.example.ui.theme.BlockyFontFamily,
                 fontWeight = FontWeight.Bold,
                 color = if (isValid) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
             )

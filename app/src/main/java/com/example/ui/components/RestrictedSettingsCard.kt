@@ -234,7 +234,7 @@ private fun RestrictedStepItem(
                 color = Color.White,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.SansSerif
+                fontFamily = com.example.ui.theme.BlockyFontFamily
             )
         }
         Spacer(modifier = Modifier.width(10.dp))

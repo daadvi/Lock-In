@@ -1,6 +1,7 @@
 package com.example.ui.components
 import com.example.ui.animation.tactilePress
 import com.example.ui.theme.BlockyFontFamily
+import com.example.ui.theme.DotFontFamily
 
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -51,6 +52,7 @@ import com.example.ui.theme.CmfLightGray
 import com.example.ui.theme.CmfMutedText
 import com.example.ui.theme.CmfWhite
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AppGroupWidgetCard(
     group: AppGroupEntity,
@@ -78,14 +80,14 @@ fun AppGroupWidgetCard(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(surfaceBg)
             .border(
-                width = if (isZero) 1.5.dp else 1.dp,
+                width = 1.25.dp,
                 color = borderCol,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             )
-            .tactilePress(scaleDown = 0.95f, onClick = onClick)
+            .tactilePress(scaleDown = 0.99f, onClick = onClick)
             .padding(14.dp)
             .testTag("app_group_widget_${group.id}")
     ) {
@@ -95,10 +97,10 @@ fun AppGroupWidgetCard(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             // Top Row: Miniature app icons cluster + Set badge
-            Row(
+            androidx.compose.foundation.layout.FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Miniature app icons stack/row
                 Row(
@@ -132,7 +134,7 @@ fun AppGroupWidgetCard(
                     modifier = Modifier
                         .background(
                             if (isZero) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant,
-                            RoundedCornerShape(6.dp)
+                            RoundedCornerShape(2.dp)
                         )
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
@@ -195,13 +197,13 @@ fun AppGroupWidgetCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(verticalAlignment = Alignment.Bottom) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = formattedTime,
                         style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
-                        fontSize = 18.sp,
+                        fontSize = 25.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = BlockyFontFamily,
+                        fontFamily = DotFontFamily,
                         color = if (isZero) accentColor else textColor,
                         letterSpacing = 0.5.sp
                     )
@@ -234,7 +236,7 @@ fun MiniAppIcon(packageName: String, context: Context, sizeDp: Int = 24) {
     AppIconImage(
         packageName = packageName,
         sizeDp = sizeDp.dp,
-        cornerRadius = (sizeDp / 2).dp
+        cornerRadius = 4.dp
     )
 }
 

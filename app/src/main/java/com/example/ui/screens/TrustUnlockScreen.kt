@@ -205,7 +205,7 @@ fun TrustUnlockScreen(
                                     text = "Desbloqueio de confiança",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = textColor,
                                     letterSpacing = 1.sp
                                 )
@@ -213,7 +213,7 @@ fun TrustUnlockScreen(
                                     text = "${currentLockLevel.title}. Desbloqueios restantes hoje: $remainingUnlocksToday de $maxDailyUnlocks",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = accentColor
                                 )
                             }
@@ -244,7 +244,7 @@ fun TrustUnlockScreen(
                                         text = "Os desbloqueios de hoje acabaram",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.SansSerif,
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                                         color = Color(0xFFE53935),
                                         textAlign = TextAlign.Center
                                     )
@@ -268,7 +268,7 @@ fun TrustUnlockScreen(
                                         ),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("VOLTAR", fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif)
+                                        Text("VOLTAR", fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.BlockyFontFamily)
                                     }
                                 }
                             }
@@ -300,7 +300,7 @@ fun TrustUnlockScreen(
                                                     text = "Desbloquear agora interrompe sua sequência.",
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Black,
-                                                    fontFamily = FontFamily.SansSerif,
+                                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                     color = Color(0xFFE53935)
                                                 )
                                                 Text(
@@ -339,7 +339,7 @@ fun TrustUnlockScreen(
                                     text = if (successfulCount < targetPasswordRepeats) "SENHA: ETAPA ${successfulCount + 1} DE $targetPasswordRepeats" else "CONFIRMAÇÃO FINAL (FRASE)",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = if (successfulCount > 0) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                                     letterSpacing = 1.sp
                                 )
@@ -379,7 +379,7 @@ fun TrustUnlockScreen(
                                                 Text(
                                                     text = "$step",
                                                     fontWeight = FontWeight.Bold,
-                                                    fontFamily = FontFamily.SansSerif,
+                                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                     fontSize = 12.sp,
                                                     color = if (isCurrent) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -415,7 +415,7 @@ fun TrustUnlockScreen(
                                             Text(
                                                 text = "F",
                                                 fontWeight = FontWeight.Black,
-                                                fontFamily = FontFamily.SansSerif,
+                                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                 fontSize = 12.sp,
                                                 color = if (isPhraseCurrent) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -433,7 +433,7 @@ fun TrustUnlockScreen(
                                         text = "DIGITE A SENHA DE DESBLOQUEIO (${successfulCount + 1}ª VEZ DE $targetPasswordRepeats):",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.SansSerif,
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                                         color = textColor
                                     )
                                     Spacer(modifier = Modifier.height(6.dp))
@@ -499,7 +499,7 @@ fun TrustUnlockScreen(
                                             text = "Digite a frase. Maiúsculas e minúsculas são aceitas.",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = textColor
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
@@ -585,7 +585,7 @@ fun TrustUnlockScreen(
                                             text = pasteWarning ?: "",
                                             color = Color(0xFFE65100),
                                             fontSize = 11.sp,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -605,7 +605,7 @@ fun TrustUnlockScreen(
                                             text = errorMessage ?: "",
                                             color = Color(0xFFD32F2F),
                                             fontSize = 11.sp,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             lineHeight = 15.sp
                                         )
                                     }
@@ -633,7 +633,7 @@ fun TrustUnlockScreen(
                                             text = if (targetAppName != null) "$targetAppName DESBLOQUEADO!" else "DESBLOQUEIO CONCLUÍDO",
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = Color(0xFF1B5E20)
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))

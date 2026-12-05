@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.DotFontFamily
+import com.example.ui.theme.BlockyFontFamily
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -266,7 +269,7 @@ fun SettingsScreen(
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar") }
-                    Text("Configurações", style = MaterialTheme.typography.titleLarge)
+                    Text("Configurações", style = MaterialTheme.typography.headlineSmall, fontFamily = DotFontFamily)
                 }
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val textScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
@@ -482,15 +485,15 @@ private fun PixelShortcut(
     label: String, state: String, onClick: () -> Unit, modifier: Modifier,
     glyph: @Composable () -> Unit
 ) {
-    Column(modifier.clip(RoundedCornerShape(12.dp))
+    Column(modifier.clip(RoundedCornerShape(8.dp))
         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
         .semantics { stateDescription = state }
         .clickable(role = Role.Button, onClickLabel = "Alterar $label", onClick = onClick)
         .padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         glyph()
         Spacer(Modifier.height(12.dp))
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-        Text(state, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(state, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -607,14 +610,14 @@ private fun ThemeSegmentedController(
     accentColor: Color,
     onSelectMode: (String) -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
         .background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf(Triple("LIGHT", Icons.Default.LightMode, "Claro"),
             Triple("SYSTEM", Icons.Default.BrightnessAuto, "Sistema"),
             Triple("DARK", Icons.Default.DarkMode, "Escuro")).forEach { (mode, icon, label) ->
             val selected = selectedMode == mode
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
                 .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectMode(mode) })
                 .testTag("settings_theme_$mode").padding(vertical = 10.dp),
@@ -662,17 +665,21 @@ private data class SettingsTile(
 
 @Composable
 private fun SettingsGridTile(tile: SettingsTile, accentColor: Color) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(8.dp)
     val tag = if (tile.checked != null) "settings_toggle_${tile.key}" else "settings_${tile.key}"
     val action = if (tile.checked != null) Modifier.toggleable(tile.checked, role = Role.Switch, onValueChange = { tile.onClick() })
         else Modifier.clickable(role = Role.Button, onClick = tile.onClick)
     Column(Modifier.fillMaxWidth().heightIn(min = 104.dp).testTag(tag)
         .clip(shape).background(MaterialTheme.colorScheme.surface)
-        .then(action).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        .border(1.dp, if (tile.checked == true) accentColor else MaterialTheme.colorScheme.outlineVariant, shape)
+        .then(action).padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
-            Icon(tile.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(4.dp)),
+                contentAlignment = Alignment.Center) {
+                Icon(tile.icon, null, tint = accentColor, modifier = Modifier.size(20.dp))
+            }
             if (tile.checked != null) NothingSwitch(tile.checked, null, accentColor)
             else Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
         }
@@ -700,9 +707,9 @@ private fun ChangeNameDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(18.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column {
@@ -803,9 +810,9 @@ private fun InfoCreditsDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(18.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -830,7 +837,7 @@ private fun InfoCreditsDialog(
                             text = "LOCK IN • DIGITAL WELLBEING",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = BlockyFontFamily,
                             color = titleColor
                         )
                         Text(
@@ -864,7 +871,7 @@ private fun InfoCreditsDialog(
                             text = "Créditos",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = BlockyFontFamily,
                             color = accentColor,
                             letterSpacing = 0.sp
                         )
@@ -916,7 +923,7 @@ private fun InfoCreditsDialog(
                         text = "Fechar",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -938,9 +945,9 @@ private fun ResetDefaultsConfirmDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1008,9 +1015,9 @@ private fun DeviceAdminStatusDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(16.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1035,7 +1042,7 @@ private fun DeviceAdminStatusDialog(
                             text = "BLINDAGEM ATIVA",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = BlockyFontFamily,
                             color = titleColor
                         )
                         Text(
@@ -1148,7 +1155,7 @@ private fun CreditItemRow(
                     text = number,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = BlockyFontFamily,
                     color = textColor
                 )
             }
@@ -1158,14 +1165,14 @@ private fun CreditItemRow(
                     text = name,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = BlockyFontFamily,
                     color = textColor
                 )
                 Text(
                     text = role,
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontFamily = FontFamily.SansSerif
+                    fontFamily = BlockyFontFamily
                 )
             }
         }
@@ -1195,9 +1202,9 @@ private fun JuanPabloSpecialThanksDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.5.dp, accentColor, RoundedCornerShape(18.dp))
+                .border(1.5.dp, accentColor, RoundedCornerShape(8.dp))
                 .padding(22.dp)
         ) {
             Column(
@@ -1225,7 +1232,7 @@ private fun JuanPabloSpecialThanksDialog(
                     text = "Agradecimento especial",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = BlockyFontFamily,
                     color = accentColor,
                     letterSpacing = 0.sp
                 )
@@ -1234,7 +1241,7 @@ private fun JuanPabloSpecialThanksDialog(
                     text = "Juan Pablo",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = BlockyFontFamily,
                     color = titleColor
                 )
 
@@ -1242,7 +1249,7 @@ private fun JuanPabloSpecialThanksDialog(
                     text = "Principal Tester e System Breaker",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontFamily = FontFamily.SansSerif
+                    fontFamily = BlockyFontFamily
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -1260,7 +1267,7 @@ private fun JuanPabloSpecialThanksDialog(
                         fontSize = 14.sp,
                         color = bodyColor,
                         lineHeight = 20.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = BlockyFontFamily,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
@@ -1282,7 +1289,7 @@ private fun JuanPabloSpecialThanksDialog(
                         text = "FECHAR",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.SansSerif
+                        fontFamily = BlockyFontFamily
                     )
                 }
             }

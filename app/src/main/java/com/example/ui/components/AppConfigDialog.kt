@@ -116,9 +116,9 @@ fun AppConfigDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(
@@ -797,7 +797,7 @@ private fun TimeInputRow(
                 },
             contentAlignment = Alignment.Center
         ) {
-            Text("-5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.SansSerif)
+            Text("-5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = com.example.ui.theme.BlockyFontFamily)
         }
 
         OutlinedTextField(
@@ -816,7 +816,7 @@ private fun TimeInputRow(
             trailingIcon = {
                 Text(
                     text = unitSuffix,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 8.dp)
@@ -838,7 +838,7 @@ private fun TimeInputRow(
                 },
             contentAlignment = Alignment.Center
         ) {
-            Text("+5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.SansSerif)
+            Text("+5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = com.example.ui.theme.BlockyFontFamily)
         }
     }
 }

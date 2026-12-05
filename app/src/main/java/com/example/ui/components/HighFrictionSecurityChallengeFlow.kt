@@ -393,7 +393,7 @@ fun HighFrictionSecurityChallengeFlow(
                                     color = Color(0xFFC62828),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     lineHeight = 15.sp
                                 )
                             }
@@ -416,7 +416,7 @@ fun HighFrictionSecurityChallengeFlow(
                                 color = Color(0xFFE65100),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = com.example.ui.theme.BlockyFontFamily
                             )
                         }
                         Spacer(modifier = Modifier.height(12.dp))
@@ -465,7 +465,7 @@ fun HighFrictionSecurityChallengeFlow(
                                     text = if (isCompleted) "✓" else "$i/$targetPassCount",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = if (isCompleted) Color.White else if (isCurrent) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -479,7 +479,7 @@ fun HighFrictionSecurityChallengeFlow(
                             text = "DIGITE A SENHA (${successfulPassCount + 1}ª VEZ DE $targetPassCount):",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = textColor
                         )
                         Spacer(modifier = Modifier.height(6.dp))

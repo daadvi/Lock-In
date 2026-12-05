@@ -105,14 +105,15 @@ fun AppBottomDock(
 
     val isDark = com.example.ui.theme.LocalIsDarkTheme.current
     val dockBg = MaterialTheme.colorScheme.surface
-    val selectedPillBg = accentColor.copy(alpha = if (isDark) 0.18f else 0.12f)
+    val selectedPillBg = accentColor
     val unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     // Outer floating pill dock with rounded corners and subtle shadow/border
     Box(
         modifier = modifier.widthIn(max = 520.dp).fillMaxWidth()
             .background(dockBg)
-            .padding(horizontal = 2.dp, vertical = 4.dp)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            .padding(4.dp)
     ) {
         Row(
             modifier = Modifier.selectableGroup(),
@@ -136,15 +137,15 @@ fun AppBottomDock(
                 )
 
                 val iconTint by animateColorAsState(
-                    targetValue = if (isSelected) accentColor else unselectedIconColor,
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else unselectedIconColor,
                     label = "dock_pill_tint_${item.screen}"
                 )
 
                 Box(
                     modifier = Modifier
-                        .heightIn(min = 56.dp)
+                        .heightIn(min = 60.dp)
                         .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(4.dp))
                         .background(animatedBgColor)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = {
                             if (currentScreen != item.screen) {

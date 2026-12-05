@@ -95,9 +95,9 @@ fun PlayStoreBlacklistDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
+                .border(1.5.dp, CmfDark, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -315,7 +315,7 @@ fun PlayStoreBlacklistDialog(
                                 Text(
                                     text = "+ $suggestion",
                                     fontSize = 10.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -431,9 +431,9 @@ fun PlayStoreBlacklistDialog(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(2.dp, Color(0xFFEF4444), RoundedCornerShape(16.dp))
+                    .border(2.dp, Color(0xFFEF4444), RoundedCornerShape(8.dp))
                     .padding(20.dp)
             ) {
                 Column(

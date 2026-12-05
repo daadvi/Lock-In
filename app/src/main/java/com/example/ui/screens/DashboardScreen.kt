@@ -219,7 +219,7 @@ fun DashboardScreen(
                                             text = "SEQUÊNCIA SUBIU! +1 DIA",
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = accentColor
                                         )
                                     }
@@ -309,7 +309,7 @@ fun DashboardScreen(
                         val ink = if (isScreenTimeLockout) MaterialTheme.colorScheme.error else accentColor
                         Text(
                             text = clockText,
-                            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum", fontFamily = com.example.ui.theme.DotFontFamily),
                             fontSize = if (hasLimit) 52.sp else 30.sp,
                             fontWeight = FontWeight.Bold,
                             color = ink
@@ -377,7 +377,7 @@ fun DashboardScreen(
                                         text = "Escolher aplicativos",
                                         fontSize = 11.sp,
                                         color = accentColor,
-                                        fontFamily = FontFamily.SansSerif
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily
                                     )
                                 }
                             }
@@ -462,7 +462,7 @@ fun DashboardScreen(
                                             text = if (count == 0) "Nenhum app proibido" else "$count ${if (count == 1) "app bloqueado" else "apps bloqueados"}",
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.SansSerif,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -571,7 +571,7 @@ fun DashboardScreen(
                             text = "LOCK IN • DIGITAL WELLBEING",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 1.sp
                         )
@@ -580,7 +580,7 @@ fun DashboardScreen(
                             text = "Davi Gabriel Vieira Mercês + Google AI Studio",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -695,7 +695,7 @@ fun AdjustScreenTimeDialog(
             Text(
                 text = "TEMPO DE TELA & RESET",
                 fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = com.example.ui.theme.BlockyFontFamily,
                 fontSize = 14.sp,
                 color = textColor
             )
@@ -718,7 +718,7 @@ fun AdjustScreenTimeDialog(
                             text = "ATIVAR TEMPO ABSOLUTO",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = textColor
                         )
                         Text(
@@ -760,7 +760,7 @@ fun AdjustScreenTimeDialog(
                     text = "1. TEMPO DE TELA DO CELULAR",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = accentColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -792,7 +792,7 @@ fun AdjustScreenTimeDialog(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("-5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.SansSerif)
+                        Text("-5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = com.example.ui.theme.BlockyFontFamily)
                     }
 
                     OutlinedTextField(
@@ -810,7 +810,7 @@ fun AdjustScreenTimeDialog(
                         trailingIcon = {
                             Text(
                                 text = "min",
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(end = 8.dp)
@@ -836,7 +836,7 @@ fun AdjustScreenTimeDialog(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("+5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.SansSerif, color = pillTextColor)
+                        Text("+5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = com.example.ui.theme.BlockyFontFamily, color = pillTextColor)
                     }
                 }
 
@@ -865,7 +865,7 @@ fun AdjustScreenTimeDialog(
                                 text = "${mins}m",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = if (isSel) Color.White else pillTextColor
                             )
                         }
@@ -879,7 +879,7 @@ fun AdjustScreenTimeDialog(
                     text = "2. TEMPO DE RESET (INTERVALO)",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = accentColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -921,7 +921,7 @@ fun AdjustScreenTimeDialog(
                                 text = label,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = if (isSel) Color.White else pillTextColor
                             )
                         }
@@ -947,7 +947,7 @@ fun AdjustScreenTimeDialog(
                             text = "REINICIAR SALDO DE TELA AGORA",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = textColor
                         )
                     }
@@ -961,12 +961,12 @@ fun AdjustScreenTimeDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("SALVAR", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontFamily = FontFamily.SansSerif)
+                Text("SALVAR", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontFamily = com.example.ui.theme.BlockyFontFamily)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCELAR", color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = FontFamily.SansSerif)
+                Text("CANCELAR", color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = com.example.ui.theme.BlockyFontFamily)
             }
         }
     )
@@ -994,9 +994,9 @@ fun AppSecurityUnlockDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.8.dp, dialogBorder, RoundedCornerShape(16.dp))
+                .border(1.8.dp, dialogBorder, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(
@@ -1013,7 +1013,7 @@ fun AppSecurityUnlockDialog(
                         text = if (isAlreadyUnlockedToday) "LIMITE DIÁRIO ATINGIDO ($maxDailyUnlocks/$maxDailyUnlocks)" else "TEMPO ESGOTADO • BLOQUEIO RÍGIDO",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                         color = Color(0xFFEF4444)
                     )
                 }
@@ -1039,7 +1039,7 @@ fun AppSecurityUnlockDialog(
                     text = "00:00 restante hoje",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = Color(0xFFEF4444)
                 )
 
@@ -1082,7 +1082,7 @@ fun AppSecurityUnlockDialog(
                             text = "FECHAR (AGUARDAR MEIA-NOITE)",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
                 } else {
@@ -1109,7 +1109,7 @@ fun AppSecurityUnlockDialog(
                             text = "DESBLOQUEAR (${passwordRepeats}X SENHA + FRASE)",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             letterSpacing = 0.5.sp
                         )
                     }
@@ -1145,9 +1145,9 @@ fun AppInProgressBlockedDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.8.dp, dialogBorder, RoundedCornerShape(16.dp))
+                .border(1.8.dp, dialogBorder, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(
@@ -1164,7 +1164,7 @@ fun AppInProgressBlockedDialog(
                         text = "LIMITE EM ANDAMENTO • MODIFICAÇÃO BLOQUEADA",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                         color = Color(0xFFD97706)
                     )
                 }
@@ -1192,7 +1192,7 @@ fun AppInProgressBlockedDialog(
                     text = String.format("%02d:%02d restantes hoje", remMin, remSec),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = Color(0xFFD97706)
                 )
 
@@ -1230,7 +1230,7 @@ fun AppInProgressBlockedDialog(
                         text = "ENTENDIDO",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.SansSerif
+                        fontFamily = com.example.ui.theme.BlockyFontFamily
                     )
                 }
             }
@@ -1273,7 +1273,7 @@ fun BentoSmallTile(
                     text = label.uppercase(),
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = mutedText,
                     letterSpacing = 0.5.sp
                 )
@@ -1289,7 +1289,7 @@ fun BentoSmallTile(
                 text = value,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = com.example.ui.theme.BlockyFontFamily,
                 color = primaryText
             )
             Spacer(modifier = Modifier.height(4.dp))

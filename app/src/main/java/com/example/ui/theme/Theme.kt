@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.TextStyle
 import com.example.ui.components.TextInputProtection
 
@@ -25,14 +26,14 @@ private val CmfColorScheme = lightColorScheme(
     onPrimaryContainer = CmfDefaultOrange,
     secondary = CmfDark,
     onSecondary = Color.White,
-    background = Color(0xFFF5F5F2),
-    onBackground = Color(0xFF20221E),
+    background = Color(0xFFF5F5F5),
+    onBackground = Color(0xFF191919),
     surface = CmfWhite,
-    onSurface = Color(0xFF20221E),
-    surfaceVariant = Color(0xFFEEEFEA),
-    onSurfaceVariant = Color(0xFF555B51),
-    outline = Color(0xFFD5D9D0),
-    outlineVariant = Color(0xFFB9BFB4)
+    onSurface = Color(0xFF191919),
+    surfaceVariant = Color(0xFFEDEDED),
+    onSurfaceVariant = Color(0xFF585858),
+    outline = Color(0xFFD6D6D6),
+    outlineVariant = Color(0xFFBBBBBB)
 )
 
 private val CmfDarkColorScheme = darkColorScheme(
@@ -40,16 +41,16 @@ private val CmfDarkColorScheme = darkColorScheme(
     onPrimary = Color.White,
     primaryContainer = Color(0xFF2E1508),
     onPrimaryContainer = Color(0xFFFF7A33),
-    secondary = Color(0xFFEEEFEA),
-    onSecondary = Color(0xFF20221E),
-    background = Color(0xFF10120F),
-    onBackground = Color(0xFFF0F2EB),
-    surface = Color(0xFF1B1E19),
-    onSurface = Color(0xFFF0F2EB),
-    surfaceVariant = Color(0xFF252A22),
-    onSurfaceVariant = Color(0xFFB9BFB4),
-    outline = Color(0xFF535B4B),
-    outlineVariant = Color(0xFF333A2D)
+    secondary = Color(0xFFEDEDED),
+    onSecondary = Color(0xFF191919),
+    background = Color(0xFF101010),
+    onBackground = Color(0xFFF4F4F4),
+    surface = Color(0xFF1B1B1B),
+    onSurface = Color(0xFFF4F4F4),
+    surfaceVariant = Color(0xFF262626),
+    onSurfaceVariant = Color(0xFFBBBBBB),
+    outline = Color(0xFF666666),
+    outlineVariant = Color(0xFF3B3B3B)
 )
 
 internal fun colorContrast(a: Color, b: Color): Float {
@@ -121,6 +122,11 @@ fun LockInTheme(
     ) {
         MaterialTheme(
             colorScheme = dynamicScheme,
+            shapes = androidx.compose.material3.Shapes(
+                small = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                medium = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                large = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+            ),
             typography = Typography
         ) {
             TextInputProtection {

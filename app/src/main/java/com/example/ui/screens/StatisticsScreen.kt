@@ -152,7 +152,7 @@ fun StatisticsScreen(
                 }
                 UsageDataStatus.AVAILABLE -> {
                     item {
-                        Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceVariant,
+                        Surface(shape = RoundedCornerShape(8.dp), color = colors.surfaceVariant,
                             modifier = Modifier.fillMaxWidth().testTag("stats_chart_card")) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("Tempo nos apps", Modifier.testTag("stats_screen_time_tile"),
@@ -233,7 +233,7 @@ private fun <T> StatsSelector(options: List<T>, current: T, label: (T) -> String
 
 @Composable
 private fun StatsMessage(title: String, text: String, action: @Composable () -> Unit = {}) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

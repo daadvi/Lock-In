@@ -100,13 +100,13 @@ fun DeviceInstructionsCard(
                         color = textColor,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.SansSerif
+                        fontFamily = com.example.ui.theme.BlockyFontFamily
                     )
                     Text(
                         text = "Instruções detectadas especificamente para seu modelo",
                         color = subtextColor,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif
+                        fontFamily = com.example.ui.theme.BlockyFontFamily
                     )
                 }
             }
@@ -142,7 +142,7 @@ fun DeviceInstructionsCard(
                     text = "Instruções para fixar o Lock In e impedir o encerramento:",
                     color = subtextColor,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif
+                    fontFamily = com.example.ui.theme.BlockyFontFamily
                 )
 
                 profile.recentAppsSteps.forEachIndexed { index, step ->
@@ -155,13 +155,13 @@ fun DeviceInstructionsCard(
                             color = accentColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = step,
                             color = textColor,
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             lineHeight = 18.sp
                         )
                     }
@@ -201,7 +201,7 @@ fun DeviceInstructionsCard(
                         color = accentColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                     section.steps.forEachIndexed { idx, step ->
@@ -214,13 +214,13 @@ fun DeviceInstructionsCard(
                                 color = accentColor,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = com.example.ui.theme.BlockyFontFamily
                             )
                             Text(
                                 text = step,
                                 color = textColor,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 lineHeight = 18.sp
                             )
                         }
@@ -243,13 +243,13 @@ fun DeviceInstructionsCard(
                             color = accentColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = profile.essentialBatteryTip,
                             color = textColor,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             lineHeight = 16.sp
                         )
                     }

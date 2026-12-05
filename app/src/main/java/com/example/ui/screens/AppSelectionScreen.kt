@@ -695,9 +695,9 @@ fun AppSelectionScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.95f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(if (isDark) Color(0xFF18181B) else CmfWhite)
-                    .border(2.dp, Color(0xFFE53935), RoundedCornerShape(16.dp))
+                    .border(2.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
                     .padding(20.dp)
                     .testTag("shared_limit_conflict_popup")
             ) {
@@ -791,9 +791,9 @@ fun AppSelectionScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(if (isDark) Color(0xFF1E1E22) else CmfWhite)
-                    .border(2.dp, Color(0xFFE53935), RoundedCornerShape(16.dp))
+                    .border(2.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
                     .padding(20.dp)
             ) {
                 Column(
@@ -889,9 +889,9 @@ fun AppSelectionScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(if (isDark) Color(0xFF1E1E22) else CmfWhite)
-                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
                     .padding(20.dp)
             ) {
                 Column(
@@ -966,9 +966,9 @@ fun AppSelectionScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(if (isDark) Color(0xFF1E1E22) else CmfWhite)
-                    .border(2.dp, Color(0xFF10B981), RoundedCornerShape(16.dp))
+                    .border(2.dp, Color(0xFF10B981), RoundedCornerShape(8.dp))
                     .padding(20.dp)
             ) {
                 Column(
@@ -2002,9 +2002,9 @@ private fun LimitNumberBox(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(20.dp))
+                    .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
                     .padding(20.dp)
             ) {
                 Column(

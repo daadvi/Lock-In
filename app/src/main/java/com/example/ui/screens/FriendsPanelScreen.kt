@@ -540,9 +540,9 @@ private fun NotConnectedHeroCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(20.dp)
     ) {
         Column {
@@ -636,9 +636,9 @@ private fun JoinWithCodeCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(20.dp)
     ) {
         Column {
@@ -730,9 +730,9 @@ private fun HowItWorksInfoCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(18.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(18.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -770,9 +770,9 @@ private fun PartyHeaderCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(18.dp)
     ) {
         Column {
@@ -834,14 +834,14 @@ private fun PartyHeaderCard(
                         Text(
                             text = "Convite do grupo",
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = subtextColor
                         )
                         Text(
                             text = if (PartyMessageSecurity.isValidCode(state.partyCode)) "Código disponível" else state.partyCode,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -883,9 +883,9 @@ private fun InstallRequestCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(accentRed.copy(alpha = 0.08f))
-            .border(1.5.dp, accentRed, RoundedCornerShape(16.dp))
+            .border(1.5.dp, accentRed, RoundedCornerShape(8.dp))
             .padding(16.dp)
             .testTag("install_request_card_${request.requestId}")
     ) {
@@ -996,9 +996,9 @@ private fun LeaveRequestCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(Color(0xFFF59E0B).copy(alpha = 0.08f))
-            .border(1.5.dp, Color(0xFFF59E0B), RoundedCornerShape(16.dp))
+            .border(1.5.dp, Color(0xFFF59E0B), RoundedCornerShape(8.dp))
             .padding(16.dp)
             .testTag("leave_request_card_${request.requestId}")
     ) {
@@ -1109,9 +1109,9 @@ private fun MemberStatsCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(18.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(18.dp)
             .testTag("member_stats_card_${member.userId}")
     ) {
@@ -1181,7 +1181,7 @@ private fun MemberStatsCard(
                             text = "${member.respectPercentage}%",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = if (member.respectPercentage >= 85) accentGreen else Color(0xFFF59E0B)
                         )
                         Text(
@@ -1228,7 +1228,7 @@ private fun MemberStatsCard(
                         Text(
                             text = "${usedMinutes / 60}h ${usedMinutes % 60}m / ${limitMinutes / 60}h ${limitMinutes % 60}m",
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             fontWeight = FontWeight.Bold,
                             color = textColor
                         )
@@ -1462,7 +1462,7 @@ private fun MemberStatsCard(
                                 Text(
                                     text = "${appMin}m",
                                     fontSize = 10.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = accentRed,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1521,9 +1521,9 @@ private fun LeavePartySection(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(18.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(18.dp)
     ) {
         Column {
@@ -1594,9 +1594,9 @@ fun PartyPrivacyControlCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.2.dp, cardBorder, RoundedCornerShape(18.dp))
+            .border(1.2.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(18.dp)
             .testTag("party_privacy_control_card")
     ) {

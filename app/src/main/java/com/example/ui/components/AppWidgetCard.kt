@@ -36,10 +36,12 @@ import androidx.compose.ui.unit.sp
 import com.example.data.local.RestrictedAppEntity
 import com.example.ui.animation.tactilePress
 import com.example.ui.theme.BlockyFontFamily
+import com.example.ui.theme.DotFontFamily
 import com.example.ui.theme.CmfLightGray
 import com.example.ui.theme.CmfMutedText
 import com.example.ui.theme.LocalIsDarkTheme
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AppWidgetCard(
     app: RestrictedAppEntity,
@@ -70,19 +72,19 @@ fun AppWidgetCard(
     val surfaceBg = MaterialTheme.colorScheme.surface
     val cardBg = if (isZero) MaterialTheme.colorScheme.errorContainer else surfaceBg
     val borderCol = if (isZero) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
-    val borderWidth = if (isZero) 2.dp else 1.dp
+    val borderWidth = 1.25.dp
     val textColor = MaterialTheme.colorScheme.onSurface
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
             .border(
                 width = borderWidth,
                 color = borderCol,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(8.dp)
             )
-            .tactilePress(scaleDown = 0.98f, onClick = onClick)
+            .tactilePress(scaleDown = 0.99f, onClick = onClick)
             .padding(14.dp)
             .testTag("app_widget_${app.packageName}")
     ) {
@@ -91,10 +93,10 @@ fun AppWidgetCard(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             // Top Row: Real App Icon + Status / Badges
-            Row(
+            androidx.compose.foundation.layout.FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Real App Icon using AppIconImage
                 AppIconImage(
@@ -106,7 +108,7 @@ fun AppWidgetCard(
                 if (app.isBlocked || isZero) {
                     Box(
                         modifier = Modifier
-                            .background(MaterialTheme.colorScheme.error, RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.error, RoundedCornerShape(2.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +131,7 @@ fun AppWidgetCard(
                 } else if (app.limitShortVideosOnly) {
                     Box(
                         modifier = Modifier
-                            .background(accentColor.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                            .background(accentColor.copy(alpha = 0.15f), RoundedCornerShape(2.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
@@ -143,7 +145,7 @@ fun AppWidgetCard(
                 } else if (!app.useAbsoluteTime) {
                     Box(
                         modifier = Modifier
-                            .background(accentColor.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                            .background(accentColor.copy(alpha = 0.15f), RoundedCornerShape(2.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
@@ -177,13 +179,13 @@ fun AppWidgetCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(verticalAlignment = Alignment.Bottom) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = if (isZero) "00:00" else formattedTime,
                         style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                         fontSize = 25.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = BlockyFontFamily,
+                        fontFamily = DotFontFamily,
                         color = if (isZero) MaterialTheme.colorScheme.onErrorContainer else textColor,
                         letterSpacing = 0.5.sp
                     )
@@ -213,15 +215,15 @@ fun AppWidgetCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(1.5.dp))
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(0.dp))
                     .background(if (isDark) Color(0xFF27272A) else CmfLightGray)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(if (isZero) 0f else animatedProgress)
-                        .clip(RoundedCornerShape(1.5.dp))
+                        .clip(RoundedCornerShape(0.dp))
                         .background(if (isZero) Color(0xFFEF4444) else accentColor)
                 )
             }
