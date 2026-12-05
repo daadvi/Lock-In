@@ -96,10 +96,10 @@ fun AbsoluteInstallBlockDialog(
     val targetPhrase = currentLockLevel.requiredPhrase
     val isDevDream = currentLockLevel == LockLevel.DEV_DREAM
 
-    val cardBg = if (isDark) Color(0xFF18181B) else MaterialTheme.colorScheme.surface
-    val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
-    val borderColor = if (isDark) Color(0xFF27272A) else MaterialTheme.colorScheme.outlineVariant
+    val cardBg = MaterialTheme.colorScheme.surface
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subtextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
 
     // Deactivation Challenge States
     var deactivationStage by remember { mutableIntStateOf(1) } // 1: Passwords according to lock level, 2: Long Phrase, 3: 8-char Email Code

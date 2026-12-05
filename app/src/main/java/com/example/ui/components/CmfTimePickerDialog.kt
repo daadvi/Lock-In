@@ -7,6 +7,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +97,7 @@ fun CmfTimePickerDialog(
                 .testTag("cmf_time_picker_dialog")
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Header Title
@@ -131,7 +136,7 @@ fun CmfTimePickerDialog(
                             .clip(RoundedCornerShape(12.dp))
                             .background(hourBg)
                             .border(1.5.dp, hourBorder, RoundedCornerShape(12.dp))
-                            .clickable { isSelectingHour = true },
+                            .selectable(selected = isSelectingHour, role = Role.Tab) { isSelectingHour = true },
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -178,7 +183,7 @@ fun CmfTimePickerDialog(
                             .clip(RoundedCornerShape(12.dp))
                             .background(minBg)
                             .border(1.5.dp, minBorder, RoundedCornerShape(12.dp))
-                            .clickable { isSelectingHour = false },
+                            .selectable(selected = !isSelectingHour, role = Role.Tab) { isSelectingHour = false },
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -255,7 +260,7 @@ fun CmfTimePickerDialog(
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = accentColor,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -276,8 +281,9 @@ private fun CmfPillButton(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 6.dp),
+            .clickable(role = Role.Button, onClick = onClick)
+            .sizeIn(minWidth = 44.dp, minHeight = 48.dp)
+            .padding(horizontal = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(

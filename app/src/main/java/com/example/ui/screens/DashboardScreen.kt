@@ -295,91 +295,44 @@ fun DashboardScreen(
                         (screenTimeRemainingSeconds.toFloat() / (screenTimeLimitMinutes * 60f).coerceAtLeast(1f)).coerceIn(0f, 1f)
                     } else 0f
 
-                    val badgeText = when {
-                        !hasLimit -> "SEM LIMITE DEFINIDO"
-                        isScreenTimeLockout -> "BLOQUEADO"
-                        else -> "ATIVO"
-                    }
-
                     val clockText = when {
                         !hasLimit -> "Definir limite"
                         isScreenTimeLockout -> "00:00"
                         else -> formattedClock
                     }
-
                     NothingCard(
-                        title = "Seu tempo de tela",
-                        backgroundColor = accentColor.copy(alpha = 0.09f),
-                        borderColor = accentColor.copy(alpha = 0.22f),
-                        badge = badgeText,
+                        title = "Tempo restante",
+                        backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+                        borderColor = MaterialTheme.colorScheme.primaryContainer,
                         onClick = { showAdjustScreenTimeDialog = true }
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            // Countdown Clock Display
-                            Text(
-                                text = clockText,
-                                fontSize = if (hasLimit) 52.sp else 30.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.SansSerif,
-                                color = if (isScreenTimeLockout) Color(0xFFD32F2F) else accentColor,
-                                letterSpacing = (-1).sp
-                            )
-
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            // Clean progress bar
+                        val ink = if (isScreenTimeLockout) MaterialTheme.colorScheme.error else accentColor
+                        Text(
+                            text = clockText,
+                            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                            fontSize = if (hasLimit) 52.sp else 30.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ink
+                        )
+                        if (hasLimit) {
+                            Spacer(Modifier.height(10.dp))
                             LinearProgressIndicator(
-                                progress = { if (!hasLimit || isScreenTimeLockout) 0f else progress },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp)),
-                                color = if (isScreenTimeLockout) Color(0xFFD32F2F) else accentColor,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            // Action pill button
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(accentColor.copy(alpha = 0.12f))
-                                    .clickable { showAdjustScreenTimeDialog = true }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    text = if (hasLimit) {
-                                        "LIMITE: ${screenTimeLimitMinutes}m • RESET: ${resetIntervalLabel.uppercase()}"
-                                    } else {
-                                        "Escolher tempo e reinício"
-                                    },
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.SansSerif,
-                                    color = accentColor,
-                                    letterSpacing = 0.5.sp
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Text(
-                                text = when {
-                                    !hasLimit -> "Escolha quanto tempo do dia quer reservar para o celular."
-                                    isScreenTimeLockout -> "Tempo de tela esgotado! O telefone só poderá ser usado após o tempo de reset."
-                                    else -> "O saldo renova após ${resetIntervalLabel}."
-                                },
-                                fontSize = 10.sp,
-                                fontFamily = FontFamily.SansSerif,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 15.sp
+                                progress = { if (isScreenTimeLockout) 0f else progress },
+                                modifier = Modifier.fillMaxWidth().height(6.dp),
+                                color = ink,
+                                trackColor = MaterialTheme.colorScheme.outlineVariant
                             )
                         }
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = when {
+                                !hasLimit -> "Escolha seu tempo de tela."
+                                isScreenTimeLockout -> "Tempo esgotado. O saldo renova após $resetIntervalLabel."
+                                else -> "Limite de $screenTimeLimitMinutes min. O saldo renova após $resetIntervalLabel."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
 
@@ -392,49 +345,14 @@ fun DashboardScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Apps monitorados · ${activeCount}",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = FontFamily.SansSerif,
-                                color = if (isDark) Color(0xFFF4F4F5) else CmfDark,
-                                letterSpacing = 0.5.sp
+                                text = "Apps monitorados ($activeCount)",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(if (isDark) Color(0xFF24242C) else CmfLightGray)
-                                    .clickable { onNavigateToApps() }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Default.Add,
-                                        contentDescription = "Gerenciar",
-                                        tint = accentColor,
-                                        modifier = Modifier.size(12.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "GERENCIAR",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.SansSerif,
-                                        color = if (isDark) Color(0xFFE4E4E7) else CmfDark
-                                    )
-                                }
-                            }
+                            androidx.compose.material3.TextButton(onClick = onNavigateToApps) { Text("Gerenciar") }
                         }
-
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Saldos e limites de uso",
-                            fontSize = 10.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontFamily = FontFamily.SansSerif
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
 
                         if (activeSelectedApps.isEmpty()) {
                             Box(
@@ -456,7 +374,7 @@ fun DashboardScreen(
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "Clique aqui para adicionar aplicativos à lista.",
+                                        text = "Escolher aplicativos",
                                         fontSize = 11.sp,
                                         color = accentColor,
                                         fontFamily = FontFamily.SansSerif
@@ -490,95 +408,18 @@ fun DashboardScreen(
                 }
 
 
-                // Respected Time Limit Adherence Card (Adapted to app style with pontinho)
                 item {
-                    val isTodayViolated = StreakManager.isTodayViolated(context)
-                    val adherenceScore = if (isTodayViolated || isScreenTimeLockout) "0%" else "100%"
-                    val adherenceStatus = if (isTodayViolated || isScreenTimeLockout) "LIMITE EXCEDIDO" else "100% RESPEITADO"
-                    val statusColor = if (isTodayViolated || isScreenTimeLockout) Color(0xFFD32F2F) else Color(0xFF00C853)
-
-                    NothingCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        title = "LIMITE DE TEMPO RESPEITADO",
-                        badge = adherenceStatus,
-                        onClick = onNavigateToStatistics
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f, fill = false)
-                            ) {
-                                // Pontinho with halo
-                                Box(
-                                    modifier = Modifier
-                                        .size(14.dp)
-                                        .clip(CircleShape)
-                                        .background(statusColor.copy(alpha = 0.22f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(7.dp)
-                                            .clip(CircleShape)
-                                            .background(statusColor)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f, fill = false)) {
-                                    Row(verticalAlignment = Alignment.Bottom) {
-                                        Text(
-                                            text = adherenceScore,
-                                            fontSize = 24.sp,
-                                            fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.SansSerif,
-                                            color = if (isDark) Color(0xFFF4F4F5) else CmfDark
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = "DE ADERÊNCIA",
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.SansSerif,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(bottom = 3.dp),
-                                            softWrap = false
-                                        )
-                                    }
-                                    Text(
-                                        text = if (isTodayViolated || isScreenTimeLockout) "Limite quebrado hoje. Toque para ver estatísticas." else "Nenhum limite violado hoje. Disciplina mantida!",
-                                        fontSize = 10.sp,
-                                        fontFamily = FontFamily.SansSerif,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(accentColor.copy(alpha = 0.12f))
-                                    .clickable { onNavigateToStatistics() }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    text = "VER STATS",
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.SansSerif,
-                                    color = accentColor,
-                                    softWrap = false,
-                                    maxLines = 1
-                                )
-                            }
-                        }
+                    val exceeded = StreakManager.isTodayViolated(context) || isScreenTimeLockout
+                    NothingCard(onClick = onNavigateToStatistics) {
+                        Text("Limites de hoje", style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            if (exceeded) "Você atingiu um limite hoje." else "Nenhum limite atingido hoje.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text("Ver uso por aplicativo", style = MaterialTheme.typography.labelLarge, color = accentColor)
                     }
                 }
 
@@ -745,7 +586,7 @@ fun DashboardScreen(
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(90.dp)) }
+                item { Spacer(modifier = Modifier.height(16.dp)) }
             }
         }
 

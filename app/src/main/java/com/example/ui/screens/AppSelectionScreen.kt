@@ -9,6 +9,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.shape.CircleShape
 import com.example.ui.components.AppGroupWidgetCard
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -230,12 +235,9 @@ fun AppSelectionScreen(
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "CONTROLE DE APLICATIVOS",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = BlockyFontFamily,
-                        color = textColor,
-                        letterSpacing = 1.sp
+                        text = "Limites de apps",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = textColor
                     )
                 }
 
@@ -244,7 +246,8 @@ fun AppSelectionScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isDark) Color(0xFF1E1E22) else CmfLightGray)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .selectableGroup()
                         .padding(4.dp)
                 ) {
                     Box(
@@ -252,17 +255,18 @@ fun AppSelectionScreen(
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
                             .background(if (selectedTab == 0) accentColor else Color.Transparent)
-                            .clickable { selectedTab = 0 }
+                            .selectable(selectedTab == 0, role = Role.Tab) { selectedTab = 0 }
+                            .heightIn(min = 48.dp)
                             .padding(vertical = 8.dp)
                             .testTag("tab_individual_limits"),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "INDIVIDUAIS",
-                            fontSize = 11.sp,
+                            text = "Por app",
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
                             fontFamily = BlockyFontFamily,
-                            color = if (selectedTab == 0) Color.White else (if (isDark) Color(0xFFA1A1AA) else CmfDark),
+                            color = if (selectedTab == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 0.5.sp
                         )
                     }
@@ -272,18 +276,19 @@ fun AppSelectionScreen(
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
                             .background(if (selectedTab == 1) accentColor else Color.Transparent)
-                            .clickable { selectedTab = 1 }
+                            .selectable(selectedTab == 1, role = Role.Tab) { selectedTab = 1 }
+                            .heightIn(min = 48.dp)
                             .padding(vertical = 8.dp)
                             .testTag("tab_group_limits"),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "TEMPO EM GRUPO",
-                                fontSize = 11.sp,
+                                text = "Por grupo",
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Black,
                                 fontFamily = BlockyFontFamily,
-                                color = if (selectedTab == 1) Color.White else (if (isDark) Color(0xFFA1A1AA) else CmfDark),
+                                color = if (selectedTab == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 letterSpacing = 0.5.sp
                             )
                             if (appGroups.isNotEmpty()) {
@@ -415,7 +420,8 @@ fun AppSelectionScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Buscar aplicativo instalado...") },
+                        label = { Text("Buscar app") },
+                        placeholder = { Text("Nome ou pacote") },
                         leadingIcon = {
                             Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = CmfMutedText)
                         },
@@ -430,7 +436,7 @@ fun AppSelectionScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "SELECIONE OS APPS PARA LIMITAR O USO:",
+                        text = "Apps instalados",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
@@ -444,7 +450,7 @@ fun AppSelectionScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .weight(1f),
-                        contentPadding = PaddingValues(bottom = 120.dp),
+                        contentPadding = PaddingValues(bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         if (isLoadingApps) {
@@ -462,7 +468,12 @@ fun AppSelectionScreen(
                                 }
                             }
                         } else if (filteredList.isEmpty()) {
-                            item { Text("Nenhum aplicativo encontrado.", Modifier.padding(16.dp)) }
+                            item {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text("Nenhum aplicativo encontrado.")
+                                    if (searchQuery.isNotBlank()) TextButton(onClick = { searchQuery = "" }) { Text("Limpar busca") }
+                                }
+                            }
                         }
                         items(filteredList, key = { it.packageName }) { appItem ->
                             val existingEntity = existingEntitiesByPkg[appItem.packageName]
@@ -566,7 +577,6 @@ fun AppSelectionScreen(
                             )
                         }
 
-                        item { Spacer(modifier = Modifier.height(90.dp)) }
                     }
                 } else {
                     // TAB 1: TEMPO LIMITE EM GRUPO
@@ -659,7 +669,7 @@ fun AppSelectionScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .weight(1f),
-                                contentPadding = PaddingValues(bottom = 120.dp),
+                                contentPadding = PaddingValues(bottom = 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 items(appGroups, key = { it.id }) { group ->
@@ -670,7 +680,6 @@ fun AppSelectionScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                 }
-                                item { Spacer(modifier = Modifier.height(90.dp)) }
                             }
                         }
                     }
@@ -882,7 +891,7 @@ fun AppSelectionScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (isDark) Color(0xFF1E1E22) else CmfWhite)
-                    .border(2.dp, Color(0xFFFF9800), RoundedCornerShape(16.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
                     .padding(20.dp)
             ) {
                 Column(
@@ -892,13 +901,13 @@ fun AppSelectionScreen(
                     Box(
                         modifier = Modifier
                             .size(52.dp)
-                            .background(Color(0xFFFF9800).copy(alpha = 0.15f), CircleShape),
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.HourglassBottom,
                             contentDescription = null,
-                            tint = Color(0xFFFF9800),
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -910,7 +919,7 @@ fun AppSelectionScreen(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
-                        color = Color(0xFFFF9800),
+                        color = MaterialTheme.colorScheme.primary,
                         letterSpacing = 1.sp
                     )
 
@@ -941,7 +950,7 @@ fun AppSelectionScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFF9800),
+                            containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color.White
                         )
                     ) {
@@ -1108,7 +1117,7 @@ fun AppItemRow(
     val surfaceBg = MaterialTheme.colorScheme.surface
     val borderCol = when {
         isBankingApp -> Color(0xFF10B981).copy(alpha = 0.5f)
-        isInProgress -> Color(0xFFFF9800).copy(alpha = 0.7f)
+        isInProgress -> MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
         isDepleted -> Color(0xFFE53935)
         isSelected -> accentColor
         else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
@@ -1134,6 +1143,10 @@ fun AppItemRow(
                     onConflictAttempt?.invoke()
                 } else if (isDepleted) {
                     onDepletedAttempt?.invoke()
+                } else if (isSelected) {
+                    isExpanded = !isExpanded
+                } else {
+                    onToggleSelect(true)
                 }
             }
             .padding(12.dp)
@@ -1163,7 +1176,7 @@ fun AppItemRow(
                     checked = true,
                     onCheckedChange = { onInProgressAttempt?.invoke() },
                     colors = CheckboxDefaults.colors(
-                        checkedColor = Color(0xFFFF9800),
+                        checkedColor = MaterialTheme.colorScheme.primary,
                         checkmarkColor = Color.White
                     )
                 )
@@ -1246,8 +1259,8 @@ fun AppItemRow(
                         Spacer(modifier = Modifier.width(6.dp))
                         Box(
                             modifier = Modifier
-                                .background(Color(0xFFFF9800).copy(alpha = 0.15f), RoundedCornerShape(4.dp))
-                                .border(0.8.dp, Color(0xFFFF9800).copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                                .border(0.8.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
                                 .clickable { onInProgressAttempt?.invoke() }
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
@@ -1255,7 +1268,7 @@ fun AppItemRow(
                                 Icon(
                                     imageVector = Icons.Default.HourglassBottom,
                                     contentDescription = null,
-                                    tint = Color(0xFFFF9800),
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(11.dp)
                                 )
                                 Spacer(modifier = Modifier.width(3.dp))
@@ -1264,7 +1277,7 @@ fun AppItemRow(
                                     fontSize = 8.sp,
                                     fontWeight = FontWeight.Black,
                                     fontFamily = BlockyFontFamily,
-                                    color = Color(0xFFFF9800)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }

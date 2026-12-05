@@ -112,16 +112,16 @@ fun ClockLimitScreen(
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = CmfDark
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "TEMPO DE TELA & LIMITES",
+                        text = "Tempo de tela",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
-                        color = CmfDark,
+                        color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = 1.sp
                     )
                 }
@@ -135,7 +135,7 @@ fun ClockLimitScreen(
                     // CARD 1: TEMPO ABSOLUTO DE TELA DO TELEFONE
                     item {
                         NothingCard(
-                            title = "TEMPO ABSOLUTO DE TELA DO CELULAR",
+                            title = "Limite do aparelho",
                             modifier = Modifier,
                             badge = if (isEnabled && screenTimeLimitMinutes > 0) "${tempLimitMinutes}m DEFINIDO" else "DESATIVADO"
                         ) {
@@ -145,24 +145,24 @@ fun ClockLimitScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(if (isEnabled) accentColor.copy(alpha = 0.08f) else Color(0xFFF7F7F9))
-                                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else CmfBorder, RoundedCornerShape(8.dp))
+                                        .background(if (isEnabled) accentColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant)
+                                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "ATIVAR TEMPO ABSOLUTO",
+                                            text = "Usar limite no aparelho",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
-                                            color = CmfDark
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = if (isEnabled) "Limite diário no aparelho ativo." else "Sem limite de tempo absoluto diário.",
                                             fontSize = 10.sp,
-                                            color = CmfMutedText
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                     Switch(
@@ -189,13 +189,13 @@ fun ClockLimitScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(Color(0xFFF4F4F6))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .padding(12.dp)
                                     ) {
                                         Text(
-                                            text = "Você optou por NÃO ativar tempo absoluto no celular. O aparelho não será bloqueado ao longo do dia. Você ainda pode colocar limites individuais em apps específicos abaixo.",
+                                            text = "Limite do aparelho desativado. Os limites individuais dos apps continuam valendo.",
                                             fontSize = 11.sp,
-                                            color = CmfDark,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             lineHeight = 15.sp
                                         )
                                     }
@@ -203,7 +203,7 @@ fun ClockLimitScreen(
                                     Text(
                                         text = "Tempo total de tela permitido para usar o telefone no dia inteiro:",
                                         fontSize = 12.sp,
-                                        color = CmfDark,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         lineHeight = 16.sp
                                     )
 
@@ -232,7 +232,7 @@ fun ClockLimitScreen(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(CmfLightGray)
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .clickable {
                                                 if (tempLimitMinutes > 5) {
                                                     val newM = tempLimitMinutes - 5
@@ -264,7 +264,7 @@ fun ClockLimitScreen(
                                                 text = "minutos",
                                                 fontFamily = BlockyFontFamily,
                                                 fontSize = 11.sp,
-                                                color = CmfMutedText,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.padding(end = 12.dp)
                                             )
                                         },
@@ -279,7 +279,7 @@ fun ClockLimitScreen(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(CmfLightGray)
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .clickable {
                                                 val newM = tempLimitMinutes + 5
                                                 tempLimitMinutes = newM
@@ -306,8 +306,8 @@ fun ClockLimitScreen(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .clip(RoundedCornerShape(6.dp))
-                                                .background(if (isSelected) accentColor else CmfLightGray)
-                                                .border(1.dp, if (isSelected) accentColor else CmfBorder, RoundedCornerShape(6.dp))
+                                                .background(if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                                                .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
                                                 .clickable {
                                                     tempLimitMinutes = preset
                                                     minutesInput = preset.toString()
@@ -320,7 +320,7 @@ fun ClockLimitScreen(
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 fontFamily = BlockyFontFamily,
-                                                color = if (isSelected) Color.White else CmfDark
+                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                             )
                                         }
                                     }
@@ -330,7 +330,7 @@ fun ClockLimitScreen(
 
                                 // RESET INTERVAL CONFIGURATION
                                 Text(
-                                    text = "TEMPO DE RESET (INTERVALO APÓS ESGOTAR):",
+                                    text = "Quando restaurar o saldo",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
@@ -339,9 +339,9 @@ fun ClockLimitScreen(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Se o usuário usou o celular até o tempo acabar, ele só poderá usar o telefone depois desse intervalo, quando o timer reiniciará:",
+                                    text = "Quando o saldo acabar, o aparelho ficará bloqueado pelo intervalo escolhido.",
                                     fontSize = 11.sp,
-                                    color = CmfMutedText,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 15.sp
                                 )
 
@@ -366,7 +366,7 @@ fun ClockLimitScreen(
                                             modifier = Modifier
                                                 .weight(if (hrs == 24) 1.5f else 1f)
                                                 .clip(RoundedCornerShape(6.dp))
-                                                .background(if (isSel) accentColor else Color(0xFFEBEBF0))
+                                                .background(if (isSel) accentColor else MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     tempResetHours = hrs
                                                     onUpdateResetIntervalHours(hrs)
@@ -379,7 +379,7 @@ fun ClockLimitScreen(
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 fontFamily = BlockyFontFamily,
-                                                color = if (isSel) Color.White else CmfDark
+                                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                             )
                                         }
                                     }
@@ -392,7 +392,7 @@ fun ClockLimitScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFFF0F0F4))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .clickable { onResetScreenTimeNow() }
                                         .padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center
@@ -406,11 +406,11 @@ fun ClockLimitScreen(
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = "REINICIAR SALDO DE TELA AGORA",
+                                            text = "Restaurar saldo do aparelho",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
-                                            color = CmfDark
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                 }
@@ -422,11 +422,11 @@ fun ClockLimitScreen(
                     // CARD 2: INDIVIDUAL APP LIMITS
                     item {
                         Text(
-                            text = "LIMITES ESPECÍFICOS POR APLICATIVO:",
+                            text = "Limites por app",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = CmfMutedText
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -438,14 +438,14 @@ fun ClockLimitScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(CmfLightGray.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
                                     .padding(20.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = "Nenhum aplicativo selecionado para limitar individualmente.\nO tempo de tela geral do aparelho se aplica a todos.",
                                     fontSize = 12.sp,
-                                    color = CmfMutedText,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontFamily = BlockyFontFamily
                                 )
                             }
@@ -487,15 +487,15 @@ fun IndividualAppClockCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFFE53935).copy(alpha = 0.12f))
-                        .border(1.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.error.copy(alpha = 0.12f))
+                        .border(1.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(8.dp))
                         .padding(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Lock,
                             contentDescription = "Bloqueado",
-                            tint = Color(0xFFE53935),
+                            tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -504,22 +504,22 @@ fun IndividualAppClockCard(
                                 text = "Aquele app está bloqueado e o limite só pode ser redefinido quando o app estiver liberado de novo.",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFE53935),
+                                color = MaterialTheme.colorScheme.error,
                                 lineHeight = 15.sp
                             )
                             if (onNavigateToTrustUnlock != null) {
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Button(
                                     onClick = { onNavigateToTrustUnlock(app.packageName, app.appName) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                                     shape = RoundedCornerShape(6.dp),
                                     modifier = Modifier.height(32.dp)
                                 ) {
                                     Text(
-                                        text = "DESBLOQUEAR ESTE APP (QUEBRAR STREAK)",
+                                        text = "Desbloquear e perder a sequência",
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onError
                                     )
                                 }
                             }
@@ -553,7 +553,7 @@ fun IndividualAppClockCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFFFFF9F5), RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                         .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
                         .padding(12.dp)
                 ) {
@@ -567,7 +567,7 @@ fun IndividualAppClockCard(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "LIMITES SEPARADOS PARA VÍDEOS CURTOS vs LONGOS",
+                                text = "Limites de vídeo",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
@@ -588,19 +588,19 @@ fun IndividualAppClockCard(
                                     text = "Shorts / Reels:",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = CmfDark
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "Bloqueia após ${app.shortVideoLimitMinutes} min",
                                     fontSize = 11.sp,
-                                    color = CmfMutedText
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))
-                                        .background(CmfLightGray)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .clickable {
                                             if (isDepleted) {
                                                 android.widget.Toast.makeText(
@@ -620,7 +620,7 @@ fun IndividualAppClockCard(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))
-                                        .background(CmfLightGray)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .clickable {
                                             if (isDepleted) {
                                                 android.widget.Toast.makeText(
@@ -653,19 +653,19 @@ fun IndividualAppClockCard(
                                     text = "Vídeos Longos:",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = CmfDark
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "Bloqueia após ${app.longVideoLimitMinutes} min",
                                     fontSize = 11.sp,
-                                    color = CmfMutedText
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))
-                                        .background(CmfLightGray)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .clickable {
                                             if (isDepleted) {
                                                 android.widget.Toast.makeText(
@@ -685,7 +685,7 @@ fun IndividualAppClockCard(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))
-                                        .background(CmfLightGray)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .clickable {
                                             if (isDepleted) {
                                                 android.widget.Toast.makeText(

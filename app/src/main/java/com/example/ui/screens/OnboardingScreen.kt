@@ -393,11 +393,11 @@ internal fun LockLevelStepContent(
             shape = RoundedCornerShape(10.dp)
         ) {
             Text(
-                text = "CONFIRMAR NÍVEL E ENTRAR NO LOCK IN",
+                text = "Confirmar nível e entrar",
                 fontWeight = FontWeight.Bold,
                 fontFamily = BlockyFontFamily,
-                fontSize = 12.sp,
-                color = Color.White
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
 
@@ -963,12 +963,13 @@ private fun EmailAuthStepContent(
                     .height(52.dp)
                     .testTag("email_auth_submit_button"),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (isLoginTab) CmfDark else accentColor)
+                colors = ButtonDefaults.buttonColors(containerColor = accentColor,
+                    contentColor = MaterialTheme.colorScheme.onPrimary)
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
-                        color = Color.White,
+                        color = androidx.compose.material3.LocalContentColor.current,
                         strokeWidth = 2.dp
                     )
                 } else {
@@ -979,7 +980,7 @@ private fun EmailAuthStepContent(
                         Icon(
                             imageVector = if (isLoginTab) Icons.Default.Login else Icons.Default.Check,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = androidx.compose.material3.LocalContentColor.current,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -988,7 +989,7 @@ private fun EmailAuthStepContent(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = Color.White
+                            color = androidx.compose.material3.LocalContentColor.current
                         )
                     }
                 }

@@ -113,7 +113,7 @@ fun FriendsPanelScreen(
     val textColor = if (isDarkTheme) Color.White else CmfDark
     val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
     val accentRed = MaterialTheme.colorScheme.primary
-    val accentGreen = Color(0xFF10B981)
+    val accentGreen = if (isDarkTheme) Color(0xFF69D8A4) else Color(0xFF176640)
 
     val partyState by FriendsPartyManager.partyState.collectAsStateWithLifecycle()
     val isJoined by FriendsPartyManager.isJoined.collectAsStateWithLifecycle()
@@ -152,7 +152,7 @@ fun FriendsPanelScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "AMIGOS",
+                                text = "Amigos",
                                 modifier = Modifier,
                                 fontFamily = BlockyFontFamily,
                                 fontWeight = FontWeight.Black,
@@ -160,12 +160,7 @@ fun FriendsPanelScreen(
                                 letterSpacing = 1.sp,
                                 color = textColor
                             )
-                            Text(
-                                text = if (isJoined) syncStatus else "RESPONSABILIDADE MÚTUA",
-                                fontSize = 10.sp,
-                                fontFamily = FontFamily.SansSerif,
-                                color = if (isJoined) accentGreen else subtextColor
-                            )
+                            if (isJoined) Text(syncStatus, style = MaterialTheme.typography.bodySmall, color = subtextColor)
                         }
                     }
                 },
@@ -221,8 +216,8 @@ fun FriendsPanelScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF26262B))
-                            .border(1.dp, Color(0xFF3F3F46), RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                             .padding(14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -235,13 +230,13 @@ fun FriendsPanelScreen(
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = bannerMessage ?: "",
-                                fontSize = 12.sp,
-                                color = Color.White,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(
                                 onClick = { bannerMessage = null },
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -527,7 +522,7 @@ fun FriendsPanelScreen(
 
             // Bottom space for dock
             item {
-                Spacer(modifier = Modifier.height(100.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
@@ -562,7 +557,7 @@ private fun NotConnectedHeroCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Shield,
-                        contentDescription = "Proteção de Amigos",
+                        contentDescription = null,
                         tint = accentRed,
                         modifier = Modifier.size(24.dp)
                     )
@@ -570,14 +565,14 @@ private fun NotConnectedHeroCard(
                 Spacer(modifier = Modifier.width(14.dp))
                 Column {
                     Text(
-                        text = "PAINEL DE AMIGOS",
+                        text = "Grupo de foco",
                         fontFamily = BlockyFontFamily,
                         fontWeight = FontWeight.Black,
                         fontSize = 15.sp,
                         color = textColor
                     )
                     Text(
-                        text = "Responsabilidade Mútua & Foco",
+                        text = "Convide quem vai acompanhar você.",
                         fontSize = 12.sp,
                         color = subtextColor
                     )
@@ -587,8 +582,8 @@ private fun NotConnectedHeroCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Conecte dois ou mais aparelhos usando um código de grupo. Vocês acompanharão o tempo de tela uns dos outros, apps usados e quantidade de respeito aos limites em tempo real.\n\n" +
-                        "🔒 Se qualquer usuário tentar instalar um app bloqueado, os outros amigos recebem uma notificação imediata e a instalação só será permitida se um amigo autorizar!",
+                text = "Compartilhe um código para reunir os participantes. O grupo pode acompanhar o uso dos apps e os limites.\n\n" +
+                        "Quando alguém pedir para instalar um app bloqueado, outro participante precisa aprovar.",
                 fontSize = 13.sp,
                 color = subtextColor,
                 lineHeight = 18.sp
@@ -615,7 +610,7 @@ private fun NotConnectedHeroCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "CRIAR NOVO GRUPO (PARTY)",
+                    text = "Criar grupo",
                     fontFamily = BlockyFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
@@ -648,7 +643,7 @@ private fun JoinWithCodeCard(
     ) {
         Column {
             Text(
-                text = "ENTRAR COM CÓDIGO",
+                text = "Entrar em um grupo",
                 fontFamily = BlockyFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
@@ -667,7 +662,8 @@ private fun JoinWithCodeCard(
             OutlinedTextField(
                 value = code,
                 onValueChange = onCodeChange,
-                placeholder = { Text("LCK2-…", color = subtextColor.copy(alpha = 0.6f)) },
+                label = { Text("Código do convite") },
+                placeholder = { Text("LCK2-…", color = subtextColor) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("friends_code_input_field"),
@@ -824,9 +820,8 @@ private fun PartyHeaderCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF222226))
-                    .border(1.dp, Color(0xFF333338), RoundedCornerShape(12.dp))
-                    .clickable { onCopyCode() }
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable(onClickLabel = "Copiar convite", onClick = onCopyCode)
                     .padding(horizontal = 14.dp, vertical = 12.dp)
                     .testTag("friends_copy_code_pill")
             ) {
@@ -835,20 +830,19 @@ private fun PartyHeaderCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text(
-                            text = "CÓDIGO DO GRUPO (COMPARTILHE COM SEU AMIGO)",
-                            fontSize = 9.sp,
+                            text = "Convite do grupo",
+                            fontSize = 13.sp,
                             fontFamily = FontFamily.SansSerif,
                             color = subtextColor
                         )
                         Text(
-                            text = if (PartyMessageSecurity.isValidCode(state.partyCode)) "LCK2 • TOQUE PARA COPIAR" else state.partyCode,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
+                            text = if (PartyMessageSecurity.isValidCode(state.partyCode)) "Código disponível" else state.partyCode,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
                             fontFamily = FontFamily.SansSerif,
-                            color = Color.White,
-                            letterSpacing = 2.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 

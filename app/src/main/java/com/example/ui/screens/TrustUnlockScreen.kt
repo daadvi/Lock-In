@@ -202,7 +202,7 @@ fun TrustUnlockScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Column {
                                 Text(
-                                    text = "DESBLOQUEIO DE CONFIANÇA",
+                                    text = "Desbloqueio de confiança",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Black,
                                     fontFamily = FontFamily.SansSerif,
@@ -210,7 +210,7 @@ fun TrustUnlockScreen(
                                     letterSpacing = 1.sp
                                 )
                                 Text(
-                                    text = "NÍVEL ${currentLockLevel.levelNumber}: ${currentLockLevel.title.uppercase()} • $remainingUnlocksToday/$maxDailyUnlocks RESTANTES HOJE",
+                                    text = "${currentLockLevel.title}. Desbloqueios restantes hoje: $remainingUnlocksToday de $maxDailyUnlocks",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = FontFamily.SansSerif,
@@ -241,7 +241,7 @@ fun TrustUnlockScreen(
                                     )
                                     Spacer(modifier = Modifier.height(12.dp))
                                     Text(
-                                        text = "ESTE APLICATIVO ESGOTOU OS DESBLOQUEIOS DE HOJE",
+                                        text = "Os desbloqueios de hoje acabaram",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black,
                                         fontFamily = FontFamily.SansSerif,
@@ -297,7 +297,7 @@ fun TrustUnlockScreen(
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Column {
                                                 Text(
-                                                    text = "ATENÇÃO: SUA OFENSIVA (STREAK) SERÁ QUEBRADA!",
+                                                    text = "Desbloquear agora interrompe sua sequência.",
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Black,
                                                     fontFamily = FontFamily.SansSerif,
@@ -496,7 +496,7 @@ fun TrustUnlockScreen(
                                     // Phrase input (Step Final)
                                     Column {
                                         Text(
-                                            text = "DIGITE A FRASE (MAIÚSCULAS E MINÚSCULAS SÃO ACEITAS):",
+                                            text = "Digite a frase. Maiúsculas e minúsculas são aceitas.",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = FontFamily.SansSerif,

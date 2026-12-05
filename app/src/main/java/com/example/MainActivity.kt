@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -198,7 +199,9 @@ class MainActivity : ComponentActivity() {
                         )
                     } else {
                         Box(modifier = Modifier.fillMaxSize()) {
+                            Column(modifier = Modifier.fillMaxSize().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
                             androidx.compose.animation.Crossfade(
+                                modifier = Modifier.weight(1f),
                                 targetState = currentScreen,
                                 animationSpec = androidx.compose.animation.core.tween(180),
                                 label = "screen_transition"
@@ -486,10 +489,10 @@ class MainActivity : ComponentActivity() {
                                     accentColor = MaterialTheme.colorScheme.primary,
                                     onNavigate = { screen -> currentScreen = screen },
                                     modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .navigationBarsPadding()
-                                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                                        .padding(horizontal = 4.dp, vertical = 2.dp)
                                 )
+                            }
+
                             }
 
                             // Dica de primeira visita em cada área ainda não explorada

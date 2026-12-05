@@ -120,7 +120,7 @@ fun ResetSettingsScreen(
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "INTERVALO DE RESET DOS TIMERS",
+                        text = "Renovação dos limites",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
@@ -151,7 +151,7 @@ fun ResetSettingsScreen(
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Text(
-                                        text = "Se você usou o celular até o tempo de tela acabar (ex: 23 minutos), o telefone só poderá ser usado novamente após o tempo de reset (ex: 2 horas, padrão 1 dia), pois o timer vai reiniciar.",
+                                        text = "Se o tempo de tela acabar, o aparelho fica bloqueado até o saldo ser renovado.",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
@@ -160,7 +160,7 @@ fun ResetSettingsScreen(
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text(
-                                    text = "Mesmo que você não zere o saldo de tempo no dia, ao final do ciclo de reset o seu limite total é restaurado integralmente.",
+                                    text = "Ao fim de cada ciclo, os limites voltam ao valor definido.",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 16.sp
@@ -171,7 +171,7 @@ fun ResetSettingsScreen(
 
                     item {
                         Text(
-                            text = "ESCOLHA A FREQUÊNCIA DE RESET:",
+                            text = "Frequência da renovação",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
@@ -266,7 +266,7 @@ fun ResetSettingsScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
                                     Text(
-                                        text = "Personalizado (a cada X horas)",
+                                        text = "Intervalo personalizado",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -345,7 +345,7 @@ fun ResetSettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Restaurar Todos os Timers Agora",
+                                text = "Restaurar os saldos agora",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )

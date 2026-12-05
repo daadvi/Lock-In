@@ -68,8 +68,8 @@ fun AppWidgetCard(
     )
 
     val surfaceBg = MaterialTheme.colorScheme.surface
-    val cardBg = if (isZero) (if (isDark) Color(0xFF351215) else Color(0xFFFEE2E2)) else surfaceBg
-    val borderCol = if (isZero) Color(0xFFEF4444) else MaterialTheme.colorScheme.outlineVariant
+    val cardBg = if (isZero) MaterialTheme.colorScheme.errorContainer else surfaceBg
+    val borderCol = if (isZero) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
     val borderWidth = if (isZero) 2.dp else 1.dp
     val textColor = MaterialTheme.colorScheme.onSurface
 
@@ -106,14 +106,14 @@ fun AppWidgetCard(
                 if (app.isBlocked || isZero) {
                     Box(
                         modifier = Modifier
-                            .background(Color(0xFFEF4444), RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.error, RoundedCornerShape(6.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onError,
                                 modifier = Modifier.size(9.dp)
                             )
                             Spacer(modifier = Modifier.width(3.dp))
@@ -122,7 +122,7 @@ fun AppWidgetCard(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Black,
                                 fontFamily = BlockyFontFamily,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onError
                             )
                         }
                     }
@@ -180,10 +180,11 @@ fun AppWidgetCard(
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = if (isZero) "00:00" else formattedTime,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                         fontSize = 25.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
-                        color = if (isZero) Color(0xFFEF4444) else textColor,
+                        color = if (isZero) MaterialTheme.colorScheme.onErrorContainer else textColor,
                         letterSpacing = 0.5.sp
                     )
                     Spacer(modifier = Modifier.width(4.dp))
@@ -191,7 +192,7 @@ fun AppWidgetCard(
                         text = if (isZero) "esgotado" else "restantes",
                         fontSize = 10.sp,
                         fontFamily = BlockyFontFamily,
-                        color = if (isZero) Color(0xFFEF4444) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isZero) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 2.dp)
                     )
                 }

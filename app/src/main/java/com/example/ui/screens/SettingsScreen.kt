@@ -204,7 +204,7 @@ fun SettingsScreen(
     }
     val detectedProfile = remember { DeviceInstructionHelper.getProfile() }
     val sections = listOf(
-        "FOCO E ALERTAS" to listOf(
+        "Foco e alertas" to listOf(
             SettingsTile("haptic", "Vibração ao tocar", "Retorno suave ao usar os controles.", Icons.Default.Vibration,
                 checked = hapticFeedbackEnabled, onClick = { setHaptic(!hapticFeedbackEnabled) }),
             SettingsTile("streak", "Lembrete de foco", "Revise sua sequência às 20h. Pausado durante o foco.", Icons.Default.NotificationsActive,
@@ -214,7 +214,7 @@ fun SettingsScreen(
             SettingsTile("mindful", "Pausa consciente", "Respire por 30 segundos antes de desbloquear.", Icons.Default.SelfImprovement,
                 checked = mindfulDelayEnabled, onClick = { triggerHaptic(); onSaveMindfulDelay(!mindfulDelayEnabled) })
         ),
-        "SUA CONTA E APARÊNCIA" to listOf(
+        "Conta e aparência" to listOf(
             SettingsTile("name", "Seu nome", userName.ifBlank { "Defina seu nome de foco" }, Icons.Default.Person,
                 onClick = { showNameDialog = true }),
             SettingsTile("island", "Ilha e cores", "Posição, tamanho, transparência e cor de destaque.", Icons.Default.ColorLens,
@@ -224,7 +224,7 @@ fun SettingsScreen(
             SettingsTile("password", "Senha de confiança", "Alterar senha ou recuperar o acesso.", Icons.Default.Key,
                 target = "password", onClick = { showPasswordDialog = true })
         ),
-        "BLOQUEIOS E PROTEÇÕES" to listOf(
+        "Bloqueios e proteções" to listOf(
             SettingsTile("levels", "Nível de Lock", currentLockLevel.title + " • Regras de desbloqueio.", Icons.Default.Layers,
                 target = "levels", onClick = { showChangeLockLevelDialog = true }),
             SettingsTile("absolute", "Bloqueio absoluto",
@@ -243,7 +243,7 @@ fun SettingsScreen(
             SettingsTile("uninstall", "Desinstalação", if (isDeviceAdminActive) "Proteção ativa • Senha e frases de confirmação." else "Configure a proteção contra remoção.", Icons.Default.DeleteForever,
                 target = "uninstall", onClick = { if (isDeviceAdminActive) showDeviceAdminDialog = true else DeviceAdminManager.requestDeviceAdmin(context) })
         ),
-        "DISPOSITIVO" to listOf(
+        "Dispositivo" to listOf(
             SettingsTile("permissions", "Central de permissões", "Confira os acessos necessários para o Lock In.", Icons.Default.Tune,
                 target = "permissions", onClick = onNavigateToPermissions),
             SettingsTile("reset", "Tempo de reset", "Quando liberar e reiniciar o limite do aparelho.", Icons.Default.Sync,
@@ -251,7 +251,7 @@ fun SettingsScreen(
             SettingsTile("background", "Manter app ativo", detectedProfile.family.displayName + " • Bateria e início automático.", Icons.Default.PhoneAndroid,
                 onClick = { showXiaomiDialog = true })
         ),
-        "SOBRE E PREFERÊNCIAS" to listOf(
+        "Sobre e preferências" to listOf(
             SettingsTile("info_card", "Informações e créditos", "Conheça o Lock In e quem ajudou a criá-lo.", Icons.Default.Info,
                 onClick = { showInfoDialog = true }),
             SettingsTile("defaults", "Restaurar preferências", "Redefina tema, alertas e pausa consciente.", Icons.Default.RestartAlt,
@@ -267,17 +267,18 @@ fun SettingsScreen(
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar") }
-                    Column {
-                        Text("CONFIGURAÇÕES", fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif)
-                        Text("Seu Lock In, do seu jeito", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text("Configurações", style = MaterialTheme.typography.titleLarge)
                 }
                 BoxWithConstraints(Modifier.fillMaxSize()) {
-                    // Two columns on phones; wider/landscape windows gain space without a horizontal scroll.
-                    val columns = if (maxWidth >= 700.dp) 4 else 2
+                    val textScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    val columns = when {
+                        maxWidth / textScale >= 700.dp -> 4
+                        maxWidth / textScale >= 316.dp -> 2
+                        else -> 1
+                    }
                     LazyVerticalGrid(columns = GridCells.Fixed(columns), state = gridState,
                         modifier = Modifier.fillMaxSize().testTag("settings_content"),
-                        contentPadding = PaddingValues(bottom = 120.dp),
+                        contentPadding = PaddingValues(bottom = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
                             PixelSettingsHeroCard(accentColor, currentThemeMode, hapticFeedbackEnabled, streakRemindersEnabled,
@@ -295,9 +296,8 @@ fun SettingsScreen(
                         }
                         sections.forEach { (title, tiles) ->
                             item(key = title, span = { GridItemSpan(maxLineSpan) }) {
-                                Text(title, Modifier.padding(top = 12.dp, bottom = 2.dp), fontSize = 11.sp,
-                                    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                                Text(title, Modifier.padding(top = 16.dp, bottom = 2.dp),
+                                    style = MaterialTheme.typography.titleMedium)
                             }
                             tiles.forEach { tile -> item(key = tile.key) { SettingsGridTile(tile, accentColor) } }
                         }
@@ -461,9 +461,6 @@ private fun PixelSettingsHeroCard(
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     NothingCard {
-        Text("DO SEU JEITO", fontFamily = FontFamily.SansSerif, fontSize = 11.sp,
-            letterSpacing = 1.sp, color = muted)
-        Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PixelShortcut("Tema", when (themeMode) { "DARK" -> "Escuro"; "SYSTEM" -> "Sistema"; else -> "Claro" },
                 onTheme, Modifier.weight(1f).testTag("settings_hero_theme")) {
@@ -670,19 +667,18 @@ private fun SettingsGridTile(tile: SettingsTile, accentColor: Color) {
     val tag = if (tile.checked != null) "settings_toggle_${tile.key}" else "settings_${tile.key}"
     val action = if (tile.checked != null) Modifier.toggleable(tile.checked, role = Role.Switch, onValueChange = { tile.onClick() })
         else Modifier.clickable(role = Role.Button, onClick = tile.onClick)
-    Column(Modifier.fillMaxWidth().heightIn(min = 168.dp).testTag(tag)
+    Column(Modifier.fillMaxWidth().heightIn(min = 104.dp).testTag(tag)
         .clip(shape).background(MaterialTheme.colorScheme.surface)
-        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape).then(action).padding(14.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Icon(tile.icon, null, tint = accentColor, modifier = Modifier.size(22.dp))
+        .then(action).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(tile.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             if (tile.checked != null) NothingSwitch(tile.checked, null, accentColor)
-            else Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
+            else Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
         }
-        Spacer(Modifier.height(16.dp))
-        Text(tile.title, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface)
-        Spacer(Modifier.height(6.dp))
-        Text(tile.summary, fontSize = 12.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tile.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(tile.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

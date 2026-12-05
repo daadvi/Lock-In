@@ -89,7 +89,7 @@ fun AppGroupConfigDialog(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                 .padding(20.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -270,11 +270,11 @@ fun AppGroupConfigDialog(
 
                                     IconButton(
                                         onClick = { selectedPackages.remove(pkg) },
-                                        modifier = Modifier.size(24.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Close,
-                                            contentDescription = "Remover",
+                                            contentDescription = "Remover $label do grupo",
                                             tint = Color.Gray,
                                             modifier = Modifier.size(16.dp)
                                         )
@@ -330,7 +330,7 @@ fun AppGroupConfigDialog(
                         },
                         enabled = selectedPackages.isNotEmpty(),
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
                         Text("Salvar", fontWeight = FontWeight.Bold)
                     }
@@ -373,7 +373,7 @@ fun GroupAppPickerDialog(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                 .padding(18.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -465,7 +465,7 @@ fun GroupAppPickerDialog(
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
                 ) {
                     Text("Concluir Seleção (${selectedPackages.size})", fontWeight = FontWeight.Bold)
                 }

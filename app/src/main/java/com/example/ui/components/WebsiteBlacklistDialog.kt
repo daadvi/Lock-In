@@ -88,10 +88,10 @@ fun WebsiteBlacklistDialog(
     var passwordConfirmInput by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
-    val dialogBg = if (isDarkTheme) Color(0xFF16161A) else MaterialTheme.colorScheme.surface
-    val cardBg = if (isDarkTheme) Color(0xFF202026) else MaterialTheme.colorScheme.surfaceVariant
-    val borderColor = if (isDarkTheme) Color(0xFF2E2E38) else MaterialTheme.colorScheme.outlineVariant
-    val primaryText = if (isDarkTheme) Color.White else CmfDark
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val cardBg = MaterialTheme.colorScheme.surfaceVariant
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val primaryText = MaterialTheme.colorScheme.onSurface
 
     Dialog(onDismissRequest = onDismiss) {
         Box(

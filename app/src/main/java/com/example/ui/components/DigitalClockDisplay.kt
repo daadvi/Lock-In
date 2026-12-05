@@ -22,6 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -44,8 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.CmfBorder
 import com.example.ui.theme.CmfDark
-import com.example.ui.theme.CmfLightGray
-import com.example.ui.theme.CmfMutedText
 import com.example.ui.theme.CmfWhite
 import com.example.ui.theme.LocalCustomTextColor
 
@@ -81,8 +81,8 @@ fun DigitalClockDisplay(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(CmfWhite)
-            .border(1.2.dp, CmfBorder, RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -91,14 +91,14 @@ fun DigitalClockDisplay(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = label.uppercase(),
-                    fontSize = 11.sp,
+                    text = label,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
-                    color = CmfMutedText,
-                    letterSpacing = 1.sp
+                    color = MaterialTheme.colorScheme.onSurface,
+                    letterSpacing = 0.sp
                 )
                 if (subLabel != null) {
                     Text(
@@ -114,8 +114,9 @@ fun DigitalClockDisplay(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(CmfLightGray)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { showTimePickerDialog = true }
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -123,7 +124,7 @@ fun DigitalClockDisplay(
                     Icon(
                         imageVector = Icons.Default.Timer,
                         contentDescription = "Abrir Relógio",
-                        tint = CmfDark,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
@@ -132,7 +133,7 @@ fun DigitalClockDisplay(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
-                        color = CmfDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -198,11 +199,11 @@ fun DigitalClockDisplay(
             )
             QuickStepButton(
                 text = "+5m",
-                onClick = { onMinutesChanged((totalMinutes + 5).coerceAtMost(720)) }
+                onClick = { onMinutesChanged((totalMinutes + 5).coerceAtMost(1440)) }
             )
             QuickStepButton(
                 text = "+15m",
-                onClick = { onMinutesChanged((totalMinutes + 15).coerceAtMost(720)) }
+                onClick = { onMinutesChanged((totalMinutes + 15).coerceAtMost(1440)) }
             )
         }
 
@@ -220,7 +221,7 @@ fun DigitalClockDisplay(
             colors = SliderDefaults.colors(
                 thumbColor = accentColor,
                 activeTrackColor = accentColor,
-                inactiveTrackColor = CmfLightGray
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
         )
 
@@ -232,13 +233,13 @@ fun DigitalClockDisplay(
                 text = "1 min",
                 fontSize = 11.sp,
                 fontFamily = BlockyFontFamily,
-                color = CmfMutedText
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = "3 horas",
                 fontSize = 11.sp,
                 fontFamily = BlockyFontFamily,
-                color = CmfMutedText
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -253,9 +254,8 @@ private fun DigitalSegmentBox(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .background(CmfLightGray.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
-            .border(1.dp, CmfBorder, RoundedCornerShape(8.dp))
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         AnimatedRollingText(
             text = digits,
@@ -269,8 +269,8 @@ private fun DigitalSegmentBox(
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = BlockyFontFamily,
-            color = CmfMutedText,
-            letterSpacing = 1.sp
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            letterSpacing = 0.sp
         )
     }
 }
@@ -284,17 +284,17 @@ private fun QuickStepButton(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(CmfLightGray)
-            .border(1.dp, CmfBorder, RoundedCornerShape(8.dp))
-            .tactilePress(scaleDown = 0.93f, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .tactilePress(scaleDown = 0.96f, onClick = onClick)
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .padding(horizontal = 4.dp)
     ) {
         Text(
             text = text,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = BlockyFontFamily,
-            color = CmfDark
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

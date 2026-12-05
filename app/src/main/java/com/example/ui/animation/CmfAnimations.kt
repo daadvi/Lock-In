@@ -44,6 +44,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -111,7 +114,7 @@ fun Modifier.tactilePress(
     if (onClick != null) {
         mod.clickable(
             interactionSource = interactionSource,
-            indication = ripple(color = Color.Black.copy(alpha = 0.15f)),
+            indication = ripple(),
             onClick = {
                 com.example.util.AppHaptics.tap(context)
                 onClick()
@@ -387,6 +390,7 @@ fun PulsingFocusAura(
  * An industrial vertical notched lever slider inspired by analog controls.
  * Allows quick snapping or smooth dragging to adjust minutes with tactile notches.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun CmfAnalogLever(
     currentMinutes: Int,
@@ -396,65 +400,29 @@ fun CmfAnalogLever(
     stepsList: List<Int> = listOf(5, 10, 15, 30, 45, 60, 90, 120)
 ) {
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
-    val density = LocalDensity.current
-
-    // Current index in stepsList or closest
-    val closestIndex = stepsList.indexOfFirst { it >= currentMinutes }.let { if (it == -1) stepsList.size - 1 else it }
-    var selectedIndex by remember(currentMinutes) { mutableStateOf(closestIndex) }
-
-    fun triggerTick() = com.example.util.AppHaptics.tap(context)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(CmfLightGray.copy(alpha = 0.5f))
-            .border(1.dp, CmfBorder, RoundedCornerShape(14.dp))
-            .padding(vertical = 12.dp, horizontal = 14.dp)
+    val colors = androidx.compose.material3.MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.FlowRow(
+        modifier = modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            stepsList.forEachIndexed { index, minutes ->
-                val isSelected = index == selectedIndex
-                val scale by animateFloatAsState(
-                    targetValue = if (isSelected) 1.08f else 1.0f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    ),
-                    label = "notch_scale"
+        stepsList.forEach { minutes ->
+            val selected = minutes == currentMinutes
+            Box(
+                modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(if (selected) colors.primary else Color.Transparent)
+                    .selectable(selected, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                        com.example.util.AppHaptics.tap(context)
+                        onMinutesChanged(minutes)
+                    }
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (minutes % 60 == 0) "${minutes / 60}h" else "${minutes}m",
+                    style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                    color = if (selected) colors.onPrimary else colors.onSurface
                 )
-
-                Box(
-                    modifier = Modifier
-                        .scale(scale)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (isSelected) accentColor else Color.Transparent)
-                        .border(
-                            width = 1.dp,
-                            color = if (isSelected) accentColor else CmfBorder,
-                            shape = RoundedCornerShape(8.dp)
-                        )
-                        .clickable {
-                            selectedIndex = index
-                            triggerTick()
-                            onMinutesChanged(minutes)
-                        }
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (minutes >= 60) "${minutes / 60}h" else "${minutes}m",
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold,
-                        fontFamily = BlockyFontFamily,
-                        color = if (isSelected) Color.White else CmfDark
-                    )
-                }
             }
         }
     }

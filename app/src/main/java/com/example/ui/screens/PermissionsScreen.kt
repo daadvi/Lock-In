@@ -22,7 +22,8 @@ fun PermissionsScreen(onBack: () -> Unit) {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
                 }
-                Text("Permissões do Lock In", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                Text("Permissões do Lock In", modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.titleLarge)
             }
             PermissionSetup(
                 modifier = Modifier.weight(1f),

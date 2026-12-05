@@ -88,10 +88,10 @@ fun ChangeLockLevelDialog(
     val app = com.example.LockInApplication.instance
     val userPrefs = app.userPreferences
 
-    val cardBg = if (isDark) Color(0xFF18181B) else MaterialTheme.colorScheme.surface
-    val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
-    val borderColor = if (isDark) Color(0xFF27272A) else MaterialTheme.colorScheme.outlineVariant
+    val cardBg = MaterialTheme.colorScheme.surface
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subtextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
 
     var pendingTargetLevel by remember { mutableStateOf<LockLevel?>(null) }
     var isInDowngradeChallenge by remember { mutableStateOf(false) }

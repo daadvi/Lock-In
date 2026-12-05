@@ -254,8 +254,8 @@ fun HighFrictionSecurityChallengeFlow(
 
     val isDark = LocalIsDarkTheme.current
     val screenBg = if (isDark) Color(0xFF0C0C0E) else MaterialTheme.colorScheme.surface
-    val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subtextColor = MaterialTheme.colorScheme.onSurfaceVariant
     val phraseBoxBg = if (isDark) Color(0xFF1E1E26) else Color(0xFFF3F4F6)
     val phraseBoxBorder = if (isDark) Color(0xFF2E2E38) else MaterialTheme.colorScheme.outlineVariant
 

@@ -9,6 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import com.example.ui.components.TextInputProtection
 
@@ -49,6 +52,22 @@ private val CmfDarkColorScheme = darkColorScheme(
     outlineVariant = Color(0xFF333A2D)
 )
 
+internal fun colorContrast(a: Color, b: Color): Float {
+    val first = a.luminance()
+    val second = b.luminance()
+    return (maxOf(first, second) + 0.05f) / (minOf(first, second) + 0.05f)
+}
+
+internal fun readableAccent(requested: Color, surface: Color): Color {
+    val ink = if (surface.luminance() > 0.5f) Color.Black else Color.White
+    for (step in 0..20) {
+        val candidate = lerp(requested, ink, step / 20f)
+        val container = candidate.copy(alpha = 0.12f).compositeOver(surface)
+        if (colorContrast(candidate, container) >= 4.5f) return candidate
+    }
+    return ink
+}
+
 @Composable
 fun LockInTheme(
     customTextColor: Color = CmfDefaultOrange,
@@ -62,14 +81,15 @@ fun LockInTheme(
         else -> isSystemDark
     }
 
-    val accent = if (customTextColor == CmfDefaultOrange) {
+    val requested = if (customTextColor == CmfDefaultOrange) {
         if (isDark) Color(0xFFFF8A4C) else Color(0xFFB83D00)
     } else customTextColor
     val baseScheme = if (isDark) CmfDarkColorScheme else CmfColorScheme
+    val accent = androidx.compose.runtime.remember(requested, baseScheme) { readableAccent(requested, baseScheme.surfaceVariant) }
     val dynamicScheme = baseScheme.copy(
         primary = accent,
-        onPrimary = if (isDark) Color(0xFF241108) else Color.White,
-        primaryContainer = accent.copy(alpha = if (isDark) 0.2f else 0.12f),
+        onPrimary = if (colorContrast(accent, Color.White) >= 4.5f) Color.White else Color.Black,
+        primaryContainer = accent.copy(alpha = 0.12f).compositeOver(baseScheme.surface),
         onPrimaryContainer = accent
     )
 

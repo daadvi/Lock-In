@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,7 +71,7 @@ fun guideFor(screen: Screen): ScreenGuide = when (screen) {
         title = "SEU PAINEL",
         objective = "Aqui você vê o resumo do seu dia: o limite de tela do aparelho e o tempo restante de cada app, grupo e site.",
         howTo = listOf(
-            "Ative \"LIMITE DIÁRIO ATIVO NO APARELHO\" para controlar o tempo de celular como um todo.",
+            "Use o limite diário para definir quanto tempo quer passar no celular.",
             "Acompanhe o tempo restante nos cards de apps e grupos.",
             "Use o dock na parte de baixo para trocar de área."
         )
@@ -168,7 +171,7 @@ fun guideFor(screen: Screen): ScreenGuide = when (screen) {
         howTo = listOf(
             "O nível de lock define quantas vezes a senha é pedida (1, 3 ou 5).",
             "O Bloqueio Absoluto é sempre ativo; no nível Obcecado nada sai da lista.",
-            "Senha de confiança, desinstalação, banco, backup e tema ficam aqui."
+            "Aqui você também encontra a senha de confiança, o backup e as preferências de aparência."
         )
     )
 }
@@ -187,66 +190,29 @@ fun FirstVisitHintOverlay(
     var visible by remember(screen) { mutableStateOf(!FirstVisitHints.wasVisited(context, screen)) }
     if (!visible) return
 
-    val accent = LocalCustomTextColor.current
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.66f))
-            .clickable { },
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 360.dp)
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
-                .padding(20.dp)
-                .testTag("first_visit_hint"),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = guide.title,
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
-                letterSpacing = 2.sp,
-                color = accent
-            )
-            Text(
-                text = guide.objective,
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = "COMO USAR",
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Bold,
-                fontSize = 11.sp,
-                letterSpacing = 1.5.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val dismiss = {
+        FirstVisitHints.markVisited(context, screen)
+        visible = false
+    }
+    AlertDialog(
+        modifier = modifier.testTag("first_visit_hint"),
+        onDismissRequest = dismiss,
+        title = { Text(guide.title.lowercase().replaceFirstChar { it.titlecase() }) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(guide.objective, style = MaterialTheme.typography.bodyLarge)
                 guide.howTo.forEach { tip ->
-                    Text(
-                        text = "• $tip",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("•")
+                        Text(tip, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
-            Spacer(Modifier.height(2.dp))
-            Button(
-                onClick = {
-                    FirstVisitHints.markVisited(context, screen)
-                    visible = false
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("first_visit_hint_dismiss"),
-                colors = ButtonDefaults.buttonColors(containerColor = accent)
-            ) {
-                Text("ENTENDI", fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = Color.White)
+        },
+        confirmButton = {
+            Button(onClick = dismiss, modifier = Modifier.testTag("first_visit_hint_dismiss")) {
+                Text("Entendi")
             }
         }
-    }
+    )
 }

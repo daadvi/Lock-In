@@ -105,24 +105,19 @@ fun WebLinksScreen(
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "LINKS DA WEB LIMITADOS",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.SansSerif,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        letterSpacing = 1.sp
+                        text = "Limites de sites",
+                        style = MaterialTheme.typography.titleLarge
                     )
                 }
 
                 // Add URL Input Card
                 NothingCard(
-                    title = "ADICIONAR SITE OU DOMÍNIO",
-                    badge = "NOVO LINK"
+                    title = "Adicionar site"
                 ) {
                     Column {
                         Text(
-                            text = "Limite o uso de sites da web em navegadores (Chrome, Samsung Internet, etc.) caso não tenham app ou queira reforçar:",
-                            fontSize = 11.sp,
+                            text = "Cada site começa com um limite de 15 minutos.",
+                            fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 16.sp
                         )
@@ -135,7 +130,8 @@ fun WebLinksScreen(
                             OutlinedTextField(
                                 value = newUrlInput,
                                 onValueChange = { newUrlInput = it },
-                                placeholder = { Text("Ex: reddit.com") },
+                                label = { Text("Domínio") },
+                                placeholder = { Text("exemplo.com") },
                                 singleLine = true,
                                 modifier = Modifier
                                     .weight(1f)
@@ -152,6 +148,7 @@ fun WebLinksScreen(
                             Spacer(modifier = Modifier.width(8.dp))
 
                             Button(
+                                enabled = cleanDomain(newUrlInput).isNotBlank(),
                                 onClick = {
                                     val cleaned = cleanDomain(newUrlInput)
                                     if (cleaned.isNotBlank()) {
@@ -184,7 +181,7 @@ fun WebLinksScreen(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = accentColor,
-                                    contentColor = Color.White
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             ) {
                                 Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar")
@@ -199,7 +196,7 @@ fun WebLinksScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFFFFF9F5), RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                         .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
                         .padding(12.dp)
                 ) {
@@ -212,8 +209,8 @@ fun WebLinksScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Sincronização automática: ao limitar um app (ex: Facebook), o site correspondente (facebook.com) também é bloqueado pelo mesmo timer.",
-                            fontSize = 11.sp,
+                            text = "Sites vinculados a um app compartilham o limite dele.",
+                            fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 15.sp
                         )
@@ -223,8 +220,8 @@ fun WebLinksScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "SITES ATUALMENTE MONITORADOS (${websites.size}):",
-                    fontSize = 10.sp,
+                    text = "Sites monitorados (${websites.size})",
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -238,6 +235,10 @@ fun WebLinksScreen(
                         .weight(1f),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    if (websites.isEmpty()) item {
+                        Text("Adicione um domínio acima para acompanhar seu tempo no navegador.",
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     items(websites, key = { it.id }) { web ->
                         WebItemRow(
                             website = web,

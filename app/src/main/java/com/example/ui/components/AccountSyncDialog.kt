@@ -200,7 +200,7 @@ fun AccountSyncDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFF7F7FA))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                             .padding(14.dp)
                     ) {
@@ -217,14 +217,14 @@ fun AccountSyncDialog(
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Black,
                                     fontFamily = BlockyFontFamily,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = account.displayName.uppercase(),
-                                    fontSize = 13.sp,
+                                    text = account.displayName,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Black,
                                     fontFamily = BlockyFontFamily,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -271,7 +271,7 @@ fun AccountSyncDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFF9F9FB))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                             .padding(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -642,8 +642,7 @@ fun AccountSyncDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFFE8F5E9))
-                                .border(1.dp, Color(0xFF81C784), RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -658,7 +657,7 @@ fun AccountSyncDialog(
                                 text = "Backup existente encontrado para este e-mail. Digite a senha cadastrada para autenticar e restaurar seus dados.",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = Color(0xFF1B5E20)
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -669,7 +668,7 @@ fun AccountSyncDialog(
                             text = errorMessage ?: "",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFD32F2F),
+                            color = MaterialTheme.colorScheme.error,
                             fontFamily = FontFamily.SansSerif
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -794,10 +793,10 @@ fun PasswordRequirementChip(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(if (isValid) Color(0xFFE8F5E9) else Color(0xFFF3F3F5))
+            .background(if (isValid) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
             .border(
                 1.dp,
-                if (isValid) Color(0xFF81C784) else Color(0xFFE0E0E0),
+                if (isValid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 RoundedCornerShape(4.dp)
             )
             .padding(horizontal = 6.dp, vertical = 3.dp)
@@ -805,10 +804,10 @@ fun PasswordRequirementChip(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = if (isValid) "✓ $text" else "• $text",
-                fontSize = 8.5.sp,
+                fontSize = 12.sp,
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Bold,
-                color = if (isValid) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isValid) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

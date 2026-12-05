@@ -52,10 +52,10 @@ fun RestrictedSettingsCard(
     val isDark = LocalIsDarkTheme.current
     val isApplicable = RestrictedSettingsHelper.isRestrictedSettingsApplicable()
 
-    val cardBg = if (isDark) Color(0xFF18181B) else MaterialTheme.colorScheme.surface
-    val borderCol = if (isDark) Color(0xFF27272A) else MaterialTheme.colorScheme.outlineVariant
-    val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFD1D5DB) else Color(0xFF52525B)
+    val cardBg = MaterialTheme.colorScheme.surface
+    val borderCol = MaterialTheme.colorScheme.outlineVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subtextColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(
         modifier = modifier

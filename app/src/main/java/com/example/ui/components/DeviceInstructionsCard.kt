@@ -59,10 +59,10 @@ fun DeviceInstructionsCard(
     val isDark = LocalIsDarkTheme.current
     val profile = remember { DeviceInstructionHelper.getProfile() }
 
-    val cardBg = if (isDark) Color(0xFF16161B) else Color.White
-    val borderColor = if (isDark) Color(0xFF2E2E36) else MaterialTheme.colorScheme.outlineVariant
-    val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
+    val cardBg = MaterialTheme.colorScheme.surface
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subtextColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     NothingCard(
         modifier = modifier.fillMaxWidth().testTag("device_instructions_card"),

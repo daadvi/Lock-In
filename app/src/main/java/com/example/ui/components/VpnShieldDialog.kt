@@ -1,4 +1,5 @@
 package com.example.ui.components
+import androidx.compose.material3.MaterialTheme
 
 import android.app.Activity
 import android.net.VpnService
@@ -84,10 +85,10 @@ fun VpnShieldDialog(
         }
     }
 
-    val dialogBg = if (isDarkTheme) Color(0xFF16161A) else CmfWhite
-    val cardBg = if (isDarkTheme) Color(0xFF202026) else CmfLightGray
-    val borderColor = if (isDarkTheme) Color(0xFF2E2E38) else CmfBorder
-    val primaryText = if (isDarkTheme) Color.White else CmfDark
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val cardBg = MaterialTheme.colorScheme.surfaceVariant
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val primaryText = MaterialTheme.colorScheme.onSurface
 
     Dialog(onDismissRequest = onDismiss) {
         Box(

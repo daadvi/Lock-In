@@ -12,6 +12,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +40,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Block
@@ -264,12 +269,9 @@ fun FocusTimeScreen(
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "FOCO E ROTINAS",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = BlockyFontFamily,
-                        color = textColor,
-                        letterSpacing = 1.sp
+                        text = "Foco e rotinas",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = textColor
                     )
                 }
 
@@ -279,6 +281,7 @@ fun FocusTimeScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(tabBg)
+                        .selectableGroup()
                         .padding(4.dp)
                 ) {
                     Box(
@@ -286,12 +289,13 @@ fun FocusTimeScreen(
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (selectedTab == 0) activeTabBg else Color.Transparent)
-                            .clickable { selectedTab = 0 }
+                            .selectable(selectedTab == 0, role = Role.Tab) { selectedTab = 0 }
+                            .heightIn(min = 48.dp)
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "BLOQUEAR AGORA",
+                            text = "Foco agora",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
@@ -304,12 +308,13 @@ fun FocusTimeScreen(
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (selectedTab == 1) activeTabBg else Color.Transparent)
-                            .clickable { selectedTab = 1 }
+                            .selectable(selectedTab == 1, role = Role.Tab) { selectedTab = 1 }
+                            .heightIn(min = 48.dp)
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "ROTINAS",
+                            text = "Rotinas",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
@@ -335,14 +340,14 @@ fun FocusTimeScreen(
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(if (isDark) Color(0xFF2C1712) else Color(0xFFFFF0ED))
                                     .testTag("focus_warning_card")
-                                    .border(1.5.dp, Color(0xFFFF4400), RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(12.dp))
                                     .padding(14.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.Top) {
                                     Icon(
                                         imageVector = Icons.Default.Warning,
                                         contentDescription = null,
-                                        tint = Color(0xFFFF4400),
+                                        tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
@@ -352,7 +357,7 @@ fun FocusTimeScreen(
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Black,
                                             fontFamily = BlockyFontFamily,
-                                            color = Color(0xFFFF4400),
+                                            color = MaterialTheme.colorScheme.error,
                                             letterSpacing = 0.5.sp
                                         )
                                         Spacer(modifier = Modifier.height(3.dp))
@@ -634,7 +639,7 @@ fun FocusTimeScreen(
                                     ) {
                                         Column {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text(text = "💡", fontSize = 14.sp)
+                                                Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
                                                     text = "INDICAÇÃO DE APPS REALMENTE ÚTEIS:",
@@ -676,7 +681,7 @@ fun FocusTimeScreen(
                                                                 .fillMaxWidth()
                                                                 .clip(RoundedCornerShape(8.dp))
                                                                 .background(MaterialTheme.colorScheme.surface)
-                                                                .border(1.dp, if (isAlreadyAdded) Color(0xFF00C853) else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                                                .border(1.dp, if (isAlreadyAdded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                                                             horizontalArrangement = Arrangement.SpaceBetween,
                                                             verticalAlignment = Alignment.CenterVertically
@@ -692,9 +697,9 @@ fun FocusTimeScreen(
 
                                                             if (isAlreadyAdded) {
                                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                                    Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = Color(0xFF00C853), modifier = Modifier.size(14.dp))
+                                                                    Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                                                                     Spacer(modifier = Modifier.width(3.dp))
-                                                                    Text(text = "LIBERADO", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color(0xFF00C853))
+                                                                    Text(text = "Liberado", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                                                 }
                                                             } else {
                                                                 Box(
@@ -845,7 +850,7 @@ fun FocusTimeScreen(
                             }
                         }
 
-                        item { Spacer(modifier = Modifier.height(90.dp)) }
+                        item { Spacer(modifier = Modifier.height(16.dp)) }
                     }
                 } else {
                     // --- TAB 2: ROTINAS DE BLOQUEIO SEPARADAS POR APPS (FOTO 1 & REQUISITO 1) ---
@@ -1221,7 +1226,7 @@ fun FocusTimeScreen(
                             }
                         }
 
-                        item { Spacer(modifier = Modifier.height(90.dp)) }
+                        item { Spacer(modifier = Modifier.height(16.dp)) }
                     }
                 }
             }
