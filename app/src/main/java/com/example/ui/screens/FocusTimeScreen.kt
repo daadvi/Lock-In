@@ -1443,13 +1443,14 @@ fun FocusTimeScreen(
 
         // Custom Duration Dialog (Permite colocar o tempo livremente com o relógio Nothing CMF)
         if (showCustomDurationDialog) {
-            val initialH = (durationMinutes / 60).coerceIn(0, 23)
+            val initialH = (durationMinutes / 60).coerceIn(0, 24)
             val initialM = (durationMinutes % 60).coerceIn(0, 59)
 
             CmfTimePickerDialog(
                 initialHour = initialH,
                 initialMinute = initialM,
                 title = "DEFINIR TEMPO DE BLOQUEIO",
+                isDuration = true,
                 accentColor = accentColor,
                 onConfirm = { h, m ->
                     val total = (h * 60 + m).coerceIn(1, 1440)

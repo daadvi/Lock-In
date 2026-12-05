@@ -67,6 +67,7 @@ fun DigitalClockDisplay(
             initialHour = hours,
             initialMinute = minutes,
             title = label,
+            isDuration = true,
             accentColor = accentColor,
             onConfirm = { h, m ->
                 val total = (h * 60 + m).coerceIn(1, 1440)
