@@ -692,11 +692,10 @@ private fun ChangeNameDialog(
     var nameText by remember { mutableStateOf(currentName) }
     var errorText by remember { mutableStateOf<String?>(null) }
 
-    val isDark = LocalIsDarkTheme.current
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val dialogBorder = if (isDark) Color(0xFF2E2E34) else Color(0xFFE2E2E6)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val inputBg = if (isDark) Color(0xFF27272A) else Color(0xFFF4F4F6)
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val dialogBorder = MaterialTheme.colorScheme.outlineVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val inputBg = MaterialTheme.colorScheme.surfaceVariant
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
@@ -709,19 +708,17 @@ private fun ChangeNameDialog(
         ) {
             Column {
                 Text(
-                    text = "SEU NOME",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.SansSerif,
+                    text = "Seu nome",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
                     color = titleColor
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Personalize como você é identificado no app e nas notificações de foco.",
-                    fontSize = 11.sp,
-                    color = CmfMutedText,
-                    lineHeight = 15.sp
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -732,7 +729,7 @@ private fun ChangeNameDialog(
                         nameText = it
                         errorText = null
                     },
-                    label = { Text("Nome de Exibição", color = if (isDark) Color(0xFFA1A1AA) else Color(0xFF71717A)) },
+                    label = { Text("Nome de exibição") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -740,9 +737,9 @@ private fun ChangeNameDialog(
                         unfocusedTextColor = titleColor,
                         cursorColor = accentColor,
                         focusedBorderColor = accentColor,
-                        unfocusedBorderColor = if (isDark) Color(0xFF3F3F46) else Color(0xFFD4D4D8),
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedLabelColor = accentColor,
-                        unfocusedLabelColor = if (isDark) Color(0xFFA1A1AA) else Color(0xFF71717A),
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         focusedContainerColor = inputBg,
                         unfocusedContainerColor = inputBg
                     )
@@ -750,7 +747,7 @@ private fun ChangeNameDialog(
 
                 if (errorText != null) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(text = errorText ?: "", fontSize = 10.sp, color = Color(0xFFFF4400))
+                    Text(text = errorText ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -761,9 +758,9 @@ private fun ChangeNameDialog(
                 ) {
                     TextButton(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f).height(44.dp)
+                        modifier = Modifier.weight(1f).height(48.dp)
                     ) {
-                        Text("CANCELAR", fontSize = 11.sp, color = if (isDark) Color.Gray else Color(0xFF71717A), fontWeight = FontWeight.Bold)
+                        Text("Cancelar", style = MaterialTheme.typography.labelLarge)
                     }
 
                     Button(
@@ -775,11 +772,11 @@ private fun ChangeNameDialog(
                             }
                             onSaveName(trimmed)
                         },
-                        modifier = Modifier.weight(1f).height(44.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                     ) {
-                        Text("SALVAR", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Salvar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }
