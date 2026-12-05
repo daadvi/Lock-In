@@ -161,6 +161,7 @@ fun StylingScreen(
 
                                 FlowRow(
                                     modifier = Modifier.fillMaxWidth().selectableGroup(),
+                                    maxItemsInEachRow = 2,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
@@ -169,7 +170,7 @@ fun StylingScreen(
                                         val c = Color(item.hex.toColorInt())
                                         Column(
                                             modifier = Modifier
-                                                .width(112.dp)
+                                                .weight(1f)
                                                 .clip(RoundedCornerShape(6.dp))
                                                 .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
                                                 .selectable(isSelected, role = Role.RadioButton) { onSaveTextColorHex(item.hex) }
