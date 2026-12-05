@@ -156,7 +156,7 @@ fun AppBottomDock(
                         .padding(vertical = 4.dp)
                         .clip(RoundedCornerShape(50))
                         .background(animatedBgColor)
-                        .semantics { contentDescription = item.label }
+                        .semantics { if (compact) contentDescription = item.label }
                         .selectable(selected = isSelected, role = Role.Tab, onClick = {
                             if (currentScreen != item.screen) {
                                 com.example.util.AppHaptics.tap(context)
