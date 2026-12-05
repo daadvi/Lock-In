@@ -181,7 +181,7 @@ fun AppGroupWidgetCard(
             Spacer(modifier = Modifier.height(2.dp))
 
             Text(
-                text = "${packageList.size} apps inclusos",
+                text = if (packageList.size == 1) "1 app incluso" else "${packageList.size} apps inclusos",
                 fontSize = 10.sp,
                 fontFamily = BlockyFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
