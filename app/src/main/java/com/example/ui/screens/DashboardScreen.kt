@@ -218,7 +218,7 @@ fun DashboardScreen(
                                         Text(
                                             text = "SEQUÊNCIA SUBIU! +1 DIA",
                                             fontSize = 13.sp,
-                                            fontWeight = FontWeight.Black,
+                                            fontWeight = FontWeight.Bold,
                                             fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = accentColor
                                         )
@@ -249,7 +249,7 @@ fun DashboardScreen(
                                 Button(
                                     onClick = { StreakManager.dismissStreakCelebration() },
                                     modifier = Modifier.fillMaxWidth().height(36.dp),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                     colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                                 ) {
                                     Text(
@@ -302,27 +302,17 @@ fun DashboardScreen(
                     }
                     NothingCard(
                         title = "Tempo restante",
-                        backgroundColor = MaterialTheme.colorScheme.primaryContainer,
-                        borderColor = MaterialTheme.colorScheme.primaryContainer,
+                        backgroundColor = MaterialTheme.colorScheme.surface,
+                        borderColor = Color.Transparent,
                         onClick = { showAdjustScreenTimeDialog = true }
                     ) {
                         val ink = if (isScreenTimeLockout) MaterialTheme.colorScheme.error else accentColor
-                        Text(
+                        com.example.ui.components.TimeBalanceDisplay(
                             text = clockText,
-                            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum", fontFamily = com.example.ui.theme.DotFontFamily),
-                            fontSize = if (hasLimit) 52.sp else 30.sp,
-                            fontWeight = FontWeight.Bold,
+                            remainingFraction = if (isScreenTimeLockout) 0f else progress,
+                            hasLimit = hasLimit,
                             color = ink
                         )
-                        if (hasLimit) {
-                            Spacer(Modifier.height(10.dp))
-                            LinearProgressIndicator(
-                                progress = { if (isScreenTimeLockout) 0f else progress },
-                                modifier = Modifier.fillMaxWidth().height(6.dp),
-                                color = ink,
-                                trackColor = MaterialTheme.colorScheme.outlineVariant
-                            )
-                        }
                         Spacer(Modifier.height(10.dp))
                         Text(
                             text = when {
@@ -427,8 +417,8 @@ fun DashboardScreen(
                 item {
                     val count = blacklistedAppsList.size
                     NothingCard(
-                        title = "BLOQUEIO DE INSTALAÇÃO (PLAY STORE)",
-                        badge = if (isBlacklistActive) "PROTEÇÃO ATIVA" else "DESATIVADO",
+                        title = "Bloqueio de instalação",
+                        badge = if (isBlacklistActive) "Ativo" else "Desativado",
                         onClick = { showPlayStoreBlacklistDialog = true }
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
@@ -461,7 +451,7 @@ fun DashboardScreen(
                                         Text(
                                             text = if (count == 0) "Nenhum app proibido" else "$count ${if (count == 1) "app bloqueado" else "apps bloqueados"}",
                                             fontSize = 13.sp,
-                                            fontWeight = FontWeight.Black,
+                                            fontWeight = FontWeight.Bold,
                                             fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
@@ -482,7 +472,7 @@ fun DashboardScreen(
                                 Button(
                                     onClick = { showPlayStoreBlacklistDialog = true },
                                     colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                     modifier = Modifier.height(34.dp).testTag("dashboard_manage_installation_block_button")
                                 ) {
@@ -694,7 +684,7 @@ fun AdjustScreenTimeDialog(
         title = {
             Text(
                 text = "TEMPO DE TELA & RESET",
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 fontFamily = com.example.ui.theme.BlockyFontFamily,
                 fontSize = 14.sp,
                 color = textColor
@@ -706,9 +696,9 @@ fun AdjustScreenTimeDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(if (isEnabled) accentColor.copy(alpha = 0.12f) else cardBg)
-                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.4f) else (if (isDark) Color(0xFF3F3F46) else CmfBorder), RoundedCornerShape(8.dp))
+                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.4f) else (if (isDark) Color(0xFF3F3F46) else CmfBorder), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -743,7 +733,7 @@ fun AdjustScreenTimeDialog(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(cardBg)
                             .padding(12.dp)
                     ) {
@@ -781,7 +771,7 @@ fun AdjustScreenTimeDialog(
                     Box(
                         modifier = Modifier
                             .size(42.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(Color(0xFFEBEBF0))
                             .clickable {
                                 if (tempMinutes > 5) {
@@ -820,14 +810,14 @@ fun AdjustScreenTimeDialog(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("dialog_screen_time_input"),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = cmfTextFieldColors(accentColor = accentColor)
                     )
 
                     Box(
                         modifier = Modifier
                             .size(42.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(pillBg)
                             .clickable {
                                 val newM = tempMinutes + 5
@@ -934,7 +924,7 @@ fun AdjustScreenTimeDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(cardBg)
                         .clickable { onResetNow() }
                         .padding(vertical = 8.dp),
@@ -959,7 +949,7 @@ fun AdjustScreenTimeDialog(
             Button(
                 onClick = { onSave(if (isEnabled) tempMinutes else 0, tempResetHours) },
                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
             ) {
                 Text("SALVAR", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontFamily = com.example.ui.theme.BlockyFontFamily)
             }
@@ -994,9 +984,9 @@ fun AppSecurityUnlockDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.8.dp, dialogBorder, RoundedCornerShape(8.dp))
+                .border(1.8.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column(
@@ -1005,14 +995,14 @@ fun AppSecurityUnlockDialog(
             ) {
                 Box(
                     modifier = Modifier
-                        .background(Color(0xFFEF4444).copy(alpha = 0.15f), RoundedCornerShape(8.dp))
-                        .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                        .background(Color(0xFFEF4444).copy(alpha = 0.15f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                        .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = if (isAlreadyUnlockedToday) "LIMITE DIÁRIO ATINGIDO ($maxDailyUnlocks/$maxDailyUnlocks)" else "TEMPO ESGOTADO • BLOQUEIO RÍGIDO",
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = com.example.ui.theme.BlockyFontFamily,
                         color = Color(0xFFEF4444)
                     )
@@ -1031,7 +1021,7 @@ fun AppSecurityUnlockDialog(
                 Text(
                     text = app.appName,
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = textColor
                 )
 
@@ -1108,7 +1098,7 @@ fun AppSecurityUnlockDialog(
                         Text(
                             text = "DESBLOQUEAR (${passwordRepeats}X SENHA + FRASE)",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = com.example.ui.theme.BlockyFontFamily,
                             letterSpacing = 0.5.sp
                         )
@@ -1145,9 +1135,9 @@ fun AppInProgressBlockedDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.8.dp, dialogBorder, RoundedCornerShape(8.dp))
+                .border(1.8.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column(
@@ -1156,14 +1146,14 @@ fun AppInProgressBlockedDialog(
             ) {
                 Box(
                     modifier = Modifier
-                        .background(Color(0xFFF59E0B).copy(alpha = 0.15f), RoundedCornerShape(8.dp))
-                        .border(1.dp, Color(0xFFF59E0B).copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                        .background(Color(0xFFF59E0B).copy(alpha = 0.15f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                        .border(1.dp, Color(0xFFF59E0B).copy(alpha = 0.5f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "LIMITE EM ANDAMENTO • MODIFICAÇÃO BLOQUEADA",
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = com.example.ui.theme.BlockyFontFamily,
                         color = Color(0xFFD97706)
                     )
@@ -1182,7 +1172,7 @@ fun AppInProgressBlockedDialog(
                 Text(
                     text = app.appName,
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = textColor
                 )
 
@@ -1229,7 +1219,7 @@ fun AppInProgressBlockedDialog(
                     Text(
                         text = "ENTENDIDO",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = com.example.ui.theme.BlockyFontFamily
                     )
                 }
@@ -1288,7 +1278,7 @@ fun BentoSmallTile(
             Text(
                 text = value,
                 fontSize = 18.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 fontFamily = com.example.ui.theme.BlockyFontFamily,
                 color = primaryText
             )

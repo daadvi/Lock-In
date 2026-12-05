@@ -36,13 +36,13 @@ fun NothingCard(
     badge: String? = null,
     backgroundColor: Color = Color.Unspecified,
     borderColor: Color = Color.Unspecified,
-    cornerRadius: Dp = 8.dp,
+    cornerRadius: Dp = com.example.ui.theme.LockInDesign.cardRadius,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val accentColor = LocalCustomTextColor.current
     val resolvedBg = if (backgroundColor != Color.Unspecified) backgroundColor else MaterialTheme.colorScheme.surface
-    val resolvedBorder = if (borderColor != Color.Unspecified) borderColor else MaterialTheme.colorScheme.outlineVariant
+    val resolvedBorder = if (borderColor != Color.Unspecified) borderColor else Color.Transparent
 
     val clickableModifier = if (onClick != null) {
         modifier.tactilePress(scaleDown = 0.99f, onClick = onClick)
@@ -56,7 +56,7 @@ fun NothingCard(
             .clip(RoundedCornerShape(cornerRadius))
             .background(resolvedBg)
             .border(1.25.dp, resolvedBorder, RoundedCornerShape(cornerRadius))
-            .padding(16.dp)
+            .padding(com.example.ui.theme.LockInDesign.cardPadding)
     ) {
 
         Column(modifier = Modifier.fillMaxWidth()) {

@@ -75,20 +75,20 @@ fun AppGroupWidgetCard(
     )
 
     val surfaceBg = MaterialTheme.colorScheme.surface
-    val borderCol = if (isZero) accentColor else MaterialTheme.colorScheme.outlineVariant
+    val borderCol = if (isZero) accentColor else Color.Transparent
     val textColor = MaterialTheme.colorScheme.onSurface
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius))
             .background(surfaceBg)
             .border(
-                width = 1.25.dp,
+                width = 1.dp,
                 color = borderCol,
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius)
             )
             .tactilePress(scaleDown = 0.99f, onClick = onClick)
-            .padding(14.dp)
+            .padding(com.example.ui.theme.LockInDesign.cardPadding)
             .testTag("app_group_widget_${group.id}")
     ) {
 

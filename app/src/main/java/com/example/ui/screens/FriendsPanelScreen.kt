@@ -137,9 +137,9 @@ fun FriendsPanelScreen(
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                 .background(accentRed.copy(alpha = 0.15f))
-                                .border(1.dp, accentRed.copy(alpha = 0.4f), RoundedCornerShape(8.dp)),
+                                .border(1.dp, accentRed.copy(alpha = 0.4f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -155,7 +155,7 @@ fun FriendsPanelScreen(
                                 text = "Amigos",
                                 modifier = Modifier,
                                 fontFamily = BlockyFontFamily,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
                                 letterSpacing = 1.sp,
                                 color = textColor
@@ -540,9 +540,9 @@ private fun NotConnectedHeroCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(20.dp)
     ) {
         Column {
@@ -567,7 +567,7 @@ private fun NotConnectedHeroCard(
                     Text(
                         text = "Grupo de foco",
                         fontFamily = BlockyFontFamily,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = textColor
                     )
@@ -636,9 +636,9 @@ private fun JoinWithCodeCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(20.dp)
     ) {
         Column {
@@ -730,9 +730,9 @@ private fun HowItWorksInfoCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(18.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -770,9 +770,9 @@ private fun PartyHeaderCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(18.dp)
     ) {
         Column {
@@ -785,7 +785,7 @@ private fun PartyHeaderCard(
                     Text(
                         text = state.partyName.uppercase(),
                         fontFamily = BlockyFontFamily,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
                         color = textColor
                     )
@@ -798,9 +798,9 @@ private fun PartyHeaderCard(
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(if (isHost) accentRed.copy(alpha = 0.15f) else Color(0xFF10B981).copy(alpha = 0.15f))
-                        .border(1.dp, if (isHost) accentRed.copy(alpha = 0.4f) else Color(0xFF10B981).copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                        .border(1.dp, if (isHost) accentRed.copy(alpha = 0.4f) else Color(0xFF10B981).copy(alpha = 0.4f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
@@ -883,9 +883,9 @@ private fun InstallRequestCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(accentRed.copy(alpha = 0.08f))
-            .border(1.5.dp, accentRed, RoundedCornerShape(8.dp))
+            .border(1.5.dp, accentRed, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(16.dp)
             .testTag("install_request_card_${request.requestId}")
     ) {
@@ -910,7 +910,7 @@ private fun InstallRequestCard(
                     Text(
                         text = if (isMyRequest) "SUA SOLICITAÇÃO DE INSTALAÇÃO" else "PEDIDO DE INSTALAÇÃO DE AMIGO",
                         fontFamily = BlockyFontFamily,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         color = accentRed,
                         letterSpacing = 0.5.sp
@@ -996,9 +996,9 @@ private fun LeaveRequestCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(Color(0xFFF59E0B).copy(alpha = 0.08f))
-            .border(1.5.dp, Color(0xFFF59E0B), RoundedCornerShape(8.dp))
+            .border(1.5.dp, Color(0xFFF59E0B), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(16.dp)
             .testTag("leave_request_card_${request.requestId}")
     ) {
@@ -1023,7 +1023,7 @@ private fun LeaveRequestCard(
                     Text(
                         text = if (isMyRequest) "SEU PEDIDO DE DESPAREAMENTO" else "PEDIDO DE SAÍDA DE AMIGO",
                         fontFamily = BlockyFontFamily,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         color = Color(0xFFF59E0B)
                     )
@@ -1109,9 +1109,9 @@ private fun MemberStatsCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(18.dp)
             .testTag("member_stats_card_${member.userId}")
     ) {
@@ -1133,7 +1133,7 @@ private fun MemberStatsCard(
                     ) {
                         Text(
                             text = member.displayName.take(1).uppercase(),
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             fontSize = 16.sp,
                             color = if (isMe) accentRed else Color(0xFF3B82F6)
@@ -1171,16 +1171,16 @@ private fun MemberStatsCard(
                 // Respect Badge
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(Color(0xFF27272A))
-                        .border(1.dp, Color(0xFF3F3F46), RoundedCornerShape(8.dp))
+                        .border(1.dp, Color(0xFF3F3F46), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = "${member.respectPercentage}%",
                             fontSize = 13.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = if (member.respectPercentage >= 85) accentGreen else Color(0xFFF59E0B)
                         )
@@ -1486,7 +1486,7 @@ private fun MemberStatsCard(
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {
                         Text("Mandar força", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
                     }
@@ -1498,7 +1498,7 @@ private fun MemberStatsCard(
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {
                         Text("Cobrar foco", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
                     }
@@ -1521,9 +1521,9 @@ private fun LeavePartySection(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(8.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(18.dp)
     ) {
         Column {
@@ -1594,9 +1594,9 @@ fun PartyPrivacyControlCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(cardBg)
-            .border(1.2.dp, cardBorder, RoundedCornerShape(8.dp))
+            .border(1.2.dp, cardBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(18.dp)
             .testTag("party_privacy_control_card")
     ) {
@@ -1629,7 +1629,7 @@ fun PartyPrivacyControlCard(
                         Text(
                             text = "PRIVACIDADE DO TEMPO DE TELA",
                             fontFamily = BlockyFontFamily,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
                             color = textColor,
                             letterSpacing = 0.5.sp
@@ -1670,9 +1670,9 @@ fun PartyPrivacyControlCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(if (isDark) Color(0xFF202024) else Color(0xFFF4F4F6))
-                    .border(1.dp, if (isDark) Color(0xFF33333C) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                    .border(1.dp, if (isDark) Color(0xFF33333C) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

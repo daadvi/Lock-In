@@ -489,7 +489,7 @@ class MainActivity : ComponentActivity() {
                                     accentColor = MaterialTheme.colorScheme.primary,
                                     onNavigate = { screen -> currentScreen = screen },
                                     modifier = Modifier
-                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                        .padding(horizontal = com.example.ui.theme.LockInDesign.dockInset, vertical = com.example.ui.theme.LockInDesign.dockInset)
                                 )
                             }
 

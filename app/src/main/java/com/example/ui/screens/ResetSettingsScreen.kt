@@ -122,7 +122,7 @@ fun ResetSettingsScreen(
                     Text(
                         text = "Renovação dos limites",
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = 1.sp
@@ -315,7 +315,7 @@ fun ResetSettingsScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("custom_reset_hours_input"),
-                                        shape = RoundedCornerShape(8.dp)
+                                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                                     )
                                 }
                             }

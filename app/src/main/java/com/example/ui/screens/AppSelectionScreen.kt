@@ -264,7 +264,7 @@ fun AppSelectionScreen(
                         Text(
                             text = "Por app",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = if (selectedTab == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 0.5.sp
@@ -286,7 +286,7 @@ fun AppSelectionScreen(
                             Text(
                                 text = "Por grupo",
                                 fontSize = 14.sp,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
                                 color = if (selectedTab == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 letterSpacing = 0.5.sp
@@ -360,7 +360,7 @@ fun AppSelectionScreen(
                                         Text(
                                             text = "BLOQUEAR SITES",
                                             fontSize = 11.5.sp,
-                                            fontWeight = FontWeight.Black,
+                                            fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
                                             color = textColor,
                                             letterSpacing = 0.5.sp,
@@ -398,7 +398,7 @@ fun AppSelectionScreen(
                             Button(
                                 onClick = { showWebsiteBlacklistDialog = true },
                                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.testTag("btn_block_websites_action")
                             ) {
@@ -598,7 +598,7 @@ fun AppSelectionScreen(
                             Text(
                                 text = "+ CRIAR TEMPO LIMITE EM GRUPO",
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
                                 letterSpacing = 1.sp
                             )
@@ -651,7 +651,7 @@ fun AppSelectionScreen(
                                     Text(
                                         text = "NENHUM TEMPO EM GRUPO",
                                         fontSize = 12.sp,
-                                        fontWeight = FontWeight.Black,
+                                        fontWeight = FontWeight.Bold,
                                         fontFamily = BlockyFontFamily,
                                         color = textColor
                                     )
@@ -695,9 +695,9 @@ fun AppSelectionScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.95f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(if (isDark) Color(0xFF18181B) else CmfWhite)
-                    .border(2.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
+                    .border(2.dp, Color(0xFFE53935), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(20.dp)
                     .testTag("shared_limit_conflict_popup")
             ) {
@@ -725,7 +725,7 @@ fun AppSelectionScreen(
                     Text(
                         text = "TEMPO LIMITE COMPARTILHADO",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = Color(0xFFE53935),
                         letterSpacing = 1.sp
@@ -791,9 +791,9 @@ fun AppSelectionScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(if (isDark) Color(0xFF1E1E22) else CmfWhite)
-                    .border(2.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
+                    .border(2.dp, Color(0xFFE53935), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(20.dp)
             ) {
                 Column(
@@ -819,7 +819,7 @@ fun AppSelectionScreen(
                     Text(
                         text = "APLICATIVO BLOQUEADO",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = Color(0xFFE53935),
                         letterSpacing = 1.sp
@@ -889,9 +889,9 @@ fun AppSelectionScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(if (isDark) Color(0xFF1E1E22) else CmfWhite)
-                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(20.dp)
             ) {
                 Column(
@@ -917,7 +917,7 @@ fun AppSelectionScreen(
                     Text(
                         text = "LIMITE EM ANDAMENTO",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.primary,
                         letterSpacing = 1.sp
@@ -966,9 +966,9 @@ fun AppSelectionScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(if (isDark) Color(0xFF1E1E22) else CmfWhite)
-                    .border(2.dp, Color(0xFF10B981), RoundedCornerShape(8.dp))
+                    .border(2.dp, Color(0xFF10B981), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(20.dp)
             ) {
                 Column(
@@ -994,7 +994,7 @@ fun AppSelectionScreen(
                     Text(
                         text = "ISENÇÃO BANCÁRIA TOTAL",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = Color(0xFF10B981),
                         letterSpacing = 1.sp
@@ -1250,7 +1250,7 @@ fun AppItemRow(
                                 Text(
                                     text = "ISENÇÃO BANCÁRIA",
                                     fontSize = 8.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
                                     color = Color(0xFF10B981)
                                 )
@@ -1276,7 +1276,7 @@ fun AppItemRow(
                                 Text(
                                     text = "LIMITE EM ANDAMENTO",
                                     fontSize = 8.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -1302,7 +1302,7 @@ fun AppItemRow(
                                 Text(
                                     text = "BLOQUEADO • ESGOTADO",
                                     fontSize = 8.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
                                     color = Color(0xFFE53935)
                                 )
@@ -1320,7 +1320,7 @@ fun AppItemRow(
                             Text(
                                 text = "TEMPO EM GRUPO • $groupName",
                                 fontSize = 8.sp,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
                                 color = Color(0xFFE53935)
                             )
@@ -1421,8 +1421,8 @@ fun AppItemRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(12.dp)
             ) {
                 val isDepleted = entity.isLimitDepleted
@@ -1431,9 +1431,9 @@ fun AppItemRow(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(Color(0xFFE53935).copy(alpha = 0.12f))
-                            .border(1.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
+                            .border(1.dp, Color(0xFFE53935), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .padding(10.dp)
                     ) {
                         Column {
@@ -1449,7 +1449,7 @@ fun AppItemRow(
                                     Text(
                                         text = "APLICATIVO BLOQUEADO",
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.Black,
+                                        fontWeight = FontWeight.Bold,
                                         fontFamily = BlockyFontFamily,
                                         color = Color(0xFFE53935)
                                     )
@@ -1472,7 +1472,7 @@ fun AppItemRow(
                                     containerColor = Color(0xFFE53935),
                                     contentColor = Color.White
                                 ),
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Lock,
@@ -1582,12 +1582,12 @@ fun AppItemRow(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(if (isAbsoluteMode) accentColor.copy(alpha = 0.08f) else Color.Transparent)
                             .border(
                                 width = if (isAbsoluteMode) 1.5.dp else 1.dp,
                                 color = if (isAbsoluteMode) accentColor else CmfBorder,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                             )
                             .clickable {
                                 if (isDepleted) {
@@ -1663,12 +1663,12 @@ fun AppItemRow(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(if (isShortsMode) accentColor.copy(alpha = 0.08f) else Color.Transparent)
                             .border(
                                 width = if (isShortsMode) 1.5.dp else 1.dp,
                                 color = if (isShortsMode) accentColor else CmfBorder,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                             )
                             .clickable {
                                 if (isDepleted) {
@@ -1934,9 +1934,9 @@ fun AppItemRow(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(accentColor.copy(alpha = 0.12f))
-                        .border(1.dp, accentColor.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                        .border(1.dp, accentColor.copy(alpha = 0.5f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .clickable {
                             onNavigateToAppRoutines(item.packageName, item.appName)
                         }
@@ -1959,7 +1959,7 @@ fun AppItemRow(
                                 Text(
                                     text = "BLOQUEAR EM HORÁRIOS ESPECÍFICOS",
                                     fontSize = 10.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -2002,9 +2002,9 @@ private fun LimitNumberBox(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                    .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(20.dp)
             ) {
                 Column(
@@ -2014,7 +2014,7 @@ private fun LimitNumberBox(
                     Text(
                         text = "TEMPO PERSONALIZADO",
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = accentColor,
                         letterSpacing = 1.sp
@@ -2045,7 +2045,7 @@ private fun LimitNumberBox(
                             .testTag("custom_time_input_field"),
                         textStyle = TextStyle(
                             fontSize = 22.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
@@ -2062,7 +2062,7 @@ private fun LimitNumberBox(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                     .background(if (customText == preset.toString()) accentColor else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
                                     .clickable { customText = preset.toString() }
                                     .padding(vertical = 6.dp),
@@ -2109,7 +2109,7 @@ private fun LimitNumberBox(
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("SALVAR", fontFamily = BlockyFontFamily, fontWeight = FontWeight.Black)
+                            Text("SALVAR", fontFamily = BlockyFontFamily, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -2136,9 +2136,9 @@ private fun LimitNumberBox(
         // Prominent interactive time badge: clicking allows direct custom time entry!
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(accentColor.copy(alpha = 0.08f))
-                .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .clickable {
                     if (onCustomTime != null) {
                         showCustomDialog = true
@@ -2154,7 +2154,7 @@ private fun LimitNumberBox(
                 Text(
                     text = "${minutes}m",
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = accentColor
                 )
@@ -2183,7 +2183,7 @@ private fun LimitNumberBox(
                     .padding(horizontal = 12.dp, vertical = 5.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("-", fontWeight = FontWeight.Black, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                Text("-", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
             }
 
             Box(
@@ -2215,7 +2215,7 @@ private fun LimitNumberBox(
                     .padding(horizontal = 12.dp, vertical = 5.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("+", fontWeight = FontWeight.Black, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                Text("+", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }

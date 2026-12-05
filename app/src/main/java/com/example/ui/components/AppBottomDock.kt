@@ -39,6 +39,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import com.example.ui.theme.LockInDesign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -104,21 +106,22 @@ fun AppBottomDock(
     }
 
     val isDark = com.example.ui.theme.LocalIsDarkTheme.current
-    val dockBg = MaterialTheme.colorScheme.surface
-    val selectedPillBg = accentColor
-    val unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val dockBg = Color(0xFF191919)
+    val selectedPillBg = Color(0xFFF7F7F5)
+    val unselectedIconColor = Color(0xFFBDBDBD)
 
     // Outer floating pill dock with rounded corners and subtle shadow/border
     Box(
         modifier = modifier.widthIn(max = 520.dp).fillMaxWidth()
+            .shadow(LockInDesign.dockElevation, RoundedCornerShape(50), clip = false)
+            .clip(RoundedCornerShape(50))
             .background(dockBg)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
             .padding(4.dp)
     ) {
         Row(
             modifier = Modifier.selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             items.forEach { item ->
                 val isSelected = when (item.screen) {
@@ -137,15 +140,15 @@ fun AppBottomDock(
                 )
 
                 val iconTint by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else unselectedIconColor,
+                    targetValue = if (isSelected) Color(0xFF191919) else unselectedIconColor,
                     label = "dock_pill_tint_${item.screen}"
                 )
 
                 Box(
                     modifier = Modifier
-                        .heightIn(min = 60.dp)
+                        .heightIn(min = LockInDesign.dockItemHeight)
                         .weight(1f)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(50))
                         .background(animatedBgColor)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = {
                             if (currentScreen != item.screen) {

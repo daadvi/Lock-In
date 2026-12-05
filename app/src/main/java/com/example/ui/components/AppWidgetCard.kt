@@ -71,21 +71,21 @@ fun AppWidgetCard(
 
     val surfaceBg = MaterialTheme.colorScheme.surface
     val cardBg = if (isZero) MaterialTheme.colorScheme.errorContainer else surfaceBg
-    val borderCol = if (isZero) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
-    val borderWidth = 1.25.dp
+    val borderCol = if (isZero) MaterialTheme.colorScheme.error else Color.Transparent
+    val borderWidth = 1.dp
     val textColor = MaterialTheme.colorScheme.onSurface
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius))
             .background(cardBg)
             .border(
                 width = borderWidth,
                 color = borderCol,
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius)
             )
             .tactilePress(scaleDown = 0.99f, onClick = onClick)
-            .padding(14.dp)
+            .padding(com.example.ui.theme.LockInDesign.cardPadding)
             .testTag("app_widget_${app.packageName}")
     ) {
         Column(

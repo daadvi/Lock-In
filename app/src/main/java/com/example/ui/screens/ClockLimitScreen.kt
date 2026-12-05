@@ -119,7 +119,7 @@ fun ClockLimitScreen(
                     Text(
                         text = "Tempo de tela",
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = 1.sp
@@ -144,9 +144,9 @@ fun ClockLimitScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .background(if (isEnabled) accentColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant)
-                                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
@@ -188,7 +188,7 @@ fun ClockLimitScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .padding(12.dp)
                                     ) {
@@ -231,7 +231,7 @@ fun ClockLimitScreen(
                                 ) {
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .clickable {
                                                 if (tempLimitMinutes > 5) {
@@ -272,13 +272,13 @@ fun ClockLimitScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("screen_time_minutes_input"),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                         colors = cmfTextFieldColors(accentColor = accentColor)
                                     )
 
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .clickable {
                                                 val newM = tempLimitMinutes + 5
@@ -391,7 +391,7 @@ fun ClockLimitScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .clickable { onResetScreenTimeNow() }
                                         .padding(vertical = 10.dp),
@@ -486,9 +486,9 @@ fun IndividualAppClockCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(MaterialTheme.colorScheme.error.copy(alpha = 0.12f))
-                        .border(1.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(8.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -553,8 +553,8 @@ fun IndividualAppClockCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                        .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                        .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(12.dp)
                 ) {
                     Column {

@@ -211,9 +211,9 @@ fun StylingScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .heightIn(min = 48.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant)
-                                            .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                                            .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .selectable(selected = isSelected, role = Role.RadioButton) {
                                                 selectedSize = key
                                                 onSaveIslandSettings(key, selectedOpacity, selectedPosX, selectedPosY)
@@ -332,7 +332,7 @@ fun StylingScreen(
                                             }
                                         },
                                         modifier = Modifier.fillMaxWidth().height(48.dp),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                         colors = ButtonDefaults.buttonColors()
                                     ) {
                                         Text("Permitir sobreposição", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -347,7 +347,7 @@ fun StylingScreen(
                                                 FloatingIslandService.startTestIsland(context)
                                             },
                                             modifier = Modifier.weight(1f).height(48.dp),
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                             colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                                         ) {
                                             Icon(
@@ -365,7 +365,7 @@ fun StylingScreen(
                                                 FloatingIslandService.stopTestIsland(context)
                                             },
                                             modifier = Modifier.weight(1f).height(48.dp),
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                                         ) {
                                             Text("Ocultar ilha", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)

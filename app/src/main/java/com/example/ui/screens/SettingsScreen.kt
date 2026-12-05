@@ -485,7 +485,7 @@ private fun PixelShortcut(
     label: String, state: String, onClick: () -> Unit, modifier: Modifier,
     glyph: @Composable () -> Unit
 ) {
-    Column(modifier.clip(RoundedCornerShape(8.dp))
+    Column(modifier.clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
         .semantics { stateDescription = state }
         .clickable(role = Role.Button, onClickLabel = "Alterar $label", onClick = onClick)
@@ -610,14 +610,14 @@ private fun ThemeSegmentedController(
     accentColor: Color,
     onSelectMode: (String) -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
         .background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf(Triple("LIGHT", Icons.Default.LightMode, "Claro"),
             Triple("SYSTEM", Icons.Default.BrightnessAuto, "Sistema"),
             Triple("DARK", Icons.Default.DarkMode, "Escuro")).forEach { (mode, icon, label) ->
             val selected = selectedMode == mode
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectMode(mode) })
                 .testTag("settings_theme_$mode").padding(vertical = 10.dp),
@@ -665,7 +665,7 @@ private data class SettingsTile(
 
 @Composable
 private fun SettingsGridTile(tile: SettingsTile, accentColor: Color) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
     val tag = if (tile.checked != null) "settings_toggle_${tile.key}" else "settings_${tile.key}"
     val action = if (tile.checked != null) Modifier.toggleable(tile.checked, role = Role.Switch, onValueChange = { tile.onClick() })
         else Modifier.clickable(role = Role.Button, onClick = tile.onClick)
@@ -707,9 +707,9 @@ private fun ChangeNameDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(8.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column {
@@ -779,7 +779,7 @@ private fun ChangeNameDialog(
                             onSaveName(trimmed)
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                     ) {
                         Text("Salvar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
@@ -810,9 +810,9 @@ private fun InfoCreditsDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(8.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -836,7 +836,7 @@ private fun InfoCreditsDialog(
                         Text(
                             text = "LOCK IN • DIGITAL WELLBEING",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = titleColor
                         )
@@ -945,9 +945,9 @@ private fun ResetDefaultsConfirmDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -975,7 +975,7 @@ private fun ResetDefaultsConfirmDialog(
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                     ) {
                         Text("Cancelar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -984,7 +984,7 @@ private fun ResetDefaultsConfirmDialog(
                     Button(
                         onClick = onConfirm,
                         modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
                         Text("Restaurar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
@@ -1015,9 +1015,9 @@ private fun DeviceAdminStatusDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(8.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1041,7 +1041,7 @@ private fun DeviceAdminStatusDialog(
                         Text(
                             text = "BLINDAGEM ATIVA",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = titleColor
                         )
@@ -1067,7 +1067,7 @@ private fun DeviceAdminStatusDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(boxBg)
                         .padding(10.dp)
                 ) {
@@ -1088,7 +1088,7 @@ private fun DeviceAdminStatusDialog(
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant
                         )
@@ -1099,7 +1099,7 @@ private fun DeviceAdminStatusDialog(
                     Button(
                         onClick = onStartUninstallProtocol,
                         modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
                         Text("Desinstalar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
@@ -1126,7 +1126,7 @@ private fun CreditItemRow(
     val clickableModifier = if (onClick != null) {
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .clickable(role = Role.Button, onClickLabel = "Informações sobre $name", onClick = onClick)
             .padding(vertical = 4.dp, horizontal = 4.dp)
     } else {
@@ -1164,7 +1164,7 @@ private fun CreditItemRow(
                 Text(
                     text = name,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = textColor
                 )
@@ -1202,9 +1202,9 @@ private fun JuanPabloSpecialThanksDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.5.dp, accentColor, RoundedCornerShape(8.dp))
+                .border(1.5.dp, accentColor, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(22.dp)
         ) {
             Column(
@@ -1240,7 +1240,7 @@ private fun JuanPabloSpecialThanksDialog(
                 Text(
                     text = "Juan Pablo",
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = titleColor
                 )

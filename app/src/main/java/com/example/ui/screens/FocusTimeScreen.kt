@@ -282,7 +282,7 @@ fun FocusTimeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(tabBg)
                         .selectableGroup()
                         .padding(4.dp)
@@ -290,7 +290,7 @@ fun FocusTimeScreen(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(if (selectedTab == 0) activeTabBg else Color.Transparent)
                             .selectable(selectedTab == 0, role = Role.Tab) { selectedTab = 0 }
                             .heightIn(min = 48.dp)
@@ -309,7 +309,7 @@ fun FocusTimeScreen(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(if (selectedTab == 1) activeTabBg else Color.Transparent)
                             .selectable(selectedTab == 1, role = Role.Tab) { selectedTab = 1 }
                             .heightIn(min = 48.dp)
@@ -340,10 +340,10 @@ fun FocusTimeScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                     .background(if (isDark) Color(0xFF2C1712) else Color(0xFFFFF0ED))
                                     .testTag("focus_warning_card")
-                                    .border(1.5.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(8.dp))
+                                    .border(1.5.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                     .padding(14.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.Top) {
@@ -358,7 +358,7 @@ fun FocusTimeScreen(
                                         Text(
                                             text = "BLOQUEIO DURANTE O FOCO",
                                             fontSize = 11.sp,
-                                            fontWeight = FontWeight.Black,
+                                            fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
                                             color = MaterialTheme.colorScheme.error,
                                             letterSpacing = 0.5.sp
@@ -390,7 +390,7 @@ fun FocusTimeScreen(
                                         Text(
                                             text = formatMinutesToReadable(durationMinutes),
                                             fontSize = 38.sp,
-                                            fontWeight = FontWeight.Black,
+                                            fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
                                             color = accentColor,
                                             letterSpacing = 1.5.sp
@@ -400,9 +400,9 @@ fun FocusTimeScreen(
                                             // Custom Time Button
                                             Box(
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .clickable { showCustomDurationDialog = true }
                                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                                 contentAlignment = Alignment.Center
@@ -427,9 +427,9 @@ fun FocusTimeScreen(
                                             // Save as Preset Button
                                             Box(
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .clickable { showSavePresetDialog = true }
                                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                                 contentAlignment = Alignment.Center
@@ -479,12 +479,12 @@ fun FocusTimeScreen(
                                                     Box(
                                                         modifier = Modifier
                                                             .weight(1f)
-                                                            .clip(RoundedCornerShape(8.dp))
+                                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                             .background(if (isSel) accentColor else MaterialTheme.colorScheme.surfaceVariant)
                                                             .border(
                                                                 width = 1.dp,
                                                                 color = if (isSel) accentColor else MaterialTheme.colorScheme.outline,
-                                                                shape = RoundedCornerShape(8.dp)
+                                                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                                                             )
                                                             .clickable { durationMinutes = preset.minutes }
                                                             .padding(vertical = 8.dp, horizontal = 4.dp),
@@ -538,7 +538,7 @@ fun FocusTimeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     durationMinutes = (durationMinutes - 15).coerceAtLeast(1)
@@ -552,7 +552,7 @@ fun FocusTimeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     durationMinutes = (durationMinutes + 15).coerceAtMost(1440)
@@ -566,7 +566,7 @@ fun FocusTimeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     durationMinutes = (durationMinutes + 30).coerceAtMost(1440)
@@ -580,7 +580,7 @@ fun FocusTimeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     durationMinutes = (durationMinutes + 60).coerceAtMost(1440)
@@ -616,9 +616,9 @@ fun FocusTimeScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .padding(horizontal = 10.dp, vertical = 8.dp)
                                     ) {
                                         Text(
@@ -647,7 +647,7 @@ fun FocusTimeScreen(
                                                 Text(
                                                     text = "INDICAÇÃO DE APPS REALMENTE ÚTEIS:",
                                                     fontSize = 11.sp,
-                                                    fontWeight = FontWeight.Black,
+                                                    fontWeight = FontWeight.Bold,
                                                     fontFamily = BlockyFontFamily,
                                                     color = accentColor
                                                 )
@@ -682,9 +682,9 @@ fun FocusTimeScreen(
                                                         Row(
                                                             modifier = Modifier
                                                                 .fillMaxWidth()
-                                                                .clip(RoundedCornerShape(8.dp))
+                                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                                 .background(MaterialTheme.colorScheme.surface)
-                                                                .border(1.dp, if (isAlreadyAdded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                                                .border(1.dp, if (isAlreadyAdded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                                                             horizontalArrangement = Arrangement.SpaceBetween,
                                                             verticalAlignment = Alignment.CenterVertically
@@ -833,7 +833,7 @@ fun FocusTimeScreen(
                                     containerColor = if (LocalIsDarkTheme.current) MaterialTheme.colorScheme.surfaceVariant else Color.Black,
                                     contentColor = Color.White
                                 ),
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
@@ -845,7 +845,7 @@ fun FocusTimeScreen(
                                     Text(
                                         text = "Bloquear dispositivo agora",
                                         fontSize = 13.sp,
-                                        fontWeight = FontWeight.Black,
+                                        fontWeight = FontWeight.Bold,
                                         fontFamily = BlockyFontFamily,
                                         letterSpacing = 0.sp
                                     )
@@ -893,7 +893,7 @@ fun FocusTimeScreen(
                                         containerColor = accentColor,
                                         contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                     modifier = Modifier.testTag("add_routine_button")
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -914,8 +914,8 @@ fun FocusTimeScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
-                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .padding(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -951,7 +951,7 @@ fun FocusTimeScreen(
                                                 containerColor = accentColor,
                                                 contentColor = MaterialTheme.colorScheme.onPrimary
                                             ),
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                             modifier = Modifier.testTag("empty_state_add_routine_button")
                                         ) {
                                             Text("+ Criar Nova Rotina de Bloqueio", fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -973,9 +973,9 @@ fun FocusTimeScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .background(MaterialTheme.colorScheme.surface)
-                                        .border(1.dp, if (isExpanded) accentColor.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                                        .border(1.dp, if (isExpanded) accentColor.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .padding(14.dp)
                                 ) {
                                     // App Header Card - Clicking expands/collapses routines
@@ -1005,7 +1005,7 @@ fun FocusTimeScreen(
                                                 Text(
                                                     text = appName,
                                                     fontSize = 14.sp,
-                                                    fontWeight = FontWeight.Black,
+                                                    fontWeight = FontWeight.Bold,
                                                     fontFamily = BlockyFontFamily,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
@@ -1121,9 +1121,9 @@ fun FocusTimeScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .background(MaterialTheme.colorScheme.surface)
-                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .padding(14.dp)
                                 ) {
                                     Row(
@@ -1147,7 +1147,7 @@ fun FocusTimeScreen(
                                                 Text(
                                                     text = "Bloqueio Geral do Dispositivo",
                                                     fontSize = 14.sp,
-                                                    fontWeight = FontWeight.Black,
+                                                    fontWeight = FontWeight.Bold,
                                                     fontFamily = BlockyFontFamily,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
@@ -1272,7 +1272,7 @@ fun FocusTimeScreen(
                 title = {
                     Text(
                         text = "TIPO DE ROTINA",
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         fontSize = 14.sp
                     )
@@ -1408,7 +1408,7 @@ fun FocusTimeScreen(
                 title = {
                     Text(
                         text = "CONFIRMAR FOCO",
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         fontSize = 14.sp
                     )
@@ -1477,7 +1477,7 @@ fun FocusTimeScreen(
                 title = {
                     Text(
                         text = "CRIAR PRESET",
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1594,9 +1594,9 @@ fun AppRoutineDetailCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(8.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(14.dp)
     ) {
         Row(
@@ -1622,7 +1622,7 @@ fun AppRoutineDetailCard(
                         Text(
                             text = durationText,
                             fontSize = 9.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
                         )
@@ -1656,9 +1656,9 @@ fun AppRoutineDetailCard(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .clickable { onEditTime(true) }
                     .padding(vertical = 8.dp, horizontal = 10.dp)
             ) {
@@ -1667,7 +1667,7 @@ fun AppRoutineDetailCard(
                     Text(
                         text = String.format("%02d:%02d", routine.startHour, routine.startMinute),
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -1677,9 +1677,9 @@ fun AppRoutineDetailCard(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .clickable { onEditTime(false) }
                     .padding(vertical = 8.dp, horizontal = 10.dp)
             ) {
@@ -1688,7 +1688,7 @@ fun AppRoutineDetailCard(
                     Text(
                         text = String.format("%02d:%02d", routine.endHour, routine.endMinute),
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -1779,7 +1779,7 @@ fun RoutineWeekdayElevator(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .clickable { onToggleDay(dayNumber) }
                     .padding(vertical = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -1788,7 +1788,7 @@ fun RoutineWeekdayElevator(
                 Text(
                     text = letter,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = if (isActive) accentColor else Color.Gray
                 )
@@ -1800,7 +1800,7 @@ fun RoutineWeekdayElevator(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(92.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(3.dp)
                 ) {
@@ -1865,7 +1865,7 @@ fun RoutineTimelineRuler(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(28.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -1982,16 +1982,16 @@ fun AppExceptionPickerDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(18.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = if (forBlocking) "SELECIONAR APPS PARA BLOQUEIO" else "SELECIONAR APP DE EXCEÇÃO",
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -2078,7 +2078,7 @@ fun AppExceptionPickerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                 .background(if (excludedGame) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable {
                                     if (excludedGame) {
@@ -2161,7 +2161,7 @@ fun AppExceptionPickerDialog(
                             .fillMaxWidth()
                             .testTag("multi_app_picker_confirm"),
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {
                         Text(
                             "CONTINUAR COM ${multiSelected.size} APP(S)",
@@ -2176,7 +2176,7 @@ fun AppExceptionPickerDialog(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                 ) {
                     Text(if (forBlocking) "Cancelar" else "Fechar", fontSize = 12.sp)
                 }
@@ -2216,9 +2216,9 @@ fun CreateRoutineDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(18.dp)
         ) {
             Column(
@@ -2233,7 +2233,7 @@ fun CreateRoutineDialog(
                     else -> "NOVA ROTINA DE BLOQUEIO"
                 },
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -2296,7 +2296,7 @@ if (targetPackages.isNotEmpty()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                             .clickable { isPickingStartTime = true }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -2311,7 +2311,7 @@ if (targetPackages.isNotEmpty()) {
                         Text(
                             text = String.format("%02d:%02d", startHour, startMinute),
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
                         )
@@ -2335,7 +2335,7 @@ if (targetPackages.isNotEmpty()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                             .clickable { isPickingEndTime = true }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -2350,7 +2350,7 @@ if (targetPackages.isNotEmpty()) {
                         Text(
                             text = String.format("%02d:%02d", endHour, endMinute),
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
                         )

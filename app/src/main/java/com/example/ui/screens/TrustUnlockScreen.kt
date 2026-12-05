@@ -204,7 +204,7 @@ fun TrustUnlockScreen(
                                 Text(
                                     text = "Desbloqueio de confiança",
                                     fontSize = 14.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = textColor,
                                     letterSpacing = 1.sp
@@ -243,7 +243,7 @@ fun TrustUnlockScreen(
                                     Text(
                                         text = "Os desbloqueios de hoje acabaram",
                                         fontSize = 12.sp,
-                                        fontWeight = FontWeight.Black,
+                                        fontWeight = FontWeight.Bold,
                                         fontFamily = com.example.ui.theme.BlockyFontFamily,
                                         color = Color(0xFFE53935),
                                         textAlign = TextAlign.Center
@@ -282,9 +282,9 @@ fun TrustUnlockScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(Color(0xFFE53935).copy(alpha = 0.12f))
-                                            .border(1.2.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
+                                            .border(1.2.dp, Color(0xFFE53935), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .padding(10.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -299,7 +299,7 @@ fun TrustUnlockScreen(
                                                 Text(
                                                     text = "Desbloquear agora interrompe sua sequência.",
                                                     fontSize = 11.sp,
-                                                    fontWeight = FontWeight.Black,
+                                                    fontWeight = FontWeight.Bold,
                                                     fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                     color = Color(0xFFE53935)
                                                 )
@@ -358,14 +358,14 @@ fun TrustUnlockScreen(
                                             contentAlignment = Alignment.Center,
                                             modifier = Modifier
                                                 .size(36.dp)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(
                                                     if (isDone) accentColor else if (isCurrent) accentColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
                                                 )
                                                 .border(
                                                     width = if (isCurrent) 1.5.dp else 1.dp,
                                                     color = if (isDone || isCurrent) accentColor else MaterialTheme.colorScheme.outlineVariant,
-                                                    shape = RoundedCornerShape(8.dp)
+                                                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                                                 )
                                         ) {
                                             if (isDone) {
@@ -394,14 +394,14 @@ fun TrustUnlockScreen(
                                         contentAlignment = Alignment.Center,
                                         modifier = Modifier
                                             .size(36.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(
                                                 if (isPhraseDone) accentColor else if (isPhraseCurrent) accentColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
                                             )
                                             .border(
                                                 width = if (isPhraseCurrent) 1.5.dp else 1.dp,
                                                 color = if (isPhraseDone || isPhraseCurrent) accentColor else MaterialTheme.colorScheme.outlineVariant,
-                                                shape = RoundedCornerShape(8.dp)
+                                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                                             )
                                     ) {
                                         if (isPhraseDone) {
@@ -414,7 +414,7 @@ fun TrustUnlockScreen(
                                         } else {
                                             Text(
                                                 text = "F",
-                                                fontWeight = FontWeight.Black,
+                                                fontWeight = FontWeight.Bold,
                                                 fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                 fontSize = 12.sp,
                                                 color = if (isPhraseCurrent) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
@@ -506,8 +506,8 @@ fun TrustUnlockScreen(
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .background(accentColor.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
-                                                .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                                                .background(accentColor.copy(alpha = 0.1f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                                .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .padding(10.dp)
                                         ) {
                                             PhraseTargetDisplay(

@@ -196,8 +196,8 @@ fun WebLinksScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                        .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                        .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -268,7 +268,7 @@ fun WebLinksScreen(
                         Text(
                             text = "APP JÁ CONFIGURADO",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -299,7 +299,7 @@ fun WebLinksScreen(
                             containerColor = accentColor,
                             contentColor = Color.White
                         ),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {
                         Text("Adicionar Mesmo Assim", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
