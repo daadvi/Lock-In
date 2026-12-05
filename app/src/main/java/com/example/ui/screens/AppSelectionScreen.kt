@@ -1091,6 +1091,7 @@ fun AppSelectionScreen(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AppItemRow(
     item: InstalledAppItem,
@@ -1221,7 +1222,7 @@ fun AppItemRow(
             Spacer(modifier = Modifier.width(10.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.layout.FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = item.appName,
                         fontSize = 15.sp,
