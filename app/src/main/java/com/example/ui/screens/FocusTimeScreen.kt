@@ -119,6 +119,7 @@ data class SelectableApp(
     val isGame: Boolean
 )
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun FocusTimeScreen(
     initialTargetPackage: String? = null,
@@ -341,34 +342,34 @@ fun FocusTimeScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                                    .background(if (isDark) Color(0xFF2C1712) else Color(0xFFFFF0ED))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .testTag("focus_warning_card")
-                                    .border(1.5.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                    .border(1.dp, Color.Transparent, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                     .padding(14.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.Top) {
                                     Icon(
-                                        imageVector = Icons.Default.Warning,
+                                        imageVector = Icons.Default.Info,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
                                         Text(
-                                            text = "BLOQUEIO DURANTE O FOCO",
-                                            fontSize = 11.sp,
+                                            text = "Durante o foco",
+                                            fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
-                                            color = MaterialTheme.colorScheme.error,
-                                            letterSpacing = 0.5.sp
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            letterSpacing = 0.sp
                                         )
                                         Spacer(modifier = Modifier.height(3.dp))
                                         Text(
                                             text = "Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Você pode escolher até 3 apps; telefone e apps financeiros conhecidos também permanecem acessíveis. A pausa dos apps financeiros reconhecidos é automática.",
-                                            fontSize = 11.sp,
+                                            fontSize = 13.sp,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            lineHeight = 16.sp
+                                            lineHeight = 20.sp
                                         )
                                     }
                                 }
@@ -378,28 +379,28 @@ fun FocusTimeScreen(
                         // Duration Selector & Presets
                         item {
                             NothingCard(
-                                title = "DURAÇÃO DO BLOQUEIO",
-                                badge = if (durationMinutes == 1) "1 MINUTO" else "$durationMinutes MINUTOS"
+                                title = "Duração da sessão"
                             ) {
                                 Column(modifier = Modifier.fillMaxWidth()) {
-                                    Row(
+                                    androidx.compose.foundation.layout.FlowRow(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         Text(
                                             text = formatMinutesToReadable(durationMinutes),
-                                            fontSize = 38.sp,
+                                            fontSize = 36.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
                                             color = accentColor,
-                                            letterSpacing = 1.5.sp
+                                            letterSpacing = 0.sp
                                         )
 
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             // Custom Time Button
                                             Box(
                                                 modifier = Modifier
+                                                    .heightIn(min = 48.dp)
                                                     .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                                                     .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
@@ -427,6 +428,7 @@ fun FocusTimeScreen(
                                             // Save as Preset Button
                                             Box(
                                                 modifier = Modifier
+                                                    .heightIn(min = 48.dp)
                                                     .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                                                     .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
@@ -456,7 +458,7 @@ fun FocusTimeScreen(
                                     Spacer(modifier = Modifier.height(14.dp))
 
                                     Text(
-                                        text = "PRESETS DE TEMPO",
+                                        text = "Durações rápidas",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = BlockyFontFamily,
@@ -599,8 +601,8 @@ fun FocusTimeScreen(
                         item {
                             NothingCard(
                                 modifier = Modifier.testTag("focus_allowed_apps_card"),
-                                title = "APPS LIBERADOS NO BLOQUEIO (MÁX 3)",
-                                badge = "${directAllowedApps.size}/3 LIBERADOS"
+                                title = "Apps permitidos",
+                                badge = "${directAllowedApps.size}/3"
                             ) {
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     Text(
@@ -622,7 +624,7 @@ fun FocusTimeScreen(
                                             .padding(horizontal = 10.dp, vertical = 8.dp)
                                     ) {
                                         Text(
-                                            text = "📞 NOTA: O app de Telefone NÃO pode e não precisa ser selecionado aqui, pois ele já possui um botão permanente preto e branco fixo na tela de bloqueio.",
+                                            text = "O telefone de emergência já fica disponível na tela de bloqueio.",
                                             fontSize = 10.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             lineHeight = 14.sp
@@ -645,7 +647,7 @@ fun FocusTimeScreen(
                                                 Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
-                                                    text = "INDICAÇÃO DE APPS REALMENTE ÚTEIS:",
+                                                    text = "Sugestões de apps",
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     fontFamily = BlockyFontFamily,

@@ -283,7 +283,7 @@ fun SettingsScreen(
                         contentPadding = PaddingValues(bottom = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
-                            PixelSettingsHeroCard(accentColor, currentThemeMode, hapticFeedbackEnabled, streakRemindersEnabled,
+                            SettingsQuickActions(accentColor, currentThemeMode, hapticFeedbackEnabled, streakRemindersEnabled,
                                 onTheme = { triggerHaptic(); onSaveThemeMode(when(currentThemeMode) { "LIGHT" -> "SYSTEM"; "SYSTEM" -> "DARK"; else -> "LIGHT" }) },
                                 onHaptic = { setHaptic(!hapticFeedbackEnabled) }, onReminder = { setReminder(!streakRemindersEnabled) })
                         }
@@ -452,7 +452,7 @@ fun SettingsScreen(
 // HERO CARD WITH 3 PIXEL ART GLYPHS (Moon/Split Circle, Waves, Bell)
 // -------------------------------------------------------------------------
 @Composable
-private fun PixelSettingsHeroCard(
+private fun SettingsQuickActions(
     accentColor: Color,
     themeMode: String,
     hapticEnabled: Boolean,
@@ -464,24 +464,24 @@ private fun PixelSettingsHeroCard(
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     NothingCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PixelShortcut("Tema", when (themeMode) { "DARK" -> "Escuro"; "SYSTEM" -> "Sistema"; else -> "Claro" },
+            SettingsShortcut("Tema", when (themeMode) { "DARK" -> "Escuro"; "SYSTEM" -> "Sistema"; else -> "Claro" },
                 onTheme, Modifier.weight(1f).testTag("settings_hero_theme")) {
-                PixelMoonGlyph(accentColor, Modifier.size(32.dp, 48.dp))
+                Icon(Icons.Default.DarkMode, null, tint = accentColor, modifier = Modifier.size(24.dp))
             }
-            PixelShortcut("Vibração", if (hapticEnabled) "Ativada" else "Desativada", onHaptic,
+            SettingsShortcut("Vibração", if (hapticEnabled) "Ativada" else "Desativada", onHaptic,
                 Modifier.weight(1f).testTag("settings_hero_haptic")) {
-                PixelWavesGlyph(if (hapticEnabled) accentColor else muted, Modifier.size(32.dp, 48.dp))
+                Icon(Icons.Default.Vibration, null, tint = if (hapticEnabled) accentColor else muted, modifier = Modifier.size(24.dp))
             }
-            PixelShortcut("Lembrete", if (reminderEnabled) "20h" else "Desativado", onReminder,
+            SettingsShortcut("Lembrete", if (reminderEnabled) "20h" else "Desativado", onReminder,
                 Modifier.weight(1f).testTag("settings_hero_reminder")) {
-                PixelBellGlyph(if (reminderEnabled) accentColor else muted, Modifier.size(36.dp, 48.dp))
+                Icon(Icons.Default.NotificationsActive, null, tint = if (reminderEnabled) accentColor else muted, modifier = Modifier.size(24.dp))
             }
         }
     }
 }
 
 @Composable
-private fun PixelShortcut(
+private fun SettingsShortcut(
     label: String, state: String, onClick: () -> Unit, modifier: Modifier,
     glyph: @Composable () -> Unit
 ) {
@@ -491,113 +491,9 @@ private fun PixelShortcut(
         .clickable(role = Role.Button, onClickLabel = "Alterar $label", onClick = onClick)
         .padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         glyph()
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
         Text(state, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun PixelMoonGlyph(accentColor: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val pixelSize = size.width / 9f
-        // 9 cols x 13 rows matrix
-        // Left arc outline, right filled
-        val matrix = arrayOf(
-            "   XXX   ",
-            "  XOOOO  ",
-            " XOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            " XOOOOOO ",
-            "  XOOOO  ",
-            "   XXX   "
-        )
-        for (r in matrix.indices) {
-            val rowStr = matrix[r]
-            for (c in rowStr.indices) {
-                val char = rowStr[c]
-                if (char == 'X' || char == 'O') {
-                    drawRect(
-                        color = accentColor,
-                        topLeft = Offset(c * pixelSize, r * pixelSize),
-                        size = Size(pixelSize - 0.5f, pixelSize - 0.5f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PixelWavesGlyph(accentColor: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val pixelSize = size.width / 8f
-        // Two wavy lines side by side
-        val matrix = arrayOf(
-            " X   X  ",
-            "  X   X ",
-            "   X   X",
-            "  X   X ",
-            " X   X  ",
-            "X   X   ",
-            " X   X  ",
-            "  X   X ",
-            "   X   X",
-            "  X   X ",
-            " X   X  ",
-            "X   X   ",
-            " X   X  "
-        )
-        for (r in matrix.indices) {
-            val rowStr = matrix[r]
-            for (c in rowStr.indices) {
-                if (rowStr[c] == 'X') {
-                    drawRect(
-                        color = accentColor,
-                        topLeft = Offset(c * pixelSize, r * pixelSize),
-                        size = Size(pixelSize - 0.5f, pixelSize - 0.5f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PixelBellGlyph(accentColor: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val pixelSize = size.width / 11f
-        val matrix = arrayOf(
-            "    XX    ",
-            "    XX    ",
-            "   XXXX   ",
-            "  X    X  ",
-            "  X    X  ",
-            "  X    X  ",
-            " X      X ",
-            " X      X ",
-            "XXXXXXXXXX",
-            "    XX    ",
-            "   XXXX   "
-        )
-        for (r in matrix.indices) {
-            val rowStr = matrix[r]
-            for (c in rowStr.indices) {
-                if (rowStr[c] == 'X') {
-                    drawRect(
-                        color = accentColor,
-                        topLeft = Offset(c * pixelSize, r * pixelSize),
-                        size = Size(pixelSize - 0.5f, pixelSize - 0.5f)
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -671,12 +567,12 @@ private fun SettingsGridTile(tile: SettingsTile, accentColor: Color) {
         else Modifier.clickable(role = Role.Button, onClick = tile.onClick)
     Column(Modifier.fillMaxWidth().heightIn(min = 104.dp).testTag(tag)
         .clip(shape).background(MaterialTheme.colorScheme.surface)
-        .border(1.dp, if (tile.checked == true) accentColor else MaterialTheme.colorScheme.outlineVariant, shape)
+        .border(1.dp, if (tile.checked == true) accentColor.copy(alpha = 0.3f) else Color.Transparent, shape)
         .then(action).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(4.dp)),
+            Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                 contentAlignment = Alignment.Center) {
                 Icon(tile.icon, null, tint = accentColor, modifier = Modifier.size(20.dp))
             }
