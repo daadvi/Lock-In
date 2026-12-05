@@ -118,7 +118,7 @@ fun LockInTheme(
 
     CompositionLocalProvider(
         LocalCustomTextColor provides accent,
-        LocalIndicatorColor provides customTextColor,
+        LocalIndicatorColor provides if (colorContrast(customTextColor, baseScheme.surface) >= 3f) customTextColor else accent,
         LocalIsDarkTheme provides isDark,
         androidx.compose.ui.platform.LocalHapticFeedback provides gatedHaptics
     ) {
