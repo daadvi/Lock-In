@@ -1222,7 +1222,7 @@ fun AppItemRow(
             Spacer(modifier = Modifier.width(10.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                androidx.compose.foundation.layout.FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.layout.FlowRow {
                     Text(
                         text = item.appName,
                         fontSize = 15.sp,
