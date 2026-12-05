@@ -239,7 +239,7 @@ object LockInWidgetManager {
 
             views.setTextViewText(R.id.widget_adherence_score, scoreText)
             views.setTextViewText(R.id.widget_adherence_label, "Sequência atual")
-            views.setTextViewText(R.id.widget_adherence_streak_text, statusText)
+            views.setTextViewText(R.id.widget_adherence_streak_text, if (isViolated || isLockout) "Atingido" else "Em dia")
             views.setContentDescription(R.id.widget_adherence_root, "Sequência atual de $scoreText. $statusText. Ver uso")
 
             // Main click intent: open MainActivity to statistics
