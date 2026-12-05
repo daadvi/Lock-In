@@ -7,6 +7,6 @@ object LockInDesign {
     val controlRadius = 16.dp
     val cardPadding = 18.dp
     val dockInset = 12.dp
-    val dockElevation = 8.dp
-    val dockItemHeight = 60.dp
+    val dockElevation = 4.dp
+    val dockItemHeight = 56.dp
 }

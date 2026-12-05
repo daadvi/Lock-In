@@ -148,6 +148,7 @@ fun AppBottomDock(
                     modifier = Modifier
                         .heightIn(min = LockInDesign.dockItemHeight)
                         .weight(1f)
+                        .padding(vertical = 4.dp)
                         .clip(RoundedCornerShape(50))
                         .background(animatedBgColor)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = {

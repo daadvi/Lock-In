@@ -12,9 +12,9 @@ Compose, Android 24+. Validate at 320 dp and 411 dp width, normal and 130% font 
 
 ## Tokens
 
-Code source is `LockInDesign` and MaterialTheme. Card radius is 24 dp, control radius 16 dp and card padding 18 dp. Dock outer inset is 12 dp, elevation 8 dp, minimum item height 60 dp and capsule radius 50%. Spacing uses 4, 8, 12, 16, 18 and 24 dp. Fine borders are 1 dp only where needed for state or control boundaries.
+Code source is `LockInDesign` and MaterialTheme. Card radius is 24 dp, control radius 16 dp and card padding 18 dp. Dock outer inset is 12 dp, elevation 4 dp, minimum item height 56 dp and capsule radius 50%. Spacing uses 4, 8, 12, 16, 18 and 24 dp. Fine borders are 1 dp only where needed for state or control boundaries.
 
-Light canvas is #F5F5F5 with white cards, #191919 primary text and #585858 secondary text. Dark canvas is #101010 with #1B1B1B cards and #F4F4F4 text. Accent comes from the saved predefined palette. The dark dock uses #191919, #BDBDBD inactive ink and a white selected capsule with dark ink. Orange and its readable tonal variants remain the default accent.
+Light canvas is #F6F5F2 with white cards, #191919 primary text and #585858 secondary text. Dark canvas is #101010 with #1B1B1B cards and #F4F4F4 text. Accent comes from the saved predefined palette. The dark dock uses #191919, #BDBDBD inactive ink and a white selected capsule with dark ink. Orange and its readable tonal variants remain the default accent. Indicator graphics use the saved raw accent while text uses its contrast-adjusted tone. The no-limit state presents a standard action button instead of a decorative dial.
 
 Typography uses the existing Material role scale. Dotted numerals are emphasized, while headings and explanatory text use Barlow. Main headings use bold, body uses regular. Labels have no decorative tracking. Cards use tonal separation instead of heavy frames.
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +22,13 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-fun TimeBalanceDisplay(text: String, remainingFraction: Float, hasLimit: Boolean, color: Color) {
+fun TimeBalanceDisplay(text: String, remainingFraction: Float, hasLimit: Boolean, color: Color, onSetLimit: () -> Unit) {
+    if (!hasLimit) {
+        Button(onClick = onSetLimit, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text(text, style = MaterialTheme.typography.titleMedium)
+        }
+        return
+    }
     val track = MaterialTheme.colorScheme.outlineVariant
     Box(Modifier.fillMaxWidth().height(168.dp), contentAlignment = Alignment.BottomCenter) {
         Canvas(Modifier.fillMaxSize()) {

@@ -311,7 +311,8 @@ fun DashboardScreen(
                             text = clockText,
                             remainingFraction = if (isScreenTimeLockout) 0f else progress,
                             hasLimit = hasLimit,
-                            color = ink
+                            color = if (isScreenTimeLockout) ink else com.example.ui.theme.LocalIndicatorColor.current,
+                            onSetLimit = { showAdjustScreenTimeDialog = true }
                         )
                         Spacer(Modifier.height(10.dp))
                         Text(

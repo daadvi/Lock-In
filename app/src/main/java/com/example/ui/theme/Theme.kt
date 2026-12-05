@@ -18,6 +18,7 @@ import com.example.ui.components.TextInputProtection
 
 val LocalCustomTextColor = compositionLocalOf { CmfDefaultOrange }
 val LocalIsDarkTheme = compositionLocalOf { false }
+val LocalIndicatorColor = compositionLocalOf { CmfDefaultOrange }
 
 private val CmfColorScheme = lightColorScheme(
     primary = CmfDefaultOrange,
@@ -26,7 +27,7 @@ private val CmfColorScheme = lightColorScheme(
     onPrimaryContainer = CmfDefaultOrange,
     secondary = CmfDark,
     onSecondary = Color.White,
-    background = Color(0xFFF5F5F5),
+    background = Color(0xFFF6F5F2),
     onBackground = Color(0xFF191919),
     surface = CmfWhite,
     onSurface = Color(0xFF191919),
@@ -117,6 +118,7 @@ fun LockInTheme(
 
     CompositionLocalProvider(
         LocalCustomTextColor provides accent,
+        LocalIndicatorColor provides customTextColor,
         LocalIsDarkTheme provides isDark,
         androidx.compose.ui.platform.LocalHapticFeedback provides gatedHaptics
     ) {
