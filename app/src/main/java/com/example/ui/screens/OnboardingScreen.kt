@@ -96,7 +96,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.service.FloatingIslandService
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.components.cmfTextFieldColors
 
@@ -135,7 +134,6 @@ fun OnboardingScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize())
 
             Column(
                 modifier = Modifier
@@ -272,7 +270,7 @@ internal fun LockLevelStepContent(
         Text(
             text = "ESCOLHA SEU NÍVEL DE LOCK",
             fontSize = 17.sp,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             fontFamily = BlockyFontFamily,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -317,16 +315,16 @@ internal fun LockLevelStepContent(
                                 Text(
                                     text = "${level.levelNumber}",
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     color = palette.accent,
-                                    fontFamily = FontFamily.Monospace
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = "Nível ${level.levelNumber}: \"${level.title}\"",
                                 fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -342,8 +340,8 @@ internal fun LockLevelStepContent(
                                 Text(
                                     text = "SELECIONADO",
                                     fontSize = 9.sp,
-                                    fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = palette.accent
                                 )
                             }
@@ -370,14 +368,14 @@ internal fun LockLevelStepContent(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = "• Repetições de senha: ${level.passwordRepeatCount}x",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = palette.accent,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
                 }
@@ -395,11 +393,11 @@ internal fun LockLevelStepContent(
             shape = RoundedCornerShape(10.dp)
         ) {
             Text(
-                text = "CONFIRMAR NÍVEL E ENTRAR NO LOCK IN",
+                text = "Confirmar nível e entrar",
                 fontWeight = FontWeight.Bold,
                 fontFamily = BlockyFontFamily,
-                fontSize = 12.sp,
-                color = Color.White
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
 
@@ -458,8 +456,8 @@ private fun EmailAuthStepContent(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
-                    .border(1.dp, accentColor.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                    .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                    .border(1.dp, accentColor.copy(alpha = 0.3f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Icon(
@@ -483,7 +481,7 @@ private fun EmailAuthStepContent(
             Text(
                 text = if (isLoginTab) "LOGIN COM E-MAIL" else "CRIAR CONTA COM E-MAIL",
                 fontSize = 24.sp,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 fontFamily = BlockyFontFamily,
                 color = CmfDark,
                 lineHeight = 28.sp,
@@ -515,7 +513,7 @@ private fun EmailAuthStepContent(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(if (isLoginTab) CmfWhite else Color.Transparent)
                         .clickable {
                             isLoginTab = true
@@ -536,7 +534,7 @@ private fun EmailAuthStepContent(
                         Text(
                             text = "ENTRAR",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = if (isLoginTab) CmfDark else CmfMutedText
                         )
@@ -546,7 +544,7 @@ private fun EmailAuthStepContent(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(if (!isLoginTab) CmfWhite else Color.Transparent)
                         .clickable {
                             isLoginTab = false
@@ -567,7 +565,7 @@ private fun EmailAuthStepContent(
                         Text(
                             text = "CRIAR CONTA",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = if (!isLoginTab) CmfDark else CmfMutedText
                         )
@@ -636,7 +634,7 @@ private fun EmailAuthStepContent(
                         Text(
                             text = domain,
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = CmfDark
                         )
@@ -822,7 +820,7 @@ private fun EmailAuthStepContent(
                             Text(
                                 text = "BACKUP NA NUVEM ENCONTRADO",
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
                                 color = Color(0xFF1B5E20)
                             )
@@ -844,9 +842,9 @@ private fun EmailAuthStepContent(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(Color(0xFFFFEBEE))
-                        .border(1.dp, Color(0xFFFFCDD2), RoundedCornerShape(8.dp))
+                        .border(1.dp, Color(0xFFFFCDD2), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -965,12 +963,13 @@ private fun EmailAuthStepContent(
                     .height(52.dp)
                     .testTag("email_auth_submit_button"),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (isLoginTab) CmfDark else accentColor)
+                colors = ButtonDefaults.buttonColors(containerColor = accentColor,
+                    contentColor = MaterialTheme.colorScheme.onPrimary)
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
-                        color = Color.White,
+                        color = androidx.compose.material3.LocalContentColor.current,
                         strokeWidth = 2.dp
                     )
                 } else {
@@ -981,7 +980,7 @@ private fun EmailAuthStepContent(
                         Icon(
                             imageVector = if (isLoginTab) Icons.Default.Login else Icons.Default.Check,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = androidx.compose.material3.LocalContentColor.current,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -990,7 +989,7 @@ private fun EmailAuthStepContent(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = Color.White
+                            color = androidx.compose.material3.LocalContentColor.current
                         )
                     }
                 }
@@ -1035,9 +1034,9 @@ private fun EmailAuthStepContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(CmfWhite)
-                    .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
+                    .border(1.5.dp, CmfDark, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(20.dp)
             ) {
                 Column(
@@ -1064,7 +1063,7 @@ private fun EmailAuthStepContent(
                         Text(
                             text = "ACESSO LOCAL (OFFLINE)",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = CmfDark
                         )
@@ -1094,7 +1093,7 @@ private fun EmailAuthStepContent(
                         onValueChange = { offlineName = it },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = cmfTextFieldColors(accentColor = accentColor)
                     )
 
@@ -1129,7 +1128,7 @@ private fun EmailAuthStepContent(
                         visualTransformation = if (offlinePasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = cmfTextFieldColors(accentColor = accentColor)
                     )
 
@@ -1154,7 +1153,7 @@ private fun EmailAuthStepContent(
                         visualTransformation = if (offlinePasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = cmfTextFieldColors(accentColor = accentColor)
                     )
 
@@ -1177,7 +1176,7 @@ private fun EmailAuthStepContent(
                         OutlinedButton(
                             onClick = { showOfflineDialog = false },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                         ) {
                             Text(
                                 text = "VOLTAR",
@@ -1204,7 +1203,7 @@ private fun EmailAuthStepContent(
                                 )
                             },
                             modifier = Modifier.weight(1.5f),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                             colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                         ) {
                             Text(

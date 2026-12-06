@@ -5,8 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
-import android.view.View
 import android.widget.RemoteViews
 import com.example.MainActivity
 import com.example.R
@@ -75,12 +73,13 @@ object LockInWidgetManager {
         appWidgetIds: IntArray
     ) {
         val limitMinutes = ScreenTimeManager.limitMinutesFlow.value
+        val enabled = ScreenTimeManager.isEnabledFlow.value
         val remainingSec = ScreenTimeManager.remainingSecondsFlow.value
         val isLockout = ScreenTimeManager.isLockoutActive(context)
         val streak = StreakManager.getStreak(context)
 
         val clockText = when {
-            limitMinutes <= 0 -> "--:--"
+            limitMinutes <= 0 || !enabled -> "--:--"
             isLockout -> "00:00"
             else -> {
                 val min = remainingSec / 60
@@ -90,15 +89,10 @@ object LockInWidgetManager {
         }
 
         val statusText = when {
-            limitMinutes <= 0 -> "SEM LIMITE"
-            isLockout -> "BLOQUEADO"
-            else -> "ATIVO"
-        }
-
-        val statusColor = when {
-            isLockout -> Color.parseColor("#FF3B30")
-            limitMinutes <= 0 -> Color.parseColor("#8E8E93")
-            else -> Color.parseColor("#00E676")
+            limitMinutes <= 0 -> "Sem limite diário"
+            !enabled -> "Limite pausado"
+            isLockout -> "Limite atingido"
+            else -> "Tempo restante"
         }
 
         for (appWidgetId in appWidgetIds) {
@@ -106,8 +100,8 @@ object LockInWidgetManager {
 
             views.setTextViewText(R.id.widget_screen_time_clock, clockText)
             views.setTextViewText(R.id.widget_status_badge, statusText)
-            views.setTextColor(R.id.widget_status_badge, statusColor)
-            views.setTextViewText(R.id.widget_streak_text, "$streak DIAS")
+            views.setContentDescription(R.id.widget_root, "Tempo de tela. $statusText. $clockText. Abrir Lock-In")
+            views.setTextViewText(R.id.widget_streak_text, if (streak == 1) "1 dia" else "$streak dias")
 
             // Main click intent: open MainActivity
             val mainIntent = Intent(context, MainActivity::class.java).apply {
@@ -121,7 +115,6 @@ object LockInWidgetManager {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, mainPendingIntent)
-            views.setOnClickPendingIntent(R.id.widget_action_btn, mainPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
@@ -141,29 +134,26 @@ object LockInWidgetManager {
             val sec = remainingSec % 60
             String.format("%02d:%02d", min, sec)
         } else {
-            "100%"
+            "Livre"
         }
 
         val secondaryText = if (isFocusActive) {
-            "SESSÃO DE FOCO ATIVA"
+            "Tempo restante"
         } else {
-            "LIMITE RESPEITADO"
+            "Sem sessão ativa"
         }
 
-        val statusText = if (isFocusActive) "EM FOCO" else "PRONTO"
-        val statusColor = if (isFocusActive) Color.parseColor("#00E676") else Color.parseColor("#FF5500")
-        val routineLabel = routineName ?: if (isFocusActive) "Sessão Direta" else "Sem rotina ativa"
-        val actionText = if (isFocusActive) "VER FOCO" else "INICIAR"
+        val routineLabel = if (isFocusActive) routineName ?: "Sessão avulsa" else ""
+        val actionText = if (isFocusActive) "Ver sessão" else "Abrir foco"
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_focus)
 
             views.setTextViewText(R.id.widget_focus_primary_text, primaryText)
             views.setTextViewText(R.id.widget_focus_secondary_text, secondaryText)
-            views.setTextViewText(R.id.widget_focus_status_badge, statusText)
-            views.setTextColor(R.id.widget_focus_status_badge, statusColor)
             views.setTextViewText(R.id.widget_focus_routine_label, routineLabel)
             views.setTextViewText(R.id.widget_focus_action_btn, actionText)
+            views.setContentDescription(R.id.widget_focus_root, listOf("Foco", primaryText, secondaryText, routineLabel, actionText).filter { it.isNotBlank() }.joinToString(". "))
 
             val focusIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -176,7 +166,6 @@ object LockInWidgetManager {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_focus_root, focusPendingIntent)
-            views.setOnClickPendingIntent(R.id.widget_focus_action_btn, focusPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
@@ -188,12 +177,13 @@ object LockInWidgetManager {
         appWidgetIds: IntArray
     ) {
         val limitMinutes = ScreenTimeManager.limitMinutesFlow.value
+        val enabled = ScreenTimeManager.isEnabledFlow.value
         val remainingSec = ScreenTimeManager.remainingSecondsFlow.value
         val isLockout = ScreenTimeManager.isLockoutActive(context)
         val streak = StreakManager.getStreak(context)
 
         val clockText = when {
-            limitMinutes <= 0 -> "--:--"
+            limitMinutes <= 0 || !enabled -> "--:--"
             isLockout -> "00:00"
             else -> {
                 val min = remainingSec / 60
@@ -207,6 +197,14 @@ object LockInWidgetManager {
 
             views.setTextViewText(R.id.widget_bar_streak, "${streak}d")
             views.setTextViewText(R.id.widget_bar_clock, clockText)
+            val streakDescription = if (streak == 1) "1 dia" else "$streak dias"
+            val timeDescription = when {
+                limitMinutes <= 0 -> "Sem limite diário"
+                !enabled -> "Limite pausado"
+                isLockout -> "Limite atingido"
+                else -> "Tempo restante $clockText"
+            }
+            views.setContentDescription(R.id.widget_bar_root, "Sequência de $streakDescription. $timeDescription. Abrir foco")
 
             val openIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -219,7 +217,6 @@ object LockInWidgetManager {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_bar_root, openPendingIntent)
-            views.setOnClickPendingIntent(R.id.widget_bar_action_btn, openPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
@@ -234,17 +231,16 @@ object LockInWidgetManager {
         val isViolated = StreakManager.isTodayViolated(context)
         val isLockout = ScreenTimeManager.isLockoutActive(context)
 
-        val scoreText = if (isViolated || isLockout) "0%" else "100%"
-        val statusText = if (isViolated || isLockout) "VIOLADO" else "DISCIPLINA"
-        val statusColor = if (isViolated || isLockout) Color.parseColor("#FF3B30") else Color.parseColor("#00E676")
+        val scoreText = if (streak == 1) "1 dia" else "$streak dias"
+        val statusText = if (isViolated || isLockout) "Limite atingido" else "Dentro do limite"
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_adherence)
 
             views.setTextViewText(R.id.widget_adherence_score, scoreText)
-            views.setTextViewText(R.id.widget_adherence_status_badge, statusText)
-            views.setTextColor(R.id.widget_adherence_status_badge, statusColor)
-            views.setTextViewText(R.id.widget_adherence_streak_text, "$streak DIAS")
+            views.setTextViewText(R.id.widget_adherence_label, "Sequência atual")
+            views.setTextViewText(R.id.widget_adherence_streak_text, if (isViolated || isLockout) "Atingido" else "Em dia")
+            views.setContentDescription(R.id.widget_adherence_root, "Sequência atual de $scoreText. $statusText. Ver uso")
 
             // Main click intent: open MainActivity to statistics
             val mainIntent = Intent(context, MainActivity::class.java).apply {
@@ -258,7 +254,6 @@ object LockInWidgetManager {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_adherence_root, mainPendingIntent)
-            views.setOnClickPendingIntent(R.id.widget_adherence_action_btn, mainPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

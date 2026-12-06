@@ -153,7 +153,7 @@ class UninstallProtectionActivity : ComponentActivity() {
                     challengeType = challengeType,
                     targetItemName = targetName,
                     correctPassword = trustPassword,
-                    accentColor = customColor,
+                    accentColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                     onCancel = {
                         val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                             addCategory(Intent.CATEGORY_HOME)

@@ -18,16 +18,16 @@ val CmfDefaultOrange = Color(0xFFFF5500)
 
 // Configurable Text & Accent Colors
 val TextColorPresets = listOf(
-    NamedColor("CMF Orange", Color(0xFFFF5500), "#FF5500"),
-    NamedColor("Vibrant Red", Color(0xFFE53935), "#E53935"),
-    NamedColor("Pure Black", Color(0xFF111111), "#111111"),
-    NamedColor("Electric Blue", Color(0xFF0066FF), "#0066FF"),
-    NamedColor("Neon Volt", Color(0xFFC6FF00), "#C6FF00"),
-    NamedColor("Acid Green", Color(0xFF00E676), "#00E676"),
-    NamedColor("Sunset Peach", Color(0xFFFF7043), "#FF7043"),
-    NamedColor("Deep Violet", Color(0xFF7C4DFF), "#7C4DFF")
+    NamedColor("Laranja", Color(0xFFFF5500), "#FF5500"),
+    NamedColor("Terracota", Color(0xFFB84B24), "#B84B24"),
+    NamedColor("Pêssego", Color(0xFFFF9364), "#FF9364"),
+    NamedColor("Grafite", Color(0xFF333333), "#333333"),
+    NamedColor("Azul", Color(0xFF3468D4), "#3468D4"),
+    NamedColor("Verde", Color(0xFF34826A), "#34826A"),
+    NamedColor("Violeta", Color(0xFF7957B8), "#7957B8"),
+    NamedColor("Vermelho", Color(0xFFC7403B), "#C7403B"),
+    NamedColor("Oliva", Color(0xFF64813B), "#64813B")
 )
-
 data class NamedColor(
     val name: String,
     val color: Color,

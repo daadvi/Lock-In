@@ -14,8 +14,8 @@ android {
     applicationId = "com.aistudio.lockin.pzkvtr"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1602
-    versionName = "1.6.2"
+    versionCode = 2000
+    versionName = "2.0.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -54,7 +54,16 @@ android {
     compose = true
     buildConfig = true
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      all {
+        it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+        // Isolate Compose/Robolectric scheduler state between test classes (robolectric/robolectric#7055).
+        it.forkEvery = 1L
+      }
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -19,28 +19,30 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.colorResource
+import com.example.R
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.CmfBorder
-import com.example.ui.theme.CmfDark
-import com.example.ui.theme.CmfLightGray
-import com.example.ui.theme.CmfMutedText
-import com.example.ui.theme.CmfWhite
 import com.example.ui.theme.LocalCustomTextColor
 import kotlin.math.roundToInt
 
@@ -55,18 +57,16 @@ fun FloatingIslandCapsule(
     val accentColor = LocalCustomTextColor.current
 
     val (paddingH, paddingV, fontSize, badgeSize) = when (sizeMode) {
-        "SMALL" -> Quad(8.dp, 4.dp, 12.sp, 8.sp)
-        "LARGE" -> Quad(16.dp, 10.dp, 18.sp, 11.sp)
-        else -> Quad(12.dp, 6.dp, 15.sp, 9.sp) // MEDIUM
+        "SMALL" -> Quad(11.dp, 5.dp, 13.sp, 11.sp)
+        "LARGE" -> Quad(19.dp, 9.dp, 18.sp, 13.sp)
+        else -> Quad(14.dp, 7.dp, 15.sp, 12.sp)
     }
 
     Row(
         modifier = modifier
-            .alpha(opacity.coerceIn(0.2f, 1.0f))
-            .shadow(4.dp, RoundedCornerShape(8.dp))
-            .clip(RoundedCornerShape(8.dp))
-            .background(CmfWhite)
-            .border(1.dp, CmfBorder, RoundedCornerShape(8.dp))
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFF141416).copy(alpha = opacity.coerceIn(0.2f, 1f)))
             .padding(horizontal = paddingH, vertical = paddingV),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -80,22 +80,25 @@ fun FloatingIslandCapsule(
         )
         Spacer(modifier = Modifier.width(8.dp))
 
-        Column {
+        Column(
+            modifier = Modifier
+                .background(colorResource(R.color.island_text_backdrop), RoundedCornerShape(5.dp))
+                .padding(horizontal = 5.dp, vertical = 2.dp)
+        ) {
             Text(
-                text = badgeText.uppercase(),
+                text = badgeText,
                 fontSize = badgeSize,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 fontFamily = BlockyFontFamily,
-                color = CmfMutedText,
-                letterSpacing = 0.5.sp
+                color = colorResource(R.color.island_label)
             )
             Text(
                 text = timeText,
                 fontSize = fontSize,
                 fontWeight = FontWeight.Black,
                 fontFamily = BlockyFontFamily,
-                color = accentColor,
-                letterSpacing = 1.sp
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
             )
             Spacer(modifier = Modifier.height(2.dp))
             Box(
@@ -127,54 +130,78 @@ fun InteractiveIslandCanvas(
     onPositionChanged: (Float, Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        IslandDragArea(sizeMode, opacity, posXRatio, posYRatio, onPositionChanged)
+        IslandPositionMenu(onPositionChanged)
+    }
+}
+
+@Composable
+private fun IslandDragArea(
+    sizeMode: String,
+    opacity: Float,
+    posXRatio: Float,
+    posYRatio: Float,
+    onPositionChanged: (Float, Float) -> Unit
+) {
     BoxWithConstraints(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .height(220.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFFAFAFA))
-            .border(1.dp, CmfBorder, RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
     ) {
-        DotMatrixPattern(modifier = Modifier.fillMaxSize(), spacingDp = 18f)
-
-        Text(
-            text = "ÁREA DE ARRASTO • POSICIONE A ILHA",
-            fontSize = 9.sp,
-            fontFamily = BlockyFontFamily,
-            color = CmfMutedText,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 8.dp)
-        )
-
-        val maxWidthPx = constraints.maxWidth.toFloat()
-        val maxHeightPx = constraints.maxHeight.toFloat()
-
-        var currentX by remember(posXRatio) { mutableFloatStateOf(maxWidthPx * posXRatio) }
-        var currentY by remember(posYRatio) { mutableFloatStateOf(maxHeightPx * posYRatio) }
+        var capsuleSize by remember { mutableStateOf(IntSize.Zero) }
+        val travelX = (constraints.maxWidth - capsuleSize.width).coerceAtLeast(0)
+        val travelY = (constraints.maxHeight - capsuleSize.height).coerceAtLeast(0)
+        var currentX by remember(posXRatio) { mutableFloatStateOf(posXRatio.coerceIn(0f, 1f)) }
+        var currentY by remember(posYRatio) { mutableFloatStateOf(posYRatio.coerceIn(0f, 1f)) }
+        val savePosition by rememberUpdatedState(onPositionChanged)
 
         FloatingIslandCapsule(
             timeText = "09:30",
-            badgeText = "LOCK IN",
+            badgeText = "Prévia",
             sizeMode = sizeMode,
             opacity = opacity,
             modifier = Modifier
                 .offset {
                     IntOffset(
-                        x = currentX.coerceIn(0f, (maxWidthPx - 260f).coerceAtLeast(0f)).roundToInt(),
-                        y = currentY.coerceIn(0f, (maxHeightPx - 100f).coerceAtLeast(0f)).roundToInt()
+                        x = (currentX * travelX).roundToInt(),
+                        y = (currentY * travelY).roundToInt()
                     )
                 }
-                .pointerInput(Unit) {
-                    detectDragGestures { change, dragAmount ->
+                .onSizeChanged { capsuleSize = it }
+                .pointerInput(travelX, travelY, posXRatio, posYRatio) {
+                    detectDragGestures(
+                        onDragEnd = { savePosition(currentX, currentY) },
+                        onDragCancel = { currentX = posXRatio; currentY = posYRatio }
+                    ) { change, dragAmount ->
                         change.consume()
-                        currentX = (currentX + dragAmount.x).coerceIn(0f, maxWidthPx - 200f)
-                        currentY = (currentY + dragAmount.y).coerceIn(0f, maxHeightPx - 80f)
-                        val ratioX = (currentX / maxWidthPx).coerceIn(0f, 1f)
-                        val ratioY = (currentY / maxHeightPx).coerceIn(0f, 1f)
-                        onPositionChanged(ratioX, ratioY)
+                        if (travelX > 0) currentX = (currentX + dragAmount.x / travelX).coerceIn(0f, 1f)
+                        if (travelY > 0) currentY = (currentY + dragAmount.y / travelY).coerceIn(0f, 1f)
                     }
                 }
         )
+    }
+}
+
+@Composable
+private fun IslandPositionMenu(onPositionChanged: (Float, Float) -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { menuOpen = true }) { Text("Escolher posição") }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            for ((name, x, y) in listOf(
+                Triple("Superior esquerda", 0f, 0f), Triple("Superior direita", 1f, 0f),
+                Triple("Centro", 0.5f, 0.5f), Triple("Inferior esquerda", 0f, 1f),
+                Triple("Inferior direita", 1f, 1f)
+            )) {
+                DropdownMenuItem(text = { Text(name) }, onClick = {
+                    menuOpen = false
+                    onPositionChanged(x, y)
+                })
+            }
+        }
     }
 }

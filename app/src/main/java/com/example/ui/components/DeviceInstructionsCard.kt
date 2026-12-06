@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -58,10 +59,10 @@ fun DeviceInstructionsCard(
     val isDark = LocalIsDarkTheme.current
     val profile = remember { DeviceInstructionHelper.getProfile() }
 
-    val cardBg = if (isDark) Color(0xFF16161B) else Color.White
-    val borderColor = if (isDark) Color(0xFF2E2E36) else CmfBorder
-    val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFA1A1AA) else CmfMutedText
+    val cardBg = MaterialTheme.colorScheme.surface
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subtextColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     NothingCard(
         modifier = modifier.fillMaxWidth().testTag("device_instructions_card"),
@@ -99,13 +100,13 @@ fun DeviceInstructionsCard(
                         color = textColor,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.SansSerif
+                        fontFamily = com.example.ui.theme.BlockyFontFamily
                     )
                     Text(
                         text = "Instruções detectadas especificamente para seu modelo",
                         color = subtextColor,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif
+                        fontFamily = com.example.ui.theme.BlockyFontFamily
                     )
                 }
             }
@@ -114,7 +115,7 @@ fun DeviceInstructionsCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(if (isDark) Color(0xFF1F1F26) else CmfLightGray, RoundedCornerShape(12.dp))
+                    .background(if (isDark) Color(0xFF1F1F26) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -141,7 +142,7 @@ fun DeviceInstructionsCard(
                     text = "Instruções para fixar o Lock In e impedir o encerramento:",
                     color = subtextColor,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif
+                    fontFamily = com.example.ui.theme.BlockyFontFamily
                 )
 
                 profile.recentAppsSteps.forEachIndexed { index, step ->
@@ -154,13 +155,13 @@ fun DeviceInstructionsCard(
                             color = accentColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = step,
                             color = textColor,
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             lineHeight = 18.sp
                         )
                     }
@@ -171,7 +172,7 @@ fun DeviceInstructionsCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(if (isDark) Color(0xFF1F1F26) else CmfLightGray, RoundedCornerShape(12.dp))
+                    .background(if (isDark) Color(0xFF1F1F26) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -200,7 +201,7 @@ fun DeviceInstructionsCard(
                         color = accentColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                     section.steps.forEachIndexed { idx, step ->
@@ -213,13 +214,13 @@ fun DeviceInstructionsCard(
                                 color = accentColor,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = com.example.ui.theme.BlockyFontFamily
                             )
                             Text(
                                 text = step,
                                 color = textColor,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 lineHeight = 18.sp
                             )
                         }
@@ -242,13 +243,13 @@ fun DeviceInstructionsCard(
                             color = accentColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = profile.essentialBatteryTip,
                             color = textColor,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             lineHeight = 16.sp
                         )
                     }

@@ -88,10 +88,10 @@ fun ChangeLockLevelDialog(
     val app = com.example.LockInApplication.instance
     val userPrefs = app.userPreferences
 
-    val cardBg = if (isDark) Color(0xFF18181B) else CmfWhite
-    val textColor = if (isDark) Color.White else CmfDark
-    val subtextColor = if (isDark) Color(0xFFA1A1AA) else CmfMutedText
-    val borderColor = if (isDark) Color(0xFF27272A) else CmfBorder
+    val cardBg = MaterialTheme.colorScheme.surface
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subtextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
 
     var pendingTargetLevel by remember { mutableStateOf<LockLevel?>(null) }
     var isInDowngradeChallenge by remember { mutableStateOf(false) }
@@ -126,7 +126,7 @@ fun ChangeLockLevelDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(8.dp),
             color = cardBg,
             border = androidx.compose.foundation.BorderStroke(1.dp, borderColor)
         ) {
@@ -156,7 +156,7 @@ fun ChangeLockLevelDialog(
                                 text = if (isInDowngradeChallenge) "REDUÇÃO DE NÍVEL" else "NÍVEIS DE LOCK",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = textColor
                             )
                         }
@@ -191,7 +191,7 @@ fun ChangeLockLevelDialog(
                             text = "Nível atual: ${currentLevel.title.uppercase()} (${currentLevel.badgeLabel})",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = accentColor
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -264,7 +264,7 @@ fun ChangeLockLevelDialog(
                                                         fontSize = 13.sp,
                                                         fontWeight = FontWeight.Black,
                                                         color = palette.accent,
-                                                        fontFamily = FontFamily.Monospace
+                                                        fontFamily = com.example.ui.theme.BlockyFontFamily
                                                     )
                                                 }
                                                 Spacer(modifier = Modifier.width(10.dp))
@@ -287,7 +287,7 @@ fun ChangeLockLevelDialog(
                                                         text = "ATIVO",
                                                         fontSize = 10.sp,
                                                         fontWeight = FontWeight.Black,
-                                                        fontFamily = FontFamily.Monospace,
+                                                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                         color = Color.White
                                                     )
                                                 }
@@ -296,7 +296,7 @@ fun ChangeLockLevelDialog(
                                                     text = "AUMENTAR (LIVRE) →",
                                                     fontSize = 10.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    fontFamily = FontFamily.Monospace,
+                                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                     color = Color(0xFF10B981)
                                                 )
                                             } else {
@@ -304,7 +304,7 @@ fun ChangeLockLevelDialog(
                                                     text = "DIMINUIR (DESAFIO) →",
                                                     fontSize = 10.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    fontFamily = FontFamily.Monospace,
+                                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                     color = Color(0xFFEF4444)
                                                 )
                                             }
@@ -372,7 +372,7 @@ fun ChangeLockLevelDialog(
                                                 text = "DESAFIO DE REDUÇÃO: ${currentLevel.title.uppercase()} → ${target.title.uppercase()}",
                                                 fontSize = 11.5.sp,
                                                 fontWeight = FontWeight.Black,
-                                                fontFamily = FontFamily.Monospace,
+                                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                 color = Color(0xFFEF4444)
                                             )
                                             Text(
@@ -393,7 +393,7 @@ fun ChangeLockLevelDialog(
                                         text = "ETAPA 1: DIGITE A SENHA $requiredPassRepeats VEZES (${successfulPassCount + 1}/$requiredPassRepeats)",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                                         color = accentColor
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
@@ -436,7 +436,7 @@ fun ChangeLockLevelDialog(
                                                         fontSize = 10.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         color = Color.White,
-                                                        fontFamily = FontFamily.Monospace
+                                                        fontFamily = com.example.ui.theme.BlockyFontFamily
                                                     )
                                                 }
                                             }
@@ -532,7 +532,7 @@ fun ChangeLockLevelDialog(
                                             text = if (successfulPassCount + 1 >= requiredPassRepeats) "CONCLUIR SENHAS E IR PARA A FRASE"
                                             else "CONFIRMAR SENHA (${successfulPassCount + 1}/$requiredPassRepeats)",
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             fontSize = 12.sp
                                         )
                                     }
@@ -542,7 +542,7 @@ fun ChangeLockLevelDialog(
                                         text = "ETAPA 2: DIGITE A FRASE SEM ERRAR",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                                         color = accentColor
                                     )
                                     Spacer(modifier = Modifier.height(6.dp))
@@ -625,7 +625,7 @@ fun ChangeLockLevelDialog(
                                         Text(
                                             text = "CONFIRMAR REDUÇÃO PARA ${target.title.uppercase()}",
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             fontSize = 12.sp,
                                             color = Color.White
                                         )

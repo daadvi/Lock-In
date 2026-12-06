@@ -49,7 +49,7 @@ class UserPreferencesRepository(context: Context) {
     private val _floatingIslandPosY = MutableStateFlow(prefs.getFloat(KEY_ISLAND_POS_Y, 0.12f))
     val floatingIslandPosY: StateFlow<Float> = _floatingIslandPosY.asStateFlow()
 
-    private val _themeMode = MutableStateFlow(prefs.getString(KEY_THEME_MODE, "LIGHT") ?: "LIGHT")
+    private val _themeMode = MutableStateFlow(prefs.getString(KEY_THEME_MODE, "SYSTEM") ?: "SYSTEM")
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
     private val _hapticFeedback = MutableStateFlow(prefs.getBoolean(KEY_HAPTIC_FEEDBACK, true))
@@ -217,7 +217,7 @@ class UserPreferencesRepository(context: Context) {
     fun resetAllSettingsToDefault() {
         prefs.edit()
             .putString(KEY_TEXT_COLOR, "#FF5500")
-            .putString(KEY_THEME_MODE, "LIGHT")
+            .putString(KEY_THEME_MODE, "SYSTEM")
             .putBoolean(KEY_HAPTIC_FEEDBACK, true)
             .putBoolean(KEY_STREAK_REMINDERS, true)
             .putBoolean(KEY_PRE_LIMIT_ALERTS, true)
@@ -226,7 +226,7 @@ class UserPreferencesRepository(context: Context) {
             .putFloat(KEY_ISLAND_OPACITY, 0.95f)
             .apply()
         _textColorHex.value = "#FF5500"
-        _themeMode.value = "LIGHT"
+        _themeMode.value = "SYSTEM"
         _hapticFeedback.value = true
         _streakReminders.value = true
         _preLimitAlerts.value = true

@@ -1,6 +1,7 @@
 package com.example
 
 import android.app.AppOpsManager
+import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
@@ -115,19 +116,95 @@ class ThemeScreensUiTest(private val theme: String) {
         assertNoLightPanel("cmf_time_picker_dialog")
     }
 
-    @Test fun statisticsChartGaugeAndSummaryUseSelectedTheme() {
+    @Test fun statisticsShowsMeasuredAppsAndTotalsInSelectedTheme() {
         compose.setContent { LockInTheme(themeMode = theme) { StatisticsScreen(emptyList(), emptyList(), onBack = {}) } }
-        compose.waitUntil(5000) { compose.onAllNodesWithText("HORÁRIO", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
         screenshot("statistics")
         assertNoLightPanel("stats_chart_card")
-        compose.onNodeWithTag("stats_content").performScrollToNode(hasTestTag("stats_adherence_gauge"))
-        screenshot("statistics-gauge")
-        assertNoLightPanel("stats_adherence_gauge")
+        compose.onNodeWithText("O Android disponibilizou apenas o total do período.").assertExists()
         compose.onNodeWithTag("stats_content").performScrollToNode(hasText("WhatsApp"))
         screenshot("statistics-apps")
-        assertNoLightPanel("stats_screen_time_tile")
-        assertNoLightPanel("stats_saved_time_tile")
+        assertNoLightPanel("stats_monitored_time_tile")
         compose.onNodeWithText("WhatsApp").assertExists()
+        compose.onAllNodesWithText("3 min").assertCountEquals(2)
+        compose.onNodeWithText("0 min").assertExists()
+    }
+
+    @Test fun statisticsDistinguishesMissingPermissionFromAnEmptyPeriod() {
+        val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        shadowOf(ops).setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName, AppOpsManager.MODE_IGNORED)
+        compose.setContent { LockInTheme(themeMode = theme) { StatisticsScreen(emptyList(), emptyList(), onBack = {}) } }
+        compose.waitUntil(5000) { compose.onAllNodesWithText("Permita o acesso ao uso").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Abrir configurações").assertExists()
+        compose.onNodeWithTag("stats_chart_card").assertDoesNotExist()
+        shadowOf(ops).setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName, AppOpsManager.MODE_ALLOWED)
+        compose.onNodeWithContentDescription("Período anterior").performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("Sem uso registrado").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("stats_chart_card").assertDoesNotExist()
+        compose.onNodeWithText("WhatsApp").assertDoesNotExist()
+    }
+
+    @Test fun appUsageBarsMatchMeasuredMinutesAcrossAllPeriods() {
+        val now = System.currentTimeMillis()
+        val usage = shadowOf(context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager)
+        usage.addUsageStats(UsageStatsManager.INTERVAL_DAILY, UsageStatsBuilder.newBuilder()
+            .setPackageName("com.google.android.apps.maps").setFirstTimeStamp(now - 3_600_000)
+            .setLastTimeStamp(now).setTotalTimeInForeground(90_000).build())
+        usage.addUsageStats(UsageStatsManager.INTERVAL_DAILY, UsageStatsBuilder.newBuilder()
+            .setPackageName("com.google.android.apps.messaging").setFirstTimeStamp(now - 3_600_000)
+            .setLastTimeStamp(now).setTotalTimeInForeground(20_000).build())
+        compose.setContent { LockInTheme(themeMode = theme) { StatisticsScreen(emptyList(), emptyList(), onBack = {}) } }
+        for (period in listOf("Dia", "Semana", "Mês", "Ano")) {
+            compose.onNodeWithTag("stats_content").performScrollToIndex(0)
+            compose.onNode(hasText(period) and hasClickAction()).performClick()
+            compose.waitUntil(5000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("stats_content").performScrollToNode(hasText("WhatsApp"))
+            val track = compose.onNodeWithTag("stats_app_track_com.whatsapp").fetchSemanticsNode().boundsInRoot
+            val fill = compose.onNodeWithTag("stats_app_fill_com.whatsapp").fetchSemanticsNode().boundsInRoot
+            assertTrue("Most-used app should fill the bar in $period", kotlin.math.abs(track.width - fill.width) < 1f)
+            compose.onNodeWithTag("stats_content").performScrollToNode(hasText("Google Maps"))
+            val mapsTrack = compose.onNodeWithTag("stats_app_track_com.google.android.apps.maps").fetchSemanticsNode().boundsInRoot
+            val mapsFill = compose.onNodeWithTag("stats_app_fill_com.google.android.apps.maps").fetchSemanticsNode().boundsInRoot
+            assertTrue("One minute should be one third of three minutes in $period", kotlin.math.abs(mapsFill.width / mapsTrack.width - 1f / 3f) < .02f)
+            compose.onNodeWithTag("stats_content").performScrollToNode(hasText("Mensagens SMS"))
+            compose.onNodeWithTag("stats_app_track_com.google.android.apps.messaging").assertExists()
+            compose.onNodeWithTag("stats_app_fill_com.google.android.apps.messaging").assertDoesNotExist()
+        }
+    }
+
+    @Test fun unavailableUsageServiceIsReportedAsAnError() {
+        val missingService = object : android.content.ContextWrapper(context) {
+            override fun getSystemService(name: String): Any? =
+                if (name == Context.USAGE_STATS_SERVICE) null else super.getSystemService(name)
+        }
+        val stats = com.example.service.DeviceUsageStatsHelper.queryDeviceStats(
+            missingService, com.example.ui.screens.StatsPeriod.DAY, 0, emptyList()
+        )
+        org.junit.Assert.assertEquals(com.example.service.UsageDataStatus.ERROR, stats.status)
+        assertTrue(stats.chartBars.isEmpty() && stats.topApps.isEmpty())
+    }
+
+    @Test fun statisticsUsesObservedHoursAndStopsAtScreenOff() {
+        val usage = shadowOf(context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager)
+        val hour = java.util.Calendar.getInstance().apply {
+            // Use a completed day so a run before 9am never puts these events in the future.
+            add(java.util.Calendar.DAY_OF_YEAR, -1)
+            set(java.util.Calendar.HOUR_OF_DAY, 9)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        usage.addEvent("com.whatsapp", hour - 60_000L, UsageEvents.Event.ACTIVITY_RESUMED)
+        usage.addEvent("android", hour + 120_000L, UsageEvents.Event.SCREEN_NON_INTERACTIVE)
+        val stats = com.example.service.DeviceUsageStatsHelper.queryDeviceStats(
+            context, com.example.ui.screens.StatsPeriod.DAY, -1,
+            listOf(com.example.data.local.RestrictedAppEntity(packageName = "com.whatsapp", appName = "WhatsApp", isLimited = true))
+        )
+        org.junit.Assert.assertEquals(3, stats.totalDeviceMinutes)
+        org.junit.Assert.assertEquals(3, stats.totalRestrictedMinutes)
+        org.junit.Assert.assertEquals(1, stats.chartBars[8].valueMinutes)
+        org.junit.Assert.assertEquals(2, stats.chartBars[9].valueMinutes)
+        org.junit.Assert.assertEquals(3, stats.chartBars.sumOf { it.valueMinutes })
     }
 
     @Test fun friendsJoinButtonUsesThemeAndSwitchingPreservesTypedCode() {

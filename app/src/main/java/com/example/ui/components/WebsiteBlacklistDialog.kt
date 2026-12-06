@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,18 +88,18 @@ fun WebsiteBlacklistDialog(
     var passwordConfirmInput by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
-    val dialogBg = if (isDarkTheme) Color(0xFF16161A) else CmfWhite
-    val cardBg = if (isDarkTheme) Color(0xFF202026) else CmfLightGray
-    val borderColor = if (isDarkTheme) Color(0xFF2E2E38) else CmfBorder
-    val primaryText = if (isDarkTheme) Color.White else CmfDark
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val cardBg = MaterialTheme.colorScheme.surfaceVariant
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val primaryText = MaterialTheme.colorScheme.onSurface
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.5.dp, borderColor, RoundedCornerShape(18.dp))
+                .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -133,9 +134,9 @@ fun WebsiteBlacklistDialog(
                             )
                             Text(
                                 text = "Navegadores & Rede",
-                                color = CmfMutedText,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = com.example.ui.theme.BlockyFontFamily
                             )
                         }
                     }
@@ -174,13 +175,13 @@ fun WebsiteBlacklistDialog(
                             color = primaryText,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = if (isEnabled) "Sites da lista são bloqueados em navegadores" else "Bloqueio de sites desativado",
-                            color = CmfMutedText,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
                     Switch(
@@ -220,7 +221,7 @@ fun WebsiteBlacklistDialog(
                                 text = if (isVpnRunning) "Escudo DNS Ativo (Bloqueio sem brechas)" else "Reforçar com Escudo DNS Local",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = if (isVpnRunning) Color(0xFF22C55E) else accentColor
                             )
                         }
@@ -228,7 +229,7 @@ fun WebsiteBlacklistDialog(
                             text = "CONFIGURAR >",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = if (isVpnRunning) Color(0xFF22C55E) else accentColor
                         )
                     }
@@ -248,7 +249,7 @@ fun WebsiteBlacklistDialog(
                             .weight(1f)
                             .testTag("website_blacklist_input"),
                         placeholder = {
-                            Text("Ex: bet365.com, tiktok.com, kwai.com...", fontSize = 13.sp, color = CmfMutedText)
+                            Text("Ex: bet365.com, tiktok.com, kwai.com...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         },
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -291,7 +292,7 @@ fun WebsiteBlacklistDialog(
                 // Popular suggestions
                 Text(
                     text = "SUGESTÕES RÁPIDAS:",
-                    color = CmfMutedText,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily
@@ -321,7 +322,7 @@ fun WebsiteBlacklistDialog(
                                 color = if (alreadyAdded) accentColor else primaryText,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
-                                fontFamily = FontFamily.SansSerif
+                                fontFamily = com.example.ui.theme.BlockyFontFamily
                             )
                         }
                     }
@@ -332,7 +333,7 @@ fun WebsiteBlacklistDialog(
                 // List of blacklisted websites
                 Text(
                     text = "SITES NA LISTA DE BLOQUEIO (${blacklistedWebsites.size}):",
-                    color = CmfMutedText,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily
@@ -351,10 +352,10 @@ fun WebsiteBlacklistDialog(
                     ) {
                         Text(
                             text = "Nenhum site bloqueado no momento.\nAdicione domínios acima para bloquear o acesso.",
-                            color = CmfMutedText,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
                 } else {
@@ -391,7 +392,7 @@ fun WebsiteBlacklistDialog(
                                         color = primaryText,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        fontFamily = FontFamily.SansSerif
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily
                                     )
                                 }
 
@@ -438,13 +439,13 @@ fun WebsiteBlacklistDialog(
                             color = Color(0xFFFF9800),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = "Digite sua senha de confiança para desbloquear este site:",
                             color = primaryText,
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         ManualEntryTextField(

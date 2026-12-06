@@ -1,6 +1,7 @@
 package com.example.ui.components
 import com.example.ui.animation.tactilePress
 import com.example.ui.theme.BlockyFontFamily
+import com.example.ui.theme.DotFontFamily
 
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -51,6 +52,7 @@ import com.example.ui.theme.CmfLightGray
 import com.example.ui.theme.CmfMutedText
 import com.example.ui.theme.CmfWhite
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AppGroupWidgetCard(
     group: AppGroupEntity,
@@ -73,20 +75,20 @@ fun AppGroupWidgetCard(
     )
 
     val surfaceBg = MaterialTheme.colorScheme.surface
-    val borderCol = if (isZero) accentColor else MaterialTheme.colorScheme.outlineVariant
+    val borderCol = if (isZero) accentColor else Color.Transparent
     val textColor = MaterialTheme.colorScheme.onSurface
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius))
             .background(surfaceBg)
             .border(
-                width = if (isZero) 1.5.dp else 1.dp,
+                width = 1.dp,
                 color = borderCol,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius)
             )
-            .tactilePress(scaleDown = 0.95f, onClick = onClick)
-            .padding(14.dp)
+            .tactilePress(scaleDown = 0.99f, onClick = onClick)
+            .padding(com.example.ui.theme.LockInDesign.cardPadding)
             .testTag("app_group_widget_${group.id}")
     ) {
 
@@ -95,10 +97,10 @@ fun AppGroupWidgetCard(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             // Top Row: Miniature app icons cluster + Set badge
-            Row(
+            androidx.compose.foundation.layout.FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Miniature app icons stack/row
                 Row(
@@ -131,8 +133,8 @@ fun AppGroupWidgetCard(
                 Box(
                     modifier = Modifier
                         .background(
-                            if (isZero) accentColor else accentColor.copy(alpha = 0.12f),
-                            RoundedCornerShape(6.dp)
+                            if (isZero) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            RoundedCornerShape(2.dp)
                         )
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
@@ -141,25 +143,25 @@ fun AppGroupWidgetCard(
                             Icon(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.size(9.dp)
                             )
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
-                                text = "BLOQUEADO",
-                                fontSize = 8.sp,
+                                text = "Esgotado",
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onErrorContainer
                             )
                         }
                     } else {
                         Text(
-                            text = "CONJUNTO",
-                            fontSize = 8.sp,
+                            text = "Grupo",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = accentColor
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -181,10 +183,10 @@ fun AppGroupWidgetCard(
             Spacer(modifier = Modifier.height(2.dp))
 
             Text(
-                text = "${packageList.size} apps inclusos",
+                text = if (packageList.size == 1) "1 app incluso" else "${packageList.size} apps inclusos",
                 fontSize = 10.sp,
                 fontFamily = BlockyFontFamily,
-                color = CmfMutedText
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -195,22 +197,23 @@ fun AppGroupWidgetCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(verticalAlignment = Alignment.Bottom) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = formattedTime,
-                        fontSize = 18.sp,
+                        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                        fontSize = 25.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = BlockyFontFamily,
+                        fontFamily = DotFontFamily,
                         color = if (isZero) accentColor else textColor,
                         letterSpacing = 0.5.sp
                     )
 
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (isZero) "esgotado" else "disp.",
+                        text = if (isZero) "esgotado" else "restantes",
                         fontSize = 10.sp,
                         fontFamily = BlockyFontFamily,
-                        color = if (isZero) accentColor else CmfMutedText,
+                        color = if (isZero) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 2.dp)
                     )
                 }
@@ -233,7 +236,7 @@ fun MiniAppIcon(packageName: String, context: Context, sizeDp: Int = 24) {
     AppIconImage(
         packageName = packageName,
         sizeDp = sizeDp.dp,
-        cornerRadius = (sizeDp / 2).dp
+        cornerRadius = 4.dp
     )
 }
 

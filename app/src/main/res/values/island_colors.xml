@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="island_text_backdrop">#D6141416</color>
+    <color name="island_label">#F0F2EB</color>
+</resources>

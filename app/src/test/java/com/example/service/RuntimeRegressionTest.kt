@@ -53,7 +53,9 @@ class RuntimeRegressionTest {
         ScreenTimeManager.stopMonitoring()
     }
 
-    @Test fun installedLookupDoesNotReturnAnotherBlacklistedApplication() {
+    @Test
+    @Config(application = com.example.LockInApplication::class)
+    fun installedLookupDoesNotReturnAnotherBlacklistedApplication() {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         val manager = PlayStoreBlacklistManager
         manager.setBlacklist(context, listOf("Alpha Tool", "Beta Tool"), true)

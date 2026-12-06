@@ -4,6 +4,7 @@
     <string name="device_admin_label">Proteção Contra Desinstalação Lock In</string>
     <string name="device_admin_description">Ativa a blindagem do sistema que impede a remoção ou desinstalação não autorizada do Lock In, exigindo o protocolo estrito de 5 senhas e frase de segurança.</string>
     <string name="widget_screen_time_desc">Tempo de tela restante e sequência diária</string>
-    <string name="widget_focus_desc">Controle de foco, rotinas e limites respeitados</string>
-    <string name="widget_quick_bar_desc">Barra compacta de status e atalhos rápidos</string>
+    <string name="widget_focus_desc">Tempo restante e rotina da sessão de foco</string>
+    <string name="widget_quick_bar_desc">Sequência diária, tempo restante e atalho para o foco</string>
+    <string name="widget_adherence_desc">Dias em sequência e situação do limite de hoje</string>
 </resources>

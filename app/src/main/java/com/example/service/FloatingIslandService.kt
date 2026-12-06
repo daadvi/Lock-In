@@ -30,6 +30,7 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
+import com.example.R
 import com.example.MainActivity
 import com.example.LockInApplication
 import kotlinx.coroutines.CoroutineScope
@@ -67,9 +68,11 @@ class FloatingIslandService : Service() {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     watcherJob?.cancel()
+                    LimitTimerManager.stopTimer(this@FloatingIslandService)
                     floatingView?.visibility = View.GONE
                 }
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    if (!LimitTimerManager.isDeviceInUse(this@FloatingIslandService)) return
                     startForegroundAppWatcher()
                     val state = LimitTimerManager.sessionState.value
                     if (state.isRunning && floatingView != null && !isDemoMode) {
@@ -113,6 +116,10 @@ class FloatingIslandService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (intent == null) {
+            setLockInInForeground(false)
+            LockInAccessibilityService.instance?.recheckForeground()
+        }
         if (floatingView == null && Settings.canDrawOverlays(this)) {
             setupOverlayView()
         }
@@ -131,7 +138,7 @@ class FloatingIslandService : Service() {
                 }
             }
             ACTION_SHOW -> {
-                if (!LimitTimerManager.sessionState.value.isRunning || BankingSecurityHelper.shouldSuspendProtection()) return START_NOT_STICKY
+                if (!LimitTimerManager.isDeviceInUse(this) || !LimitTimerManager.sessionState.value.isRunning || BankingSecurityHelper.shouldSuspendProtection()) return START_NOT_STICKY
                 if (floatingView == null && Settings.canDrawOverlays(this)) {
                     setupOverlayView()
                 }
@@ -145,6 +152,13 @@ class FloatingIslandService : Service() {
         }
 
         return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        setLockInInForeground(false)
+        startForegroundAppWatcher()
+        LockInAccessibilityService.instance?.recheckForeground()
     }
 
     private fun startForegroundServiceNotification() {
@@ -255,7 +269,8 @@ class FloatingIslandService : Service() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dpToPx(14), dpToPx(7), dpToPx(15), dpToPx(7))
-            alpha = prefs.floatingIslandOpacity.value
+            minimumHeight = dpToPx(48)
+            setOnClickListener { bringAppToFront() }
 
             val backgroundShape = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -264,7 +279,8 @@ class FloatingIslandService : Service() {
                 setStroke(dpToPx(1), AndroidColor.parseColor("#2E2E34"))
             }
             background = backgroundShape
-            elevation = dpToPx(10).toFloat()
+            background.alpha = (255 * prefs.floatingIslandOpacity.value).toInt().coerceIn(0, 255)
+            elevation = dpToPx(3).toFloat()
         }
 
         // Small indicator dot
@@ -285,21 +301,29 @@ class FloatingIslandService : Service() {
         // Text labels inside the island
         val textContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setPadding(dpToPx(5), dpToPx(2), dpToPx(5), dpToPx(2))
+            background = GradientDrawable().apply {
+                cornerRadius = dpToPx(5).toFloat()
+                setColor(getColor(R.color.island_text_backdrop))
+            }
         }
 
         labelTextView = TextView(this).apply {
-            text = "LOCK IN"
-            textSize = 9f
-            typeface = Typeface.MONOSPACE
-            setTextColor(AndroidColor.parseColor("#9E9EA4"))
-            letterSpacing = 0.08f
+            text = "Lock-In"
+            textSize = 12f
+            typeface = Typeface.DEFAULT
+            maxEms = 10
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(getColor(R.color.island_label))
         }
         textContainer.addView(labelTextView)
 
         timerTextView = TextView(this).apply {
-            text = "15:00"
+            text = "–:––"
             textSize = 15f
             typeface = Typeface.DEFAULT_BOLD
+            fontFeatureSettings = "tnum"
             setTextColor(AndroidColor.WHITE)
         }
         textContainer.addView(timerTextView)
@@ -349,7 +373,8 @@ class FloatingIslandService : Service() {
         var lastLayoutX = -1
         var lastLayoutY = -1
 
-        floatingView?.setOnTouchListener { _, event ->
+        val dragThreshold = android.view.ViewConfiguration.get(this).scaledTouchSlop
+        floatingView?.setOnTouchListener { view, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     startTouchX = event.rawX
@@ -374,7 +399,7 @@ class FloatingIslandService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - startTouchX
                     val dy = event.rawY - startTouchY
-                    if (abs(dx) > 10 || abs(dy) > 10) {
+                    if (abs(dx) > dragThreshold || abs(dy) > dragThreshold) {
                         isDragging = true
                     }
                     if (isDragging) {
@@ -395,7 +420,7 @@ class FloatingIslandService : Service() {
                 MotionEvent.ACTION_UP -> {
                     if (!isDragging) {
                         // Single tap: bring Lock in to front
-                        bringAppToFront()
+                        view.performClick()
                     } else {
                         // Drag completed: magnetic snap to nearest horizontal edge for clean dock
                         windowLayoutParams?.let { params ->
@@ -468,7 +493,7 @@ class FloatingIslandService : Service() {
                 }
 
                 val isPausedRule = state.appName?.contains("Pausado", ignoreCase = true) == true
-                val shouldShow = !BankingSecurityHelper.shouldSuspendProtection() &&
+                val shouldShow = LimitTimerManager.isDeviceInUse(this@FloatingIslandService) && !BankingSecurityHelper.shouldSuspendProtection() &&
                     ((state.isRunning && state.remainingSeconds > 0) || isPausedRule)
 
                 if (shouldShow) {
@@ -513,38 +538,25 @@ class FloatingIslandService : Service() {
                     (progressBarView?.background as? GradientDrawable)?.setColor(statusColor)
 
                     if (isPausedRule) {
-                        labelTextView?.text = "PAUSADO"
+                        labelTextView?.text = "Pausado"
                         labelTextView?.setTextColor(AndroidColor.parseColor("#A1A1AA"))
-                        timerTextView?.setTextColor(AndroidColor.parseColor("#71717A"))
+                        timerTextView?.setTextColor(AndroidColor.parseColor("#C1C4BB"))
                         (dotView?.background as? GradientDrawable)?.setColor(AndroidColor.parseColor("#71717A"))
                     } else {
                         val isShort = state.isShortVideo
                         val baseTypeLabel = when {
-                            state.isAppGroup && !state.appGroupName.isNullOrBlank() -> "GRUPO • ${state.appGroupName.take(9).uppercase()}"
-                            state.isAppGroup -> "TEMPO EM GRUPO"
-                            state.isVideoQuota && isShort -> if (state.packageName?.contains("instagram") == true) "REELS" else "SHORTS"
-                            state.isVideoQuota -> "LONGO"
-                            else -> "APP"
+                            state.isAppGroup && !state.appGroupName.isNullOrBlank() -> state.appGroupName
+                            state.isAppGroup -> "Grupo"
+                            state.isVideoQuota && isShort -> if (state.packageName?.contains("instagram") == true) "Reels" else "Shorts"
+                            state.isVideoQuota -> "Vídeo longo"
+                            else -> "App"
                         }
-                        val typeLabel = if (state.isPictureInPicture) "PIP • $baseTypeLabel" else baseTypeLabel
+                        val typeLabel = if (state.isPictureInPicture) "$baseTypeLabel (PiP)" else baseTypeLabel
                         labelTextView?.text = typeLabel
-                        when {
-                            state.isAppGroup -> {
-                                labelTextView?.setTextColor(accentColor)
-                            }
-                            isShort -> {
-                                labelTextView?.setTextColor(accentColor)
-                            }
-                            state.isVideoQuota && !isShort -> {
-                                labelTextView?.setTextColor(AndroidColor.parseColor("#38BDF8")) // Cyan for long videos
-                            }
-                            else -> {
-                                labelTextView?.setTextColor(AndroidColor.parseColor("#E4E4E7")) // Crisp white-gray for app timer
-                            }
-                        }
+                        labelTextView?.setTextColor(getColor(R.color.island_label))
 
                         if (isUrgent) {
-                            timerTextView?.setTextColor(AndroidColor.parseColor("#EF4444"))
+                            timerTextView?.setTextColor(AndroidColor.parseColor("#FFAB89"))
                             (dotView?.background as? GradientDrawable)?.setColor(AndroidColor.parseColor("#EF4444"))
                         } else {
                             timerTextView?.setTextColor(AndroidColor.WHITE)
@@ -580,7 +592,7 @@ class FloatingIslandService : Service() {
             }
             launch {
                 prefs.floatingIslandOpacity.collectLatest { opacity ->
-                    floatingView?.alpha = opacity
+                    floatingView?.background?.alpha = (255 * opacity).toInt().coerceIn(0, 255)
                 }
             }
             launch {
@@ -624,17 +636,17 @@ class FloatingIslandService : Service() {
             "SMALL" -> {
                 floatingView?.setPadding(dpToPx(10), dpToPx(5), dpToPx(12), dpToPx(5))
                 timerTextView?.textSize = 13f
-                labelTextView?.textSize = 8f
+                labelTextView?.textSize = 11f
             }
             "LARGE" -> {
                 floatingView?.setPadding(dpToPx(18), dpToPx(9), dpToPx(20), dpToPx(9))
                 timerTextView?.textSize = 18f
-                labelTextView?.textSize = 10.5f
+                labelTextView?.textSize = 13f
             }
             else -> { // MEDIUM
                 floatingView?.setPadding(dpToPx(14), dpToPx(7), dpToPx(15), dpToPx(7))
                 timerTextView?.textSize = 15f
-                labelTextView?.textSize = 9f
+                labelTextView?.textSize = 12f
             }
         }
         floatingView?.requestLayout()
@@ -651,7 +663,7 @@ class FloatingIslandService : Service() {
             setupOverlayView()
         }
         floatingView?.visibility = View.VISIBLE
-        labelTextView?.text = "LOCK IN"
+        labelTextView?.text = "Prévia"
 
         demoJob = scope.launch {
             while (isDemoMode && demoSeconds > 0) {
@@ -682,6 +694,10 @@ class FloatingIslandService : Service() {
                     continue
                 }
                 delay(3000L)
+                if (!LimitTimerManager.isDeviceInUse(this@FloatingIslandService)) {
+                    LimitTimerManager.stopTimer(applicationContext)
+                    continue
+                }
                 try {
                     val foregroundPackage = getForegroundPackage(usageStatsManager)
                     if (foregroundPackage != null) {
@@ -768,7 +784,7 @@ class FloatingIslandService : Service() {
 
     fun updateVisibilityForForegroundState() {
         scope.launch(Dispatchers.Main) {
-            if (isLockInInForeground) {
+            if (isLockInInForeground || !LimitTimerManager.isDeviceInUse(this@FloatingIslandService)) {
                 floatingView?.visibility = View.GONE
             } else {
                 val isRunning = LimitTimerManager.sessionState.value.isRunning

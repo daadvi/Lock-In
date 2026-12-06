@@ -1,10 +1,14 @@
 package com.example.ui.components
+import androidx.compose.material3.MaterialTheme
 import com.example.ui.theme.BlockyFontFamily
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +50,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -86,12 +95,14 @@ fun AppGroupConfigDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(CmfWhite)
-                .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth()
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp - 100).coerceAtLeast(160).dp)
+                .verticalScroll(rememberScrollState())) {
                 // Header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -100,23 +111,21 @@ fun AppGroupConfigDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (group == null) "NOVO TEMPO LIMITE EM GRUPO" else "EDITAR TEMPO EM GRUPO",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = BlockyFontFamily,
-                            color = CmfDark,
-                            letterSpacing = 1.sp
+                            text = if (group == null) "Novo limite em grupo" else "Editar limite em grupo",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Apps selecionados dividem a mesma cota e ilha flutuante",
-                            fontSize = 10.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
                         )
                     }
 
                     IconButton(onClick = onDismiss) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Fechar", tint = CmfDark)
+                        Icon(imageVector = Icons.Default.Close, contentDescription = "Fechar", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
 
@@ -126,7 +135,7 @@ fun AppGroupConfigDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nome do Grupo (Ex: Redes Sociais, Jogos)") },
+                    label = { Text("Nome do grupo") },
                     placeholder = { Text("Ex: Redes Sociais") },
                     singleLine = true,
                     modifier = Modifier
@@ -135,7 +144,7 @@ fun AppGroupConfigDialog(
                     shape = RoundedCornerShape(10.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = accentColor,
-                        unfocusedBorderColor = CmfBorder
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     )
                 )
 
@@ -146,17 +155,17 @@ fun AppGroupConfigDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(CmfLightGray.copy(alpha = 0.5f))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Column {
                         Text(
-                            text = "TEMPO LIMITE COMPARTILHADO",
-                            fontSize = 10.sp,
+                            text = "Tempo compartilhado",
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = CmfMutedText
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = "${limitMinutes} minutos",
@@ -174,8 +183,9 @@ fun AppGroupConfigDialog(
                                     .weight(1f)
                                     .heightIn(min = 48.dp)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(CmfWhite)
-                                    .border(1.dp, CmfBorder, RoundedCornerShape(6.dp))
+                                    .background(MaterialTheme.colorScheme.surface)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
+                                    .semantics { contentDescription = if (delta > 0) "Adicionar $delta minutos" else "Remover ${-delta} minutos" }
                                     .clickable {
                                         limitMinutes = (limitMinutes + delta).coerceIn(1, 480)
                                     }
@@ -187,7 +197,7 @@ fun AppGroupConfigDialog(
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
-                                    color = CmfDark
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -203,11 +213,11 @@ fun AppGroupConfigDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "APLICATIVOS NO GRUPO (${selectedPackages.size}):",
-                        fontSize = 10.sp,
+                        text = "Apps no grupo (${selectedPackages.size})",
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
-                        color = CmfMutedText
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     TextButton(onClick = { showAppPicker = true }) {
@@ -223,14 +233,14 @@ fun AppGroupConfigDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(CmfLightGray.copy(alpha = 0.4f))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
                             .padding(14.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "Nenhum aplicativo adicionado ainda.\nClique em 'Adicionar' para selecionar os apps que dividirão este tempo limite.",
                             fontSize = 11.sp,
-                            color = CmfMutedText,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontFamily = BlockyFontFamily,
                             lineHeight = 15.sp
                         )
@@ -251,30 +261,32 @@ fun AppGroupConfigDialog(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(CmfLightGray)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .padding(horizontal = 10.dp, vertical = 6.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                                         MiniAppIcon(packageName = pkg, context = context, sizeDp = 22)
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = label,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = CmfDark
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
 
                                     IconButton(
                                         onClick = { selectedPackages.remove(pkg) },
-                                        modifier = Modifier.size(24.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Close,
-                                            contentDescription = "Remover",
-                                            tint = Color.Gray,
+                                            contentDescription = "Remover $label do grupo",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -298,14 +310,14 @@ fun AppGroupConfigDialog(
                                 onDismiss()
                             }
                         ) {
-                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Excluir", tint = Color.Red)
+                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Excluir grupo", tint = MaterialTheme.colorScheme.error)
                         }
                     }
 
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = CmfLightGray, contentColor = CmfDark)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface)
                     ) {
                         Text("Cancelar", fontWeight = FontWeight.Bold)
                     }
@@ -329,7 +341,7 @@ fun AppGroupConfigDialog(
                         },
                         enabled = selectedPackages.isNotEmpty(),
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
                         Text("Salvar", fontWeight = FontWeight.Bold)
                     }
@@ -370,23 +382,24 @@ fun GroupAppPickerDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(CmfWhite)
-                .border(1.5.dp, CmfDark, RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                 .padding(18.dp)
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth()
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp - 100).coerceAtLeast(160).dp)
+                .verticalScroll(rememberScrollState())) {
                 Text(
-                    text = "SELECIONAR APPS PARA O TEMPO EM GRUPO",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = BlockyFontFamily,
-                    color = CmfDark
+                    text = "Selecionar apps",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Selecione os aplicativos que compartilharão o mesmo limite e a mesma ilha flutuante.",
-                    fontSize = 10.sp,
-                    color = CmfMutedText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontFamily = BlockyFontFamily
                 )
 
@@ -418,18 +431,18 @@ fun GroupAppPickerDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (isChosen) accentColor.copy(alpha = 0.15f) else CmfLightGray)
+                                .background(if (isChosen) accentColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant)
                                 .border(
                                     width = if (isChosen) 1.dp else 0.dp,
                                     color = if (isChosen) accentColor else Color.Transparent,
                                     shape = RoundedCornerShape(8.dp)
                                 )
-                                .clickable { onTogglePackage(app.packageName) }
+                                .toggleable(value = isChosen, role = Role.Checkbox) { onTogglePackage(app.packageName) }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                                 MiniAppIcon(packageName = app.packageName, context = context, sizeDp = 26)
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
@@ -437,12 +450,12 @@ fun GroupAppPickerDialog(
                                         text = app.appName,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = CmfDark
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = app.packageName,
                                         fontSize = 9.sp,
-                                        color = CmfMutedText
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -450,7 +463,7 @@ fun GroupAppPickerDialog(
                             if (isChosen) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
-                                    contentDescription = "Selecionado",
+                                    contentDescription = null,
                                     tint = accentColor,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -464,7 +477,7 @@ fun GroupAppPickerDialog(
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
                 ) {
                     Text("Concluir Seleção (${selectedPackages.size})", fontWeight = FontWeight.Bold)
                 }

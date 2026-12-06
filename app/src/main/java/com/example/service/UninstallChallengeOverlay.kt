@@ -55,7 +55,7 @@ internal class UninstallChallengeOverlay(private val service: AccessibilityServi
                     HighFrictionSecurityChallengeFlow(
                         challengeType = if (mode == UninstallProtectionActivity.MODE_DEACTIVATE_ADMIN)
                             HighFrictionChallengeType.DEACTIVATE_DEVICE_ADMIN else HighFrictionChallengeType.UNINSTALL_LOCK_IN,
-                        correctPassword = prefs.getTrustPassword(), accentColor = accent,
+                        correctPassword = prefs.getTrustPassword(), accentColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                         onCancel = ::cancel,
                         onSuccess = {
                             // The non-exported activity owns the Android removal result/cancellation flow.

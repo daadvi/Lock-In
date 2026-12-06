@@ -78,7 +78,7 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Testar, analisar e montar APK
-        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Publicar APK para download
         uses: actions/upload-artifact@v4
@@ -88,8 +88,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publicar relatórios se houver falha
-        if: failure()
+      - name: Publicar APK dos testes de interface
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lock-In-testes-${{ github.run_number }}-${{ github.run_attempt }}
+          path: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publicar relatórios dos testes
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Lock-In-relatorios-${{ github.run_number }}-${{ github.run_attempt }}

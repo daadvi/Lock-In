@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,7 +64,6 @@ import androidx.compose.ui.unit.sp
 import com.example.LockInApplication
 import com.example.data.model.LockLevel
 import com.example.service.AppUnlockDailyTracker
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.components.PhraseTargetDisplay
 import com.example.ui.components.rememberPhraseAttemptTracker
@@ -164,10 +164,10 @@ fun TrustUnlockScreen(
     }
 
     val isDarkTheme = LocalIsDarkTheme.current
-    val screenBg = if (isDarkTheme) Color(0xFF101012) else CmfWhite
+    val screenBg = if (isDarkTheme) Color(0xFF101012) else MaterialTheme.colorScheme.surface
     val textColor = if (isDarkTheme) Color.White else CmfDark
-    val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else CmfMutedText
-    val fieldBg = if (isDarkTheme) Color(0xFF1C1C20) else CmfWhite
+    val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else MaterialTheme.colorScheme.onSurfaceVariant
+    val fieldBg = if (isDarkTheme) Color(0xFF1C1C20) else MaterialTheme.colorScheme.surface
 
     CompositionLocalProvider(LocalTextToolbar provides EmptyTextToolbar) {
         Surface(
@@ -175,7 +175,6 @@ fun TrustUnlockScreen(
             color = screenBg
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                DotMatrixPattern(modifier = Modifier.fillMaxSize())
 
                 Column(
                     modifier = Modifier
@@ -203,18 +202,18 @@ fun TrustUnlockScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Column {
                                 Text(
-                                    text = "DESBLOQUEIO DE CONFIANÇA",
+                                    text = "Desbloqueio de confiança",
                                     fontSize = 14.sp,
-                                    fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = textColor,
                                     letterSpacing = 1.sp
                                 )
                                 Text(
-                                    text = "NÍVEL ${currentLockLevel.levelNumber}: ${currentLockLevel.title.uppercase()} • $remainingUnlocksToday/$maxDailyUnlocks RESTANTES HOJE",
+                                    text = "${currentLockLevel.title}. Desbloqueios restantes hoje: $remainingUnlocksToday de $maxDailyUnlocks",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                     color = accentColor
                                 )
                             }
@@ -242,10 +241,10 @@ fun TrustUnlockScreen(
                                     )
                                     Spacer(modifier = Modifier.height(12.dp))
                                     Text(
-                                        text = "ESTE APLICATIVO ESGOTOU OS DESBLOQUEIOS DE HOJE",
+                                        text = "Os desbloqueios de hoje acabaram",
                                         fontSize = 12.sp,
-                                        fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                                         color = Color(0xFFE53935),
                                         textAlign = TextAlign.Center
                                     )
@@ -269,7 +268,7 @@ fun TrustUnlockScreen(
                                         ),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("VOLTAR", fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                                        Text("VOLTAR", fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.BlockyFontFamily)
                                     }
                                 }
                             }
@@ -283,9 +282,9 @@ fun TrustUnlockScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(Color(0xFFE53935).copy(alpha = 0.12f))
-                                            .border(1.2.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
+                                            .border(1.2.dp, Color(0xFFE53935), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .padding(10.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -298,10 +297,10 @@ fun TrustUnlockScreen(
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Column {
                                                 Text(
-                                                    text = "ATENÇÃO: SUA OFENSIVA (STREAK) SERÁ QUEBRADA!",
+                                                    text = "Desbloquear agora interrompe sua sequência.",
                                                     fontSize = 11.sp,
-                                                    fontWeight = FontWeight.Black,
-                                                    fontFamily = FontFamily.Monospace,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                     color = Color(0xFFE53935)
                                                 )
                                                 Text(
@@ -340,8 +339,8 @@ fun TrustUnlockScreen(
                                     text = if (successfulCount < targetPasswordRepeats) "SENHA: ETAPA ${successfulCount + 1} DE $targetPasswordRepeats" else "CONFIRMAÇÃO FINAL (FRASE)",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = if (successfulCount > 0) accentColor else CmfMutedText,
+                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
+                                    color = if (successfulCount > 0) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                                     letterSpacing = 1.sp
                                 )
 
@@ -359,14 +358,14 @@ fun TrustUnlockScreen(
                                             contentAlignment = Alignment.Center,
                                             modifier = Modifier
                                                 .size(36.dp)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(
-                                                    if (isDone) accentColor else if (isCurrent) accentColor.copy(alpha = 0.15f) else CmfLightGray
+                                                    if (isDone) accentColor else if (isCurrent) accentColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
                                                 )
                                                 .border(
                                                     width = if (isCurrent) 1.5.dp else 1.dp,
-                                                    color = if (isDone || isCurrent) accentColor else CmfBorder,
-                                                    shape = RoundedCornerShape(8.dp)
+                                                    color = if (isDone || isCurrent) accentColor else MaterialTheme.colorScheme.outlineVariant,
+                                                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                                                 )
                                         ) {
                                             if (isDone) {
@@ -380,9 +379,9 @@ fun TrustUnlockScreen(
                                                 Text(
                                                     text = "$step",
                                                     fontWeight = FontWeight.Bold,
-                                                    fontFamily = FontFamily.Monospace,
+                                                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                     fontSize = 12.sp,
-                                                    color = if (isCurrent) accentColor else CmfMutedText
+                                                    color = if (isCurrent) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
                                         }
@@ -395,14 +394,14 @@ fun TrustUnlockScreen(
                                         contentAlignment = Alignment.Center,
                                         modifier = Modifier
                                             .size(36.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(
-                                                if (isPhraseDone) accentColor else if (isPhraseCurrent) accentColor.copy(alpha = 0.15f) else CmfLightGray
+                                                if (isPhraseDone) accentColor else if (isPhraseCurrent) accentColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
                                             )
                                             .border(
                                                 width = if (isPhraseCurrent) 1.5.dp else 1.dp,
-                                                color = if (isPhraseDone || isPhraseCurrent) accentColor else CmfBorder,
-                                                shape = RoundedCornerShape(8.dp)
+                                                color = if (isPhraseDone || isPhraseCurrent) accentColor else MaterialTheme.colorScheme.outlineVariant,
+                                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                                             )
                                     ) {
                                         if (isPhraseDone) {
@@ -415,10 +414,10 @@ fun TrustUnlockScreen(
                                         } else {
                                             Text(
                                                 text = "F",
-                                                fontWeight = FontWeight.Black,
-                                                fontFamily = FontFamily.Monospace,
+                                                fontWeight = FontWeight.Bold,
+                                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                                 fontSize = 12.sp,
-                                                color = if (isPhraseCurrent) accentColor else CmfMutedText
+                                                color = if (isPhraseCurrent) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -434,7 +433,7 @@ fun TrustUnlockScreen(
                                         text = "DIGITE A SENHA DE DESBLOQUEIO (${successfulCount + 1}ª VEZ DE $targetPasswordRepeats):",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                                         color = textColor
                                     )
                                     Spacer(modifier = Modifier.height(6.dp))
@@ -488,7 +487,7 @@ fun TrustUnlockScreen(
                                             unfocusedTextColor = textColor,
                                             cursorColor = accentColor,
                                             focusedBorderColor = accentColor,
-                                            unfocusedBorderColor = if (isDarkTheme) Color(0xFF3F3F46) else CmfBorder,
+                                            unfocusedBorderColor = if (isDarkTheme) Color(0xFF3F3F46) else MaterialTheme.colorScheme.outlineVariant,
                                             focusedContainerColor = fieldBg,
                                             unfocusedContainerColor = fieldBg
                                         )
@@ -497,18 +496,18 @@ fun TrustUnlockScreen(
                                     // Phrase input (Step Final)
                                     Column {
                                         Text(
-                                            text = "DIGITE A FRASE (MAIÚSCULAS E MINÚSCULAS SÃO ACEITAS):",
+                                            text = "Digite a frase. Maiúsculas e minúsculas são aceitas.",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = textColor
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .background(accentColor.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
-                                                .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                                                .background(accentColor.copy(alpha = 0.1f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                                .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .padding(10.dp)
                                         ) {
                                             PhraseTargetDisplay(
@@ -564,7 +563,7 @@ fun TrustUnlockScreen(
                                                 unfocusedTextColor = textColor,
                                                 cursorColor = accentColor,
                                                 focusedBorderColor = accentColor,
-                                                unfocusedBorderColor = if (isDarkTheme) Color(0xFF3F3F46) else CmfBorder,
+                                                unfocusedBorderColor = if (isDarkTheme) Color(0xFF3F3F46) else MaterialTheme.colorScheme.outlineVariant,
                                                 focusedContainerColor = fieldBg,
                                                 unfocusedContainerColor = fieldBg
                                             )
@@ -586,7 +585,7 @@ fun TrustUnlockScreen(
                                             text = pasteWarning ?: "",
                                             color = Color(0xFFE65100),
                                             fontSize = 11.sp,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -606,7 +605,7 @@ fun TrustUnlockScreen(
                                             text = errorMessage ?: "",
                                             color = Color(0xFFD32F2F),
                                             fontSize = 11.sp,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             lineHeight = 15.sp
                                         )
                                     }
@@ -634,7 +633,7 @@ fun TrustUnlockScreen(
                                             text = if (targetAppName != null) "$targetAppName DESBLOQUEADO!" else "DESBLOQUEIO CONCLUÍDO",
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = Color(0xFF1B5E20)
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))

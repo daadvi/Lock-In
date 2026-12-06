@@ -1,4 +1,5 @@
 package com.example.ui.components
+import androidx.compose.material3.MaterialTheme
 
 import android.app.Activity
 import android.net.VpnService
@@ -84,18 +85,18 @@ fun VpnShieldDialog(
         }
     }
 
-    val dialogBg = if (isDarkTheme) Color(0xFF16161A) else CmfWhite
-    val cardBg = if (isDarkTheme) Color(0xFF202026) else CmfLightGray
-    val borderColor = if (isDarkTheme) Color(0xFF2E2E38) else CmfBorder
-    val primaryText = if (isDarkTheme) Color.White else CmfDark
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val cardBg = MaterialTheme.colorScheme.surfaceVariant
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val primaryText = MaterialTheme.colorScheme.onSurface
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(dialogBg)
-                .border(1.5.dp, borderColor, RoundedCornerShape(20.dp))
+                .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
                 .padding(20.dp)
         ) {
             Column(
@@ -139,7 +140,7 @@ fun VpnShieldDialog(
                                 text = "Firewall & DNS Local",
                                 color = CmfMutedText,
                                 fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = com.example.ui.theme.BlockyFontFamily
                             )
                         }
                     }
@@ -178,7 +179,7 @@ fun VpnShieldDialog(
                             color = primaryText,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                         Text(
                             text = if (isVpnRunning)
@@ -187,7 +188,7 @@ fun VpnShieldDialog(
                                 "Filtra domínios de distração e bloqueia redes de apps esgotados",
                             color = CmfMutedText,
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.SansSerif
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
 
@@ -235,7 +236,7 @@ fun VpnShieldDialog(
                                 text = "BLOQUEIOS HOJE",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = CmfMutedText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -262,7 +263,7 @@ fun VpnShieldDialog(
                                 text = "APPS ESGOTADOS",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = CmfMutedText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -301,7 +302,7 @@ fun VpnShieldDialog(
                                 text = "EXCEÇÕES PARA APPS FINANCEIROS",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = Color(0xFF22C55E)
                             )
                             Text(
@@ -365,7 +366,7 @@ fun VpnShieldDialog(
                             text = "Gerenciar Sites",
                             color = accentColor,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -378,7 +379,7 @@ fun VpnShieldDialog(
                             text = "Entendido",
                             color = if (isDarkTheme) Color.Black else Color.White,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             fontWeight = FontWeight.Bold
                         )
                     }
