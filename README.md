@@ -1,16 +1,33 @@
-# Lock In 🔒
+# Lock-In V2
 
-**App Android de foco extremo contra distrações** — controle total do tempo de tela com bloqueio inquebrável, rotinas inteligentes e ilha flutuante sempre visível.
+Controle de tempo de tela, sessões de foco e rotinas para Android.
+
+[Baixar Lock-In V2](https://github.com/daadvi/Lock-In/releases/tag/v2.0.0)
+
+## Novidades da V2
+
+- Nova interface com dock flutuante, cartões individuais de apps, tipografia Chakra Petch e ícones próprios, preservando a logo original.
+- Temas claro, escuro e automático, com nove cores de destaque predefinidas.
+- Gráficos de barras do uso total e por aplicativo, filtrados por dia, semana, mês e ano.
+- Monitoramento mantido ao remover a janela do app pelos Recentes e contagem de uso interrompida com a tela apagada.
+- Até três apps liberados durante o Foco e as rotinas, com retorno correto ao bloqueio e listas de escolhas independentes.
+- Correções de eventos atrasados de acessibilidade, permissões do Android, contagem e navegação.
+
+[Notas da versão](docs/releases/v2.0.0.md)
 
 ---
 
 ## 📱 Capturas de Tela
 
-| Login / Primeiro acesso | Acesso local (offline) |
+| Início claro | Início escuro |
 |:---:|:---:|
-| ![Tela de login](screenshots/login.png) | ![Acesso local](screenshots/acesso_local.png) |
+| ![Início claro](screenshots/v2-inicio-claro.png) | ![Início escuro](screenshots/v2-inicio-escuro.png) |
 
-*Capturas reais do app rodando em Android 14 (emulador 1080×2400). Novas telas serão adicionadas conforme forem capturadas.*
+| Gráficos de uso | Três apps liberados no Foco |
+|:---:|:---:|
+| ![Gráficos de uso](screenshots/v2-estatisticas.png) | ![Foco](screenshots/v2-foco.png) |
+
+*Capturas reais da interface no emulador Android 15, com dados de teste.*
 
 ---
 
@@ -74,7 +91,7 @@
 ---
 
 ## 📋 Requisitos
-- Android 8.0 (API 26) ou superior
+- Android 7.0 (API 24) ou superior
 - Permissões necessárias (guiadas na primeira execução):
   - **Acessibilidade** (detectar apps em foreground)
   - **Uso de Apps** (estatísticas de uso)
@@ -88,7 +105,7 @@
 ## 📥 Instalação
 
 ### Opção 1: Download Direto (APK)
-1. Baixe o `app-debug.apk` mais recente em [Releases](https://github.com/daadvi/Lock-In/releases)
+1. Baixe `Lock-In-V2.apk` em [Lock-In V2](https://github.com/daadvi/Lock-In/releases/tag/v2.0.0)
 2. Permita "Instalar apps desconhecidos" para seu navegador/gerenciador de arquivos
 3. Instale e conceda todas as permissões guiadas pelo app
 
@@ -96,7 +113,7 @@
 ```bash
 git clone https://github.com/daadvi/Lock-In.git
 cd Lock-In
-./gradlew assembleDebug
+gradle :app:assembleDebug
 # APK em app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -167,11 +184,11 @@ Aba "Sites" → "+" → Digite domínio (ex: youtube.com) → Salvar
 
 ## 🧪 Testes
 ```bash
-# Testes unitários (Robolectric + JUnit)
-./gradlew testDebugUnitTest
+# Testes unitários (Robolectric + JUnit, Gradle 9.3.1 e Java 21)
+gradle :app:testDebugUnitTest
 
 # Testes de instrumentação (emulador)
-./gradlew connectedAndroidTest
+gradle :app:connectedDebugAndroidTest
 ```
 
 **Cobertura**: 230+ testes (unit + integração)

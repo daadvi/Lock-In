@@ -36,6 +36,17 @@ class LockInAccessibilityService : AccessibilityService() {
         val root = if (Build.VERSION.SDK_INT >= 33) getRootInActiveWindow(0) else rootInActiveWindow
         return try { root?.packageName?.toString() } finally { root?.recycle() }
     }
+    private val pendingFocusHomeCheck = Runnable {
+        if (processingStopped || BankingSecurityHelper.shouldSuspendProtection() ||
+            !FocusTimeManager.policySnapshot(applicationContext).active) return@Runnable
+        val generation = windowGeneration
+        val current = currentWindowPackage() ?: return@Runnable
+        if (generation != windowGeneration || processingStopped) return@Runnable
+        val stillOnLauncher = (current.contains("launcher") || current.contains("home") ||
+            current.contains("trebuchet") || current.contains("nexuslauncher") || current.contains("pixel")) &&
+            !current.contains("packageinstaller")
+        if (stillOnLauncher) FocusTimeManager.bringFocusLockToFront(applicationContext)
+    }
     private val uninstallOverlay by lazy { UninstallChallengeOverlay(this) }
     private var uninstallActionClickedEpoch = 0L
     private var pendingUninstallPackage: String? = null
@@ -87,7 +98,6 @@ class LockInAccessibilityService : AccessibilityService() {
     private var lastShortVideoPackage: String? = null
 
     private var cachedPipPackage: String? = null
-    private var lastForegroundEventPkg: String? = null
     private val lockInNamePattern = Regex("""\b(lock[\s\-_]*in|lockin)\b""", RegexOption.IGNORE_CASE)
     private var lastWebsiteBlockEpoch: Long = 0L
 
@@ -232,7 +242,6 @@ class LockInAccessibilityService : AccessibilityService() {
             if (currentWindowPackage() == pkg) BankingSecurityHelper.onForegroundChanged(applicationContext, pkg)
             return
         }
-        lastForegroundEventPkg = pkg
 
         // CRITICAL BANKING & FINANCIAL SECURITY ISOLATION:
         // Banking apps (Caixa, Nubank, Itaú, Bradesco, Santander, Inter, etc.) scan for active
@@ -333,15 +342,9 @@ class LockInAccessibilityService : AccessibilityService() {
             // A focus session outranks the home screen, but the user may be opening an allowed
             // app from the launcher/dock: give that app's launch event a moment to win before
             // pulling the lock screen back (otherwise allowed apps bounce straight back here).
+            eventHandler.removeCallbacks(pendingFocusHomeCheck)
             if (FocusTimeManager.policySnapshot(applicationContext).active) {
-                mainHandler.postDelayed({
-                    if (!FocusTimeManager.policySnapshot(applicationContext).active) return@postDelayed
-                    val current = lastForegroundEventPkg ?: return@postDelayed
-                    val stillOnLauncher = (current.contains("launcher") || current.contains("home") ||
-                            current.contains("trebuchet") || current.contains("nexuslauncher") || current.contains("pixel")) &&
-                            !current.contains("packageinstaller")
-                    if (stillOnLauncher) FocusTimeManager.bringFocusLockToFront(applicationContext)
-                }, 600L)
+                eventHandler.postDelayed(pendingFocusHomeCheck, 600L)
             }
             return
         }
@@ -351,6 +354,7 @@ class LockInAccessibilityService : AccessibilityService() {
                 pkg.contains("keyboard") ||
                 pkg == "android" ||
                 pkg == "com.google.android.permissioncontroller" ||
+                pkg == "com.android.permissioncontroller" ||
                 pkg.contains("incallui") ||
                 pkg.contains("callui") ||
                 pkg.contains("telecom") ||

@@ -215,7 +215,7 @@ fun FocusLockScreen(
                     "com.android.mms",
                     "com.google.android.gm",
                     "com.google.android.apps.maps"
-                )
+                ).filter { it in allowedPackages }
                 for (cand in candidatePkgs) {
                     if (items.size >= 3) break
                     if (PhoneAppHelper.isPhoneDialerApp(context, cand)) continue
@@ -234,10 +234,6 @@ fun FocusLockScreen(
         }
         allowedAppItems.clear()
         allowedAppItems.addAll(loaded)
-        val loadedPkgs = loaded.map { it.packageName }.filter { it.isNotBlank() }
-        if (loadedPkgs.isNotEmpty()) {
-            FocusTimeManager.setEmergencyAllowedPackages(context, loadedPkgs)
-        }
     }
 
     // Live countdown ticker

@@ -296,14 +296,14 @@ fun AppSelectionScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(18.dp)
-                                        .background(if (selectedTab == 1) Color.White else accentColor, CircleShape),
+                                        .background(if (selectedTab == 1) MaterialTheme.colorScheme.onPrimary else accentColor, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = "${appGroups.size}",
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (selectedTab == 1) accentColor else Color.White
+                                        color = if (selectedTab == 1) accentColor else MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                             }

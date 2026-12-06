@@ -25,7 +25,8 @@ val TextColorPresets = listOf(
     NamedColor("Azul", Color(0xFF3468D4), "#3468D4"),
     NamedColor("Verde", Color(0xFF34826A), "#34826A"),
     NamedColor("Violeta", Color(0xFF7957B8), "#7957B8"),
-    NamedColor("Vermelho", Color(0xFFC7403B), "#C7403B")
+    NamedColor("Vermelho", Color(0xFFC7403B), "#C7403B"),
+    NamedColor("Oliva", Color(0xFF64813B), "#64813B")
 )
 data class NamedColor(
     val name: String,

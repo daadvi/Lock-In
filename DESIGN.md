@@ -1,27 +1,39 @@
 # Lock-In interface
 
-## Direction
+## Approved direction
 
-A pocket control panel for the user's attention. The supplied smart-home references guide the floating navigation, soft cards, quiet surfaces and clear numeric readings. Orange signals action and remaining time. Existing controls and user data retain their meaning.
+A pocket control panel for the user's attention. This native Compose implementation follows the approved interactive proposal in outputs/lock-in-live, combining the old app's original padlock/viewfinder logo, squared Chakra Petch type, orange balance and individual app allowances with the newer compact floating navigation and circular progress dots. ENERGY 2 / RHYTHM 2 / MOTION 2.
 
-The selected direction combines a structural dashboard with a typographic time display. Photography would add no information to the monitoring task. DM Sans is the control and body family. Doto uses its ROND axis at 100 for circular dots in accent typography. The primary balance uses DM Sans with tabular numerals and a horizontal row of 32 circular progress dots. The semicircular gauge has been removed.
+The home screen's task is to read the remaining balance and each monitored app's allowance. Its order is branding and four real shortcuts, centered balance, focus/adherence pair, individual app cards, installation protection and remaining existing shortcuts. No date or profile avatar. Header shortcuts retain statistics, permission center, account/backup and installation blocking. Extra native controls, rules, warnings and security challenges remain available even where the web proposal had only illustrative panels.
 
-## Native Android matrix
+## Typography and color
 
-Compose, Android 24+. Validate at 320 dp and 411 dp width, normal and 130% font size, light and dark themes. Touch targets are at least 48 dp where space permits. Dock names and selected semantics remain available to accessibility services. Below 360 dp width or above 115% text scaling, the dock shows icons with full accessible names to avoid colliding labels. The dock occupies layout space and stays inside navigation insets.
+Chakra Petch regular/semibold/bold files supply the squared wordmark, headings and numeric readings. DM Sans remains the readable body/control face. Doto remains available for existing accent-only typography, but home readings and main screen headings use solid Chakra Petch. Font licenses live in docs/fonts.
 
-## Tokens
+Use Material typography roles: primary balance 64sp (52sp on narrow layouts or enlarged text), home app readings 29sp, section headings 19sp, brand 22sp, body 14sp, auxiliary copy 11–12sp and dock labels 10sp. Tabular numeric features stabilize changing balances. Actual remaining seconds and existing quota calculation remain authoritative.
 
-Code source is `LockInDesign` and MaterialTheme. Card radius is 24 dp, control radius 16 dp and card padding 18 dp. Dock outer inset is 12 dp, elevation 4 dp, minimum item height 56 dp and dock radius 28 dp with a 20 dp sliding selection. Spacing uses 4, 8, 12, 16, 18 and 24 dp. Fine borders are 1 dp only where needed for state or control boundaries.
+Light canvas #F3F3F0, surface #FFFFFF, text #20211F, secondary #61635D, divider #D3D4CE. Dark canvas #10120F, surface #1C1E1A, text #F4F4EF, secondary #AFB3A7, divider #3C4036, dock #252822. Default orange text/action #AC3A00 in light and #FF965D in dark; graphic orange #DF4B00 and #FF803D; orange container #FFEDE3 and #2D2118. Other saved colors retain contrast correction through readableAccent. Selection also uses shape/check/semantics.
 
-Light canvas is #F6F5F2 with white cards, #191919 primary text and #585858 secondary text. Dark canvas is #101010 with #1B1B1B cards and #F4F4F4 text. Accent comes from the saved predefined palette. The dock uses the theme surface, secondary text for inactive icons and a tonal accent selection. Orange and its readable tonal variants remain the default accent. Indicator graphics use the saved raw accent while text uses its contrast-adjusted tone. The no-limit state presents a standard action button instead of a decorative dial.
+Preserve all eight existing palette choices and saved hex values. Add Oliva (#64813B) from the approved proposal. The same palette component appears in Ajustes and Ilha e cores, backed by the existing preference store. Never replace persisted user choices with preview fixtures.
 
-Typography uses the existing Material role scale. Primary balance numerals, headings and explanatory text use DM Sans. Accent dotted typography uses circular dots. Main headings use bold, body uses regular. Labels have no decorative tracking. Cards use tonal separation instead of heavy frames.
+## Geometry and native adaptations
 
-## Motion
+Compose, Android 24+. Inspect 320dp and approximately 411dp widths, light/dark, normal/130% text, portrait/landscape. Native status/navigation insets remain visible. Content scrolls normally.
 
-Controls behave like a pocket remote with immediate ripple and short spring compression. Dock selection retargets a no-bounce sliding spring with medium stiffness. Balance changes crossfade in 160 ms and fade out in 80 ms. Progress dots update over 300 ms. Navigation crossfades in 180 ms. Compose honors the Android animation duration scale. No animation runs solely to decorate an idle screen.
+LockInDesign owns card radius 20dp, app tile radius 18dp, control radius 12dp, card padding 16dp, tile padding 14dp, section gap 12dp, dock inset 8dp, elevation 2dp and item height 48dp. The balance card uses 20dp inner padding. Ordinary cards have 1dp structural borders and no shadow. Dock and overlay shadows communicate real elevation.
+
+Dock: five destinations in one capsule plus a separate 52dp settings circle (48dp below 360dp width). Main items are 48dp high with 4dp capsule padding; wrapper maximum width 416dp. Selection slides inside the capsule and settings maintains its own selected state for subpages. Labels remain at normal font size, becoming icon-only above 115% scaling with full accessible names. All six destinations retain tab semantics.
+
+Header buttons retain 48dp touch targets. Below 340dp available width or above 115% text scale, the four shortcuts move to a second row instead of shrinking hit targets. App cards show two complete columns per carousel viewport, or one wider card when text/available width requires it. Long names ellipsize; actual app icons, depleted states and video-rule context remain visible.
+
+The exact logo geometry remains in LockInLogoIcon. LockInIcons provides the approved own icon family for home, focus, usage, friends, apps, adjustments, permissions, account/backup and installation blocking. Existing specific feature icons remain where needed to preserve meaning.
+
+## Motion and state
+
+Reuse native Compose ripple, tactilePress, animateColorAsState, interruptible springs and AnimatedContent. Dock uses a no-bounce spring. Balance values crossfade in 160ms/out 80ms; circular progress interpolates in 300ms. Screen navigation crossfades in 180ms. Respect Android animator duration scale. No idle decorative animation or dependency added for motion.
+
+Empty, no-limit, exhausted, active-session, permission-required, loading and error states keep the existing behavior. A depleted shorts quota must not present the whole app as exhausted while its long-video allowance remains. Existing configuration barriers and password/phrase flows are preserved.
 
 ## Verification
 
-Inspect current native captures and real navigation. Check all six dock destinations, scrolling to final actions, theme changes and large text. Web-only motion and DOM tools do not apply to this Compose project. Build, unit tests and Android lint remain the code gates. Record observed results separately from planned checks.
+Build debug and instrumentation APKs, run unit tests and Android lint, install as an update on the test emulator, execute native UI tests and compare actual light/dark screenshots against the approved proposal. Check all six destinations, header actions, editable appearance, font scaling and last scrollable actions. Record observed evidence and limitations in the separate verification report; screenshots and a planned check alone are not proof of every app function.

@@ -179,14 +179,26 @@ fun StatisticsScreen(
                         }
                     }
                     item { Text("Uso por aplicativo", style = MaterialTheme.typography.titleMedium, color = colors.onSurface) }
+                    val maxAppMinutes = stats.topApps.maxOfOrNull { it.foregroundMinutes }?.coerceAtLeast(1) ?: 1
                     items(stats.topApps, key = { it.packageName }) { app ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            AppIconImage(packageName = app.packageName, fallbackLetter = app.appName.take(1), sizeDp = 36.dp)
-                            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                                Text(app.appName, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
-                                if (app.isRestricted) Text("Limite ativo", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                AppIconImage(packageName = app.packageName, fallbackLetter = app.appName.take(1), sizeDp = 36.dp)
+                                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                                    Text(app.appName, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                                    if (app.isRestricted) Text("Limite ativo", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+                                }
+                                Text(formatUsage(app.foregroundMinutes), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
                             }
-                            Text(formatUsage(app.foregroundMinutes), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+                            Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(8.dp)
+                                .clip(RoundedCornerShape(4.dp)).background(colors.surfaceVariant)
+                                .testTag("stats_app_track_${app.packageName}")) {
+                                if (app.foregroundMinutes > 0) {
+                                    Box(Modifier.fillMaxWidth(app.foregroundMinutes.toFloat() / maxAppMinutes).fillMaxHeight()
+                                        .clip(RoundedCornerShape(4.dp)).background(colors.primary)
+                                        .testTag("stats_app_fill_${app.packageName}"))
+                                }
+                            }
                         }
                     }
                 }

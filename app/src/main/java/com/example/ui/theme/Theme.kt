@@ -27,14 +27,15 @@ private val CmfColorScheme = lightColorScheme(
     onPrimaryContainer = CmfDefaultOrange,
     secondary = CmfDark,
     onSecondary = Color.White,
-    background = Color(0xFFF6F5F2),
-    onBackground = Color(0xFF191919),
+    background = Color(0xFFF3F3F0),
+    onBackground = Color(0xFF20211F),
     surface = CmfWhite,
-    onSurface = Color(0xFF191919),
-    surfaceVariant = Color(0xFFEDEDED),
-    onSurfaceVariant = Color(0xFF585858),
-    outline = Color(0xFFD6D6D6),
-    outlineVariant = Color(0xFFBBBBBB)
+    onSurface = Color(0xFF20211F),
+    surfaceVariant = Color(0xFFEAEAE6),
+    onSurfaceVariant = Color(0xFF61635D),
+    outline = Color(0xFF85877E),
+    outlineVariant = Color(0xFFD3D4CE),
+    surfaceContainerHigh = Color.White
 )
 
 private val CmfDarkColorScheme = darkColorScheme(
@@ -44,14 +45,15 @@ private val CmfDarkColorScheme = darkColorScheme(
     onPrimaryContainer = Color(0xFFFF7A33),
     secondary = Color(0xFFEDEDED),
     onSecondary = Color(0xFF191919),
-    background = Color(0xFF101010),
-    onBackground = Color(0xFFF4F4F4),
-    surface = Color(0xFF1B1B1B),
-    onSurface = Color(0xFFF4F4F4),
-    surfaceVariant = Color(0xFF262626),
-    onSurfaceVariant = Color(0xFFBBBBBB),
-    outline = Color(0xFF666666),
-    outlineVariant = Color(0xFF3B3B3B)
+    background = Color(0xFF10120F),
+    onBackground = Color(0xFFF4F4EF),
+    surface = Color(0xFF1C1E1A),
+    onSurface = Color(0xFFF4F4EF),
+    surfaceVariant = Color(0xFF282B25),
+    onSurfaceVariant = Color(0xFFAFB3A7),
+    outline = Color(0xFF777E6C),
+    outlineVariant = Color(0xFF3C4036),
+    surfaceContainerHigh = Color(0xFF252822)
 )
 
 internal fun colorContrast(a: Color, b: Color): Float {
@@ -84,14 +86,16 @@ fun LockInTheme(
     }
 
     val requested = if (customTextColor == CmfDefaultOrange) {
-        if (isDark) Color(0xFFFF8A4C) else Color(0xFFB83D00)
+        if (isDark) Color(0xFFFF965D) else Color(0xFFAC3A00)
     } else customTextColor
     val baseScheme = if (isDark) CmfDarkColorScheme else CmfColorScheme
     val accent = androidx.compose.runtime.remember(requested, baseScheme) { readableAccent(requested, baseScheme.surfaceVariant) }
     val dynamicScheme = baseScheme.copy(
         primary = accent,
         onPrimary = if (colorContrast(accent, Color.White) >= 4.5f) Color.White else Color.Black,
-        primaryContainer = accent.copy(alpha = 0.12f).compositeOver(baseScheme.surface),
+        primaryContainer = if (customTextColor == CmfDefaultOrange) {
+            if (isDark) Color(0xFF2D2118) else Color(0xFFFFEDE3)
+        } else accent.copy(alpha = 0.12f).compositeOver(baseScheme.surface),
         onPrimaryContainer = accent
     )
 
@@ -118,16 +122,18 @@ fun LockInTheme(
 
     CompositionLocalProvider(
         LocalCustomTextColor provides accent,
-        LocalIndicatorColor provides if (colorContrast(customTextColor, baseScheme.surface) >= 3f) customTextColor else accent,
+        LocalIndicatorColor provides if (customTextColor == CmfDefaultOrange) {
+            if (isDark) Color(0xFFFF803D) else Color(0xFFDF4B00)
+        } else if (colorContrast(customTextColor, baseScheme.surface) >= 3f) customTextColor else accent,
         LocalIsDarkTheme provides isDark,
         androidx.compose.ui.platform.LocalHapticFeedback provides gatedHaptics
     ) {
         MaterialTheme(
             colorScheme = dynamicScheme,
             shapes = androidx.compose.material3.Shapes(
-                small = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
-                medium = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                large = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                small = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                medium = androidx.compose.foundation.shape.RoundedCornerShape(LockInDesign.controlRadius),
+                large = androidx.compose.foundation.shape.RoundedCornerShape(LockInDesign.cardRadius)
             ),
             typography = Typography
         ) {

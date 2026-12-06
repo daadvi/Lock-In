@@ -142,7 +142,7 @@ fun LockInBranding(
             tint = iconTint
         )
         Text(
-            text = "Lock in",
+            text = "Lock-In",
             fontSize = textSize,
             fontWeight = FontWeight.Black,
             fontFamily = BlockyFontFamily,

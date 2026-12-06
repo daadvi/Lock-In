@@ -132,7 +132,7 @@ fun StylingScreen(
                         text = "Ilha e cores",
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = DotFontFamily,
+                        fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface,
                         letterSpacing = 0.sp
                     )
@@ -159,38 +159,7 @@ fun StylingScreen(
 
                                 Spacer(modifier = Modifier.height(14.dp))
 
-                                FlowRow(
-                                    modifier = Modifier.fillMaxWidth().selectableGroup(),
-                                    maxItemsInEachRow = 2,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    colorPresets.forEach { item ->
-                                        val isSelected = currentTextColorHex.equals(item.hex, ignoreCase = true)
-                                        val c = Color(item.hex.toColorInt())
-                                        Column(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
-                                                .selectable(isSelected, role = Role.RadioButton) { onSaveTextColorHex(item.hex) }
-                                                .semantics { contentDescription = item.name }
-                                                .padding(8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            Box(Modifier.fillMaxWidth().height(40.dp)
-                                                .background(c, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
-                                                if (isSelected) {
-                                                    Icon(Icons.Default.Check, null,
-                                                        tint = if (c.luminance() > 0.179f) Color.Black else Color.White,
-                                                        modifier = Modifier.size(20.dp))
-                                                }
-                                            }
-                                            Text(item.name, style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurface)
-                                        }
-                                    }
-                                }
+                                com.example.ui.components.AccentColorPalette(currentTextColorHex, onSaveTextColorHex)
                             }
                         }
                     }

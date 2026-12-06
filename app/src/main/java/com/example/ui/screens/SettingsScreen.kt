@@ -269,7 +269,7 @@ fun SettingsScreen(
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar") }
-                    Text("Configurações", style = MaterialTheme.typography.headlineSmall, fontFamily = DotFontFamily)
+                    Text("Ajustes", style = MaterialTheme.typography.headlineSmall, fontFamily = BlockyFontFamily)
                 }
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val textScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
@@ -282,13 +282,22 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxSize().testTag("settings_content"),
                         contentPadding = PaddingValues(bottom = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        item(key = "theme", span = { GridItemSpan(maxLineSpan) }) {
+                            val savedColor by userPrefs.textColorHex.collectAsStateWithLifecycle()
+                            NothingCard(title = "Aparência") {
+                                Text("Tema do aplicativo", style = MaterialTheme.typography.bodyMedium)
+                                Spacer(Modifier.height(12.dp))
+                                ThemeSegmentedController(currentThemeMode, accentColor) { triggerHaptic(); onSaveThemeMode(it) }
+                                Spacer(Modifier.height(20.dp))
+                                Text("Cor de destaque", style = MaterialTheme.typography.bodyMedium)
+                                Spacer(Modifier.height(12.dp))
+                                com.example.ui.components.AccentColorPalette(savedColor) { userPrefs.setTextColorHex(it) }
+                            }
+                        }
                         item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
                             SettingsQuickActions(accentColor, currentThemeMode, hapticFeedbackEnabled, streakRemindersEnabled,
                                 onTheme = { triggerHaptic(); onSaveThemeMode(when(currentThemeMode) { "LIGHT" -> "SYSTEM"; "SYSTEM" -> "DARK"; else -> "LIGHT" }) },
                                 onHaptic = { setHaptic(!hapticFeedbackEnabled) }, onReminder = { setReminder(!streakRemindersEnabled) })
-                        }
-                        item(key = "theme", span = { GridItemSpan(maxLineSpan) }) {
-                            ThemeSegmentedController(currentThemeMode, accentColor) { triggerHaptic(); onSaveThemeMode(it) }
                         }
                         if (showNotificationNotice) item(key = "notification_notice", span = { GridItemSpan(maxLineSpan) }) {
                             NothingCard(title = "NOTIFICAÇÕES DESATIVADAS") {
@@ -501,28 +510,29 @@ private fun SettingsShortcut(
 // THEME SEGMENTED CONTROLLER (Sun, Split/Auto, Moon)
 // -------------------------------------------------------------------------
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun ThemeSegmentedController(
     selectedMode: String,
     accentColor: Color,
     onSelectMode: (String) -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-        .background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf(Triple("LIGHT", Icons.Default.LightMode, "Claro"),
-            Triple("SYSTEM", Icons.Default.BrightnessAuto, "Sistema"),
-            Triple("DARK", Icons.Default.DarkMode, "Escuro")).forEach { (mode, icon, label) ->
-            val selected = selectedMode == mode
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
-                .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectMode(mode) })
-                .testTag("settings_theme_$mode").padding(vertical = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(icon, null, tint = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp))
-                Text(label, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    color = MaterialTheme.colorScheme.onSurface)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val compact = maxWidth / androidx.compose.ui.platform.LocalDensity.current.fontScale < 250.dp
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+            .background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
+            maxItemsInEachRow = if (compact) 1 else 3,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf("LIGHT" to "Claro", "DARK" to "Escuro", "SYSTEM" to "Automático").forEach { (mode, label) ->
+                val selected = selectedMode == mode
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                    .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
+                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectMode(mode) })
+                    .heightIn(min = 48.dp).testTag("settings_theme_$mode").padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(label, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -567,7 +577,7 @@ private fun SettingsGridTile(tile: SettingsTile, accentColor: Color) {
         else Modifier.clickable(role = Role.Button, onClick = tile.onClick)
     Column(Modifier.fillMaxWidth().heightIn(min = 104.dp).testTag(tag)
         .clip(shape).background(MaterialTheme.colorScheme.surface)
-        .border(1.dp, if (tile.checked == true) accentColor.copy(alpha = 0.3f) else Color.Transparent, shape)
+        .border(1.dp, if (tile.checked == true) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, shape)
         .then(action).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,

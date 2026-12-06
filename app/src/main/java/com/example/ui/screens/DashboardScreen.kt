@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -193,8 +196,8 @@ fun DashboardScreen(
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .windowInsetsPadding(WindowInsets.displayCutout)
                     .padding(horizontal = 20.dp),
-                contentPadding = PaddingValues(top = 10.dp, bottom = 120.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item { Spacer(modifier = Modifier.height(10.dp)) }
 
@@ -265,25 +268,37 @@ fun DashboardScreen(
                 }
 
                 item {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            LockInBranding(iconSize = 24.dp, textSize = 22.sp,
-                                textColor = MaterialTheme.colorScheme.onBackground, iconTint = accentColor)
-                            Text(userName, style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp))
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val stacked = maxWidth < 340.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
+                        val actions: @Composable () -> Unit = {
+                            Row {
+                                IconButton(onClick = onNavigateToStatistics, modifier = Modifier.testTag("dashboard_statistics_button")) {
+                                    Icon(com.example.ui.components.LockInIcons.Usage, "Estatísticas", modifier = Modifier.size(20.dp))
+                                }
+                                IconButton(onClick = onNavigateToPermissions) {
+                                    Icon(com.example.ui.components.LockInIcons.Permissions, "Central de permissões", modifier = Modifier.size(20.dp))
+                                }
+                                IconButton(onClick = { showAccountSyncDialog = true }, modifier = Modifier.testTag("dashboard_cloud_button")) {
+                                    Icon(com.example.ui.components.LockInIcons.Account, "Conta e backup", modifier = Modifier.size(20.dp))
+                                }
+                                IconButton(onClick = { showPlayStoreBlacklistDialog = true }, modifier = Modifier.testTag("dashboard_installation_blocker_button")) {
+                                    Icon(com.example.ui.components.LockInIcons.Block, "Bloqueio de instalação", modifier = Modifier.size(20.dp))
+                                }
+                            }
                         }
-                        IconButton(onClick = onNavigateToStatistics, modifier = Modifier.testTag("dashboard_statistics_button")) {
-                            Icon(Icons.Default.BarChart, "Estatísticas", tint = MaterialTheme.colorScheme.onSurface)
-                        }
-                        IconButton(onClick = onNavigateToPermissions) {
-                            Icon(Icons.Default.Security, "Permissões", tint = MaterialTheme.colorScheme.onSurface)
-                        }
-                        IconButton(onClick = { showAccountSyncDialog = true }, modifier = Modifier.testTag("dashboard_cloud_button")) {
-                            Icon(Icons.Default.CloudSync, "Conta e backup", tint = MaterialTheme.colorScheme.onSurface)
-                        }
-                        IconButton(onClick = { showPlayStoreBlacklistDialog = true }, modifier = Modifier.testTag("dashboard_installation_blocker_button")) {
-                            Icon(Icons.Default.Block, "Bloqueio de instalação", tint = MaterialTheme.colorScheme.onSurface)
+                        if (stacked) {
+                            Column {
+                                LockInBranding(iconSize = 30.dp, textSize = 22.sp,
+                                    textColor = MaterialTheme.colorScheme.onBackground, iconTint = accentColor)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { actions() }
+                            }
+                        } else {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween) {
+                                LockInBranding(iconSize = 30.dp, textSize = 22.sp,
+                                    textColor = MaterialTheme.colorScheme.onBackground, iconTint = accentColor)
+                                actions()
+                            }
                         }
                     }
                 }
@@ -292,38 +307,78 @@ fun DashboardScreen(
                 item {
                     val hasLimit = screenTimeLimitMinutes > 0
                     val progress = if (hasLimit) {
-                        (screenTimeRemainingSeconds.toFloat() / (screenTimeLimitMinutes * 60f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        (screenTimeRemainingSeconds.toFloat() / (screenTimeLimitMinutes * 60f)).coerceIn(0f, 1f)
                     } else 0f
-
-                    val clockText = when {
-                        !hasLimit -> "Definir limite"
-                        isScreenTimeLockout -> "00:00"
-                        else -> formattedClock
-                    }
                     NothingCard(
-                        title = "Tempo restante",
-                        backgroundColor = MaterialTheme.colorScheme.surface,
-                        borderColor = Color.Transparent,
-                        onClick = { showAdjustScreenTimeDialog = true }
+                        modifier = Modifier.testTag("dashboard_time_card"),
+                        backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+                        borderColor = accentColor.copy(alpha = .22f),
+                        contentPadding = 20.dp
                     ) {
-                        val ink = if (isScreenTimeLockout) MaterialTheme.colorScheme.error else accentColor
-                        com.example.ui.components.TimeBalanceDisplay(
-                            text = clockText,
-                            remainingFraction = if (isScreenTimeLockout) 0f else progress,
-                            hasLimit = hasLimit,
-                            color = if (isScreenTimeLockout) ink else com.example.ui.theme.LocalIndicatorColor.current,
-                            onSetLimit = { showAdjustScreenTimeDialog = true }
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = when {
-                                !hasLimit -> "Escolha seu tempo de tela."
-                                isScreenTimeLockout -> "Tempo esgotado. O saldo renova após $resetIntervalLabel."
-                                else -> "Limite de $screenTimeLimitMinutes min. O saldo renova após $resetIntervalLabel."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Tempo restante", style = MaterialTheme.typography.bodyMedium)
+                            Spacer(Modifier.height(4.dp))
+                            com.example.ui.components.TimeBalanceDisplay(
+                                remainingSeconds = if (isScreenTimeLockout) 0 else screenTimeRemainingSeconds,
+                                hasLimit = hasLimit,
+                                color = if (isScreenTimeLockout) MaterialTheme.colorScheme.error else accentColor,
+                                onSetLimit = { showAdjustScreenTimeDialog = true }
+                            )
+                            if (hasLimit) {
+                                Text(
+                                    if (isScreenTimeLockout) "Tempo esgotado. Renova após $resetIntervalLabel."
+                                    else "de " + (if (screenTimeLimitMinutes >= 60) {
+                                        "${screenTimeLimitMinutes / 60}h" + (if (screenTimeLimitMinutes % 60 > 0) " ${screenTimeLimitMinutes % 60}m" else "")
+                                    } else "$screenTimeLimitMinutes min") + " definidas",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.height(14.dp))
+                                com.example.ui.components.TimeProgressDots(if (isScreenTimeLockout) 0f else progress,
+                                    com.example.ui.theme.LocalIndicatorColor.current,
+                                    Modifier.widthIn(max = 280.dp))
+                                TextButton(onClick = { showAdjustScreenTimeDialog = true },
+                                    modifier = Modifier.testTag("dashboard_adjust_limit")) { Text("Ajustar limite") }
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    val exceeded = StreakManager.isTodayViolated(context) || isScreenTimeLockout
+                    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        NothingCard(modifier = Modifier.weight(1f).fillMaxHeight().testTag("dashboard_focus_card"),
+                            contentPadding = 14.dp, onClick = onNavigateToFocusTime) {
+                            Column(Modifier.heightIn(min = 102.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Icon(com.example.ui.components.LockInIcons.Focus, null, tint = accentColor, modifier = Modifier.size(18.dp))
+                                    Text("Foco", style = MaterialTheme.typography.labelMedium)
+                                }
+                                Text("Sessão e rotinas", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("Iniciar sessão", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = accentColor)
+                                    Icon(com.example.ui.components.LockInIcons.Play, null, tint = accentColor, modifier = Modifier.size(14.dp))
+                                }
+                            }
+                        }
+                        NothingCard(modifier = Modifier.weight(1f).fillMaxHeight().testTag("dashboard_adherence_card"),
+                            contentPadding = 14.dp, onClick = onNavigateToStatistics) {
+                            Column(Modifier.heightIn(min = 102.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Icon(if (exceeded) com.example.ui.components.LockInIcons.Block else com.example.ui.components.LockInIcons.Check,
+                                        null, tint = if (exceeded) MaterialTheme.colorScheme.error else accentColor, modifier = Modifier.size(18.dp))
+                                    Text("Limite respeitado", style = MaterialTheme.typography.labelMedium)
+                                }
+                                Text(if (exceeded) "0%" else "100%", style = MaterialTheme.typography.headlineMedium,
+                                    fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                                Text(when {
+                                    exceeded -> "Limite excedido"
+                                    currentStreak > 0 -> "$currentStreak ${if (currentStreak == 1) "dia seguido" else "dias seguidos"}"
+                                    else -> "Nenhum limite violado"
+                                }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
 
@@ -336,9 +391,9 @@ fun DashboardScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Apps monitorados ($activeCount)",
+                                text = "Apps monitorados $activeCount",
                                 modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             androidx.compose.material3.TextButton(onClick = onNavigateToApps) { Text("Gerenciar") }
@@ -373,9 +428,11 @@ fun DashboardScreen(
                                 }
                             }
                         } else {
+                            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val appCardWidth = if (maxWidth / androidx.compose.ui.platform.LocalDensity.current.fontScale < 270.dp) maxWidth else (maxWidth - 12.dp) / 2
                             LazyRow(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 items(activeSelectedApps, key = { it.packageName }) { app ->
                                     AppWidgetCard(
@@ -390,104 +447,31 @@ fun DashboardScreen(
                                                 selectedAppForConfig = app
                                             }
                                         },
-                                        modifier = Modifier.width(176.dp)
+                                        modifier = Modifier.width(appCardWidth)
                                     )
                                 }
+                            }
                             }
                         }
                     }
                 }
 
 
-                item {
-                    val exceeded = StreakManager.isTodayViolated(context) || isScreenTimeLockout
-                    NothingCard(onClick = onNavigateToStatistics) {
-                        Text("Limites de hoje", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            if (exceeded) "Você atingiu um limite hoje." else "Nenhum limite atingido hoje.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text("Ver uso por aplicativo", style = MaterialTheme.typography.labelLarge, color = accentColor)
-                    }
-                }
-
                 // CARD DE DESTAQUE: BLOQUEIO DE INSTALAÇÃO (PLAY STORE BLACKLIST)
                 item {
                     val count = blacklistedAppsList.size
-                    NothingCard(
-                        title = "Bloqueio de instalação",
-                        badge = if (isBlacklistActive) "Ativo" else "Desativado",
-                        onClick = { showPlayStoreBlacklistDialog = true }
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(42.dp)
-                                            .clip(CircleShape)
-                                            .background(accentColor.copy(alpha = 0.12f))
-                                            .border(1.dp, accentColor.copy(alpha = 0.3f), CircleShape),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Block,
-                                            contentDescription = null,
-                                            tint = accentColor,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f, fill = false)) {
-                                        Text(
-                                            text = if (count == 0) "Nenhum app proibido" else "$count ${if (count == 1) "app bloqueado" else "apps bloqueados"}",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "Impede instalação e uso via Play Store",
-                                            fontSize = 10.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.width(8.dp))
-
-                                Button(
-                                    onClick = { showPlayStoreBlacklistDialog = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                    modifier = Modifier.height(34.dp).testTag("dashboard_manage_installation_block_button")
-                                ) {
-                                    Text(
-                                        text = "GERENCIAR",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = BlockyFontFamily,
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                        softWrap = false,
-                                        maxLines = 1
-                                    )
-                                }
+                    NothingCard(modifier = Modifier.testTag("dashboard_manage_installation_block_button"),
+                        contentPadding = 14.dp, onClick = { showPlayStoreBlacklistDialog = true }) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(com.example.ui.components.LockInIcons.Block, null, tint = accentColor, modifier = Modifier.size(22.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Bloqueio de instalação", style = MaterialTheme.typography.labelMedium)
+                                Text(if (count == 0) "Nenhum app proibido" else "$count ${if (count == 1) "app bloqueado" else "apps bloqueados"}",
+                                    style = MaterialTheme.typography.bodySmall, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            Text(if (isBlacklistActive) "Ativo" else "Desativado",
+                                style = MaterialTheme.typography.labelSmall, color = accentColor)
                         }
                     }
                 }
@@ -505,21 +489,21 @@ fun DashboardScreen(
                             // Focus Time
                             BentoSmallTile(
                                 modifier = Modifier.weight(1f),
-                                label = "MODO FOCO TOTAL",
-                                value = "LOCK IN",
-                                subValue = "Bloqueio rígido imediato",
+                                label = "Limites",
+                                value = "Tempo de tela",
+                                subValue = "Configurar limites",
                                 icon = Icons.Default.HourglassBottom,
-                                onClick = onNavigateToFocusTime
+                                onClick = onNavigateToLimits
                             )
 
                             // Apps
                             BentoSmallTile(
                                 modifier = Modifier.weight(1f),
-                                label = "APLICATIVOS",
-                                value = "${activeCount} APPS",
-                                subValue = "Gerenciar lista de apps",
+                                label = "Aparência",
+                                value = "Ilha e cores",
+                                subValue = "Personalizar",
                                 icon = Icons.Default.Apps,
-                                onClick = onNavigateToApps
+                                onClick = onNavigateToStyling
                             )
                         }
 
@@ -531,7 +515,7 @@ fun DashboardScreen(
                             val isVpnRunning by LockInVpnManager.isVpnRunning.collectAsStateWithLifecycle()
                             BentoSmallTile(
                                 modifier = Modifier.weight(1f),
-                                label = "SITES WEB",
+                                label = "Sites",
                                 value = "${websites.size} SITES",
                                 subValue = if (isVpnRunning) "Escudo DNS Ativo" else "Restrições de navegador",
                                 icon = Icons.Default.Link,
@@ -541,7 +525,7 @@ fun DashboardScreen(
                             // Settings & Reset
                             BentoSmallTile(
                                 modifier = Modifier.weight(1f),
-                                label = "CONFIGURAR RESET",
+                                label = "Reset",
                                 value = "${screenTimeResetHours}h",
                                 subValue = "Intervalo de reinício",
                                 icon = Icons.Default.Schedule,
@@ -1241,16 +1225,16 @@ fun BentoSmallTile(
     val accentColor = LocalCustomTextColor.current
 
     val isDark = LocalIsDarkTheme.current
-    val tileBg = if (isDark) Color(0xFF18181C) else CmfWhite
-    val tileBorder = if (isDark) Color(0xFF2C2C36) else CmfBorder
-    val primaryText = if (isDark) Color(0xFFF4F4F5) else CmfDark
-    val mutedText = if (isDark) Color(0xFFA1A1AA) else CmfMutedText
+    val tileBg = MaterialTheme.colorScheme.surface
+    val tileBorder = MaterialTheme.colorScheme.outlineVariant
+    val primaryText = MaterialTheme.colorScheme.onSurface
+    val mutedText = MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius))
             .background(tileBg)
-            .border(1.2.dp, tileBorder, RoundedCornerShape(14.dp))
+            .border(1.dp, tileBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius))
             .clickable { onClick() }
             .padding(14.dp)
     ) {
@@ -1261,12 +1245,12 @@ fun BentoSmallTile(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = label.uppercase(),
-                    fontSize = 9.sp,
+                    text = label,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = mutedText,
-                    letterSpacing = 0.5.sp
+                    letterSpacing = 0.sp
                 )
                 Icon(
                     imageVector = icon,

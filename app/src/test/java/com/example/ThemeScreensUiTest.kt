@@ -63,11 +63,6 @@ class ThemeScreensUiTest(private val theme: String) {
         }
         val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         shadowOf(ops).setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName, AppOpsManager.MODE_ALLOWED)
-        val noon = java.util.Calendar.getInstance().apply {
-            add(java.util.Calendar.DAY_OF_YEAR, 1)
-            set(java.util.Calendar.HOUR_OF_DAY, 12)
-        }
-        android.os.SystemClock.setCurrentTimeMillis(noon.timeInMillis)
         val now = System.currentTimeMillis()
         val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         shadowOf(usage).addUsageStats(UsageStatsManager.INTERVAL_DAILY, UsageStatsBuilder.newBuilder()
@@ -149,6 +144,34 @@ class ThemeScreensUiTest(private val theme: String) {
         compose.onNodeWithText("WhatsApp").assertDoesNotExist()
     }
 
+    @Test fun appUsageBarsMatchMeasuredMinutesAcrossAllPeriods() {
+        val now = System.currentTimeMillis()
+        val usage = shadowOf(context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager)
+        usage.addUsageStats(UsageStatsManager.INTERVAL_DAILY, UsageStatsBuilder.newBuilder()
+            .setPackageName("com.google.android.apps.maps").setFirstTimeStamp(now - 3_600_000)
+            .setLastTimeStamp(now).setTotalTimeInForeground(90_000).build())
+        usage.addUsageStats(UsageStatsManager.INTERVAL_DAILY, UsageStatsBuilder.newBuilder()
+            .setPackageName("com.google.android.apps.messaging").setFirstTimeStamp(now - 3_600_000)
+            .setLastTimeStamp(now).setTotalTimeInForeground(20_000).build())
+        compose.setContent { LockInTheme(themeMode = theme) { StatisticsScreen(emptyList(), emptyList(), onBack = {}) } }
+        for (period in listOf("Dia", "Semana", "Mês", "Ano")) {
+            compose.onNodeWithTag("stats_content").performScrollToIndex(0)
+            compose.onNode(hasText(period) and hasClickAction()).performClick()
+            compose.waitUntil(5000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("stats_content").performScrollToNode(hasText("WhatsApp"))
+            val track = compose.onNodeWithTag("stats_app_track_com.whatsapp").fetchSemanticsNode().boundsInRoot
+            val fill = compose.onNodeWithTag("stats_app_fill_com.whatsapp").fetchSemanticsNode().boundsInRoot
+            assertTrue("Most-used app should fill the bar in $period", kotlin.math.abs(track.width - fill.width) < 1f)
+            compose.onNodeWithTag("stats_content").performScrollToNode(hasText("Google Maps"))
+            val mapsTrack = compose.onNodeWithTag("stats_app_track_com.google.android.apps.maps").fetchSemanticsNode().boundsInRoot
+            val mapsFill = compose.onNodeWithTag("stats_app_fill_com.google.android.apps.maps").fetchSemanticsNode().boundsInRoot
+            assertTrue("One minute should be one third of three minutes in $period", kotlin.math.abs(mapsFill.width / mapsTrack.width - 1f / 3f) < .02f)
+            compose.onNodeWithTag("stats_content").performScrollToNode(hasText("Mensagens SMS"))
+            compose.onNodeWithTag("stats_app_track_com.google.android.apps.messaging").assertExists()
+            compose.onNodeWithTag("stats_app_fill_com.google.android.apps.messaging").assertDoesNotExist()
+        }
+    }
+
     @Test fun unavailableUsageServiceIsReportedAsAnError() {
         val missingService = object : android.content.ContextWrapper(context) {
             override fun getSystemService(name: String): Any? =
@@ -164,6 +187,8 @@ class ThemeScreensUiTest(private val theme: String) {
     @Test fun statisticsUsesObservedHoursAndStopsAtScreenOff() {
         val usage = shadowOf(context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager)
         val hour = java.util.Calendar.getInstance().apply {
+            // Use a completed day so a run before 9am never puts these events in the future.
+            add(java.util.Calendar.DAY_OF_YEAR, -1)
             set(java.util.Calendar.HOUR_OF_DAY, 9)
             set(java.util.Calendar.MINUTE, 0)
             set(java.util.Calendar.SECOND, 0)
@@ -172,7 +197,7 @@ class ThemeScreensUiTest(private val theme: String) {
         usage.addEvent("com.whatsapp", hour - 60_000L, UsageEvents.Event.ACTIVITY_RESUMED)
         usage.addEvent("android", hour + 120_000L, UsageEvents.Event.SCREEN_NON_INTERACTIVE)
         val stats = com.example.service.DeviceUsageStatsHelper.queryDeviceStats(
-            context, com.example.ui.screens.StatsPeriod.DAY, 0,
+            context, com.example.ui.screens.StatsPeriod.DAY, -1,
             listOf(com.example.data.local.RestrictedAppEntity(packageName = "com.whatsapp", appName = "WhatsApp", isLimited = true))
         )
         org.junit.Assert.assertEquals(3, stats.totalDeviceMinutes)

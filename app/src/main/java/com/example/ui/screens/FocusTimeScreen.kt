@@ -274,7 +274,7 @@ fun FocusTimeScreen(
                     Text(
                         text = "Foco e rotinas",
                         style = MaterialTheme.typography.headlineSmall,
-                        fontFamily = DotFontFamily,
+                        fontFamily = BlockyFontFamily,
                         color = textColor
                     )
                 }
@@ -336,60 +336,20 @@ fun FocusTimeScreen(
                         modifier = Modifier.fillMaxSize().testTag("focus_content"),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // Unbreakable Warning Notice
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .testTag("focus_warning_card")
-                                    .border(1.dp, Color.Transparent, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                                    .padding(14.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.Top) {
-                                    Icon(
-                                        imageVector = Icons.Default.Info,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
-                                        Text(
-                                            text = "Durante o foco",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = BlockyFontFamily,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            letterSpacing = 0.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(3.dp))
-                                        Text(
-                                            text = "Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Você pode escolher até 3 apps; telefone e apps financeiros conhecidos também permanecem acessíveis. A pausa dos apps financeiros reconhecidos é automática.",
-                                            fontSize = 13.sp,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            lineHeight = 20.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
                         // Duration Selector & Presets
                         item {
                             NothingCard(
                                 title = "Duração da sessão"
                             ) {
                                 Column(modifier = Modifier.fillMaxWidth()) {
-                                    androidx.compose.foundation.layout.FlowRow(
+                                    Column(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         Text(
                                             text = formatMinutesToReadable(durationMinutes),
-                                            fontSize = 36.sp,
+                                            fontSize = 56.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
                                             color = accentColor,
@@ -501,14 +461,14 @@ fun FocusTimeScreen(
                                                                 fontSize = 11.sp,
                                                                 fontWeight = FontWeight.Bold,
                                                                 fontFamily = BlockyFontFamily,
-                                                                color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface
+                                                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                                             )
                                                             if (!preset.isDefault) {
                                                                 Spacer(modifier = Modifier.width(4.dp))
                                                                 Icon(
                                                                     imageVector = Icons.Default.Close,
                                                                     contentDescription = "Excluir preset",
-                                                                    tint = if (isSel) Color.White.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    tint = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                                     modifier = Modifier
                                                                         .size(12.dp)
                                                                         .clickable {
@@ -592,6 +552,46 @@ fun FocusTimeScreen(
                                         ) {
                                             Text("+1h", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                         }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Unbreakable Warning Notice
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .testTag("focus_warning_card")
+                                    .border(1.dp, Color.Transparent, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                    .padding(14.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.Top) {
+                                    Icon(
+                                        imageVector = Icons.Default.Info,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column {
+                                        Text(
+                                            text = "Durante o foco",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFamily = BlockyFontFamily,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            letterSpacing = 0.sp
+                                        )
+                                        Spacer(modifier = Modifier.height(3.dp))
+                                        Text(
+                                            text = "Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Você pode escolher até 3 apps; telefone e apps financeiros conhecidos também permanecem acessíveis. A pausa dos apps financeiros reconhecidos é automática.",
+                                            fontSize = 13.sp,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            lineHeight = 20.sp
+                                        )
                                     }
                                 }
                             }
@@ -1435,7 +1435,7 @@ fun FocusTimeScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = if (LocalIsDarkTheme.current) MaterialTheme.colorScheme.surfaceVariant else Color.Black)
                     ) {
-                        Text("Sim, Bloquear", fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Sim, Bloquear", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
                 dismissButton = {
@@ -1643,7 +1643,7 @@ fun AppRoutineDetailCard(
                 checked = routine.isEnabled,
                 onCheckedChange = onToggleEnabled,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                     checkedTrackColor = accentColor
                 )
             )
