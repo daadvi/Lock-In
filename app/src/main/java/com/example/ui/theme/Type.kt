@@ -2,21 +2,45 @@ package com.example.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.example.R
 
-// Global blocky font family (Chakra Petch - geometric, blocky, tech-industrial)
-val BlockyFontFamily = FontFamily(
-    Font(R.font.chakra_petch, FontWeight.Normal),
-    Font(R.font.chakra_petch, FontWeight.Medium),
-    Font(R.font.chakra_petch, FontWeight.SemiBold),
-    Font(R.font.chakra_petch, FontWeight.Bold)
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val BodyFontFamily = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.Black).map { weight ->
+        Font(
+            R.font.dm_sans,
+            weight = weight,
+            variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(
+                androidx.compose.ui.text.font.FontVariation.weight(weight.weight)
+            )
+        )
+    }
 )
 
-// Complete Material 3 typography with blocky font family applied across all text styles
+val BlockyFontFamily = FontFamily(
+    Font(R.font.chakra_petch, FontWeight.Normal),
+    Font(R.font.chakra_petch_semibold, FontWeight.Medium),
+    Font(R.font.chakra_petch_semibold, FontWeight.SemiBold),
+    Font(R.font.chakra_petch_bold, FontWeight.Bold),
+    Font(R.font.chakra_petch_bold, FontWeight.Black)
+)
+
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val DotFontFamily = FontFamily(
+    Font(
+        R.font.doto,
+        weight = FontWeight.Bold,
+        variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(
+            androidx.compose.ui.text.font.FontVariation.weight(700),
+            androidx.compose.ui.text.font.FontVariation.Setting("ROND", 100f)
+        )
+    )
+)
+// Shared typography for screens and dialogs.
 val Typography = Typography(
     displayLarge = TextStyle(
         fontFamily = BlockyFontFamily,
@@ -82,45 +106,45 @@ val Typography = Typography(
         letterSpacing = 0.1.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = BlockyFontFamily,
+        fontFamily = BodyFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
+        letterSpacing = 0.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = BlockyFontFamily,
+        fontFamily = BodyFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        letterSpacing = 0.25.sp
+        letterSpacing = 0.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = BlockyFontFamily,
+        fontFamily = BodyFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.4.sp
+        letterSpacing = 0.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = BlockyFontFamily,
+        fontFamily = BodyFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = BlockyFontFamily,
+        fontFamily = BodyFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
+        letterSpacing = 0.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = BlockyFontFamily,
+        fontFamily = BodyFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
+        letterSpacing = 0.sp
     )
 )

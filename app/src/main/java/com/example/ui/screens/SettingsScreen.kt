@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.DotFontFamily
+import com.example.ui.theme.BlockyFontFamily
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -118,9 +121,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
-import com.example.ui.theme.CmfMutedText
 import com.example.ui.theme.LocalCustomTextColor
 import com.example.ui.theme.LocalIsDarkTheme
 
@@ -205,7 +206,7 @@ fun SettingsScreen(
     }
     val detectedProfile = remember { DeviceInstructionHelper.getProfile() }
     val sections = listOf(
-        "FOCO E ALERTAS" to listOf(
+        "Foco e alertas" to listOf(
             SettingsTile("haptic", "Vibração ao tocar", "Retorno suave ao usar os controles.", Icons.Default.Vibration,
                 checked = hapticFeedbackEnabled, onClick = { setHaptic(!hapticFeedbackEnabled) }),
             SettingsTile("streak", "Lembrete de foco", "Revise sua sequência às 20h. Pausado durante o foco.", Icons.Default.NotificationsActive,
@@ -215,7 +216,7 @@ fun SettingsScreen(
             SettingsTile("mindful", "Pausa consciente", "Respire por 30 segundos antes de desbloquear.", Icons.Default.SelfImprovement,
                 checked = mindfulDelayEnabled, onClick = { triggerHaptic(); onSaveMindfulDelay(!mindfulDelayEnabled) })
         ),
-        "SUA CONTA E APARÊNCIA" to listOf(
+        "Conta e aparência" to listOf(
             SettingsTile("name", "Seu nome", userName.ifBlank { "Defina seu nome de foco" }, Icons.Default.Person,
                 onClick = { showNameDialog = true }),
             SettingsTile("island", "Ilha e cores", "Posição, tamanho, transparência e cor de destaque.", Icons.Default.ColorLens,
@@ -225,7 +226,7 @@ fun SettingsScreen(
             SettingsTile("password", "Senha de confiança", "Alterar senha ou recuperar o acesso.", Icons.Default.Key,
                 target = "password", onClick = { showPasswordDialog = true })
         ),
-        "BLOQUEIOS E PROTEÇÕES" to listOf(
+        "Bloqueios e proteções" to listOf(
             SettingsTile("levels", "Nível de Lock", currentLockLevel.title + " • Regras de desbloqueio.", Icons.Default.Layers,
                 target = "levels", onClick = { showChangeLockLevelDialog = true }),
             SettingsTile("absolute", "Bloqueio absoluto",
@@ -244,7 +245,7 @@ fun SettingsScreen(
             SettingsTile("uninstall", "Desinstalação", if (isDeviceAdminActive) "Proteção ativa • Senha e frases de confirmação." else "Configure a proteção contra remoção.", Icons.Default.DeleteForever,
                 target = "uninstall", onClick = { if (isDeviceAdminActive) showDeviceAdminDialog = true else DeviceAdminManager.requestDeviceAdmin(context) })
         ),
-        "DISPOSITIVO" to listOf(
+        "Dispositivo" to listOf(
             SettingsTile("permissions", "Central de permissões", "Confira os acessos necessários para o Lock In.", Icons.Default.Tune,
                 target = "permissions", onClick = onNavigateToPermissions),
             SettingsTile("reset", "Tempo de reset", "Quando liberar e reiniciar o limite do aparelho.", Icons.Default.Sync,
@@ -252,7 +253,7 @@ fun SettingsScreen(
             SettingsTile("background", "Manter app ativo", detectedProfile.family.displayName + " • Bateria e início automático.", Icons.Default.PhoneAndroid,
                 onClick = { showXiaomiDialog = true })
         ),
-        "SOBRE E PREFERÊNCIAS" to listOf(
+        "Sobre e preferências" to listOf(
             SettingsTile("info_card", "Informações e créditos", "Conheça o Lock In e quem ajudou a criá-lo.", Icons.Default.Info,
                 onClick = { showInfoDialog = true }),
             SettingsTile("defaults", "Restaurar preferências", "Redefina tema, alertas e pausa consciente.", Icons.Default.RestartAlt,
@@ -264,29 +265,39 @@ fun SettingsScreen(
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize()) {
-            DotMatrixPattern(Modifier.fillMaxSize())
+
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar") }
-                    Column {
-                        Text("CONFIGURAÇÕES", fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                        Text("Seu Lock In, do seu jeito", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text("Ajustes", style = MaterialTheme.typography.headlineSmall, fontFamily = BlockyFontFamily)
                 }
                 BoxWithConstraints(Modifier.fillMaxSize()) {
-                    // Two columns on phones; wider/landscape windows gain space without a horizontal scroll.
-                    val columns = if (maxWidth >= 700.dp) 4 else 2
+                    val textScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    val columns = when {
+                        maxWidth / textScale >= 700.dp -> 4
+                        maxWidth / textScale >= 316.dp -> 2
+                        else -> 1
+                    }
                     LazyVerticalGrid(columns = GridCells.Fixed(columns), state = gridState,
                         modifier = Modifier.fillMaxSize().testTag("settings_content"),
-                        contentPadding = PaddingValues(bottom = 120.dp),
+                        contentPadding = PaddingValues(bottom = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        item(key = "theme", span = { GridItemSpan(maxLineSpan) }) {
+                            val savedColor by userPrefs.textColorHex.collectAsStateWithLifecycle()
+                            NothingCard(title = "Aparência") {
+                                Text("Tema do aplicativo", style = MaterialTheme.typography.bodyMedium)
+                                Spacer(Modifier.height(12.dp))
+                                ThemeSegmentedController(currentThemeMode, accentColor) { triggerHaptic(); onSaveThemeMode(it) }
+                                Spacer(Modifier.height(20.dp))
+                                Text("Cor de destaque", style = MaterialTheme.typography.bodyMedium)
+                                Spacer(Modifier.height(12.dp))
+                                com.example.ui.components.AccentColorPalette(savedColor) { userPrefs.setTextColorHex(it) }
+                            }
+                        }
                         item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
-                            PixelSettingsHeroCard(accentColor, currentThemeMode, hapticFeedbackEnabled, streakRemindersEnabled,
+                            SettingsQuickActions(accentColor, currentThemeMode, hapticFeedbackEnabled, streakRemindersEnabled,
                                 onTheme = { triggerHaptic(); onSaveThemeMode(when(currentThemeMode) { "LIGHT" -> "SYSTEM"; "SYSTEM" -> "DARK"; else -> "LIGHT" }) },
                                 onHaptic = { setHaptic(!hapticFeedbackEnabled) }, onReminder = { setReminder(!streakRemindersEnabled) })
-                        }
-                        item(key = "theme", span = { GridItemSpan(maxLineSpan) }) {
-                            ThemeSegmentedController(currentThemeMode, accentColor) { triggerHaptic(); onSaveThemeMode(it) }
                         }
                         if (showNotificationNotice) item(key = "notification_notice", span = { GridItemSpan(maxLineSpan) }) {
                             NothingCard(title = "NOTIFICAÇÕES DESATIVADAS") {
@@ -296,9 +307,8 @@ fun SettingsScreen(
                         }
                         sections.forEach { (title, tiles) ->
                             item(key = title, span = { GridItemSpan(maxLineSpan) }) {
-                                Text(title, Modifier.padding(top = 12.dp, bottom = 2.dp), fontSize = 11.sp,
-                                    fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                                Text(title, Modifier.padding(top = 16.dp, bottom = 2.dp),
+                                    style = MaterialTheme.typography.titleMedium)
                             }
                             tiles.forEach { tile -> item(key = tile.key) { SettingsGridTile(tile, accentColor) } }
                         }
@@ -451,7 +461,7 @@ fun SettingsScreen(
 // HERO CARD WITH 3 PIXEL ART GLYPHS (Moon/Split Circle, Waves, Bell)
 // -------------------------------------------------------------------------
 @Composable
-private fun PixelSettingsHeroCard(
+private fun SettingsQuickActions(
     accentColor: Color,
     themeMode: String,
     hapticEnabled: Boolean,
@@ -462,144 +472,37 @@ private fun PixelSettingsHeroCard(
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     NothingCard {
-        Text("DO SEU JEITO", fontFamily = FontFamily.Monospace, fontSize = 11.sp,
-            letterSpacing = 1.sp, color = muted)
-        Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PixelShortcut("Tema", when (themeMode) { "DARK" -> "Escuro"; "SYSTEM" -> "Sistema"; else -> "Claro" },
+            SettingsShortcut("Tema", when (themeMode) { "DARK" -> "Escuro"; "SYSTEM" -> "Sistema"; else -> "Claro" },
                 onTheme, Modifier.weight(1f).testTag("settings_hero_theme")) {
-                PixelMoonGlyph(accentColor, Modifier.size(32.dp, 48.dp))
+                Icon(Icons.Default.DarkMode, null, tint = accentColor, modifier = Modifier.size(24.dp))
             }
-            PixelShortcut("Vibração", if (hapticEnabled) "Ativada" else "Desativada", onHaptic,
+            SettingsShortcut("Vibração", if (hapticEnabled) "Ativada" else "Desativada", onHaptic,
                 Modifier.weight(1f).testTag("settings_hero_haptic")) {
-                PixelWavesGlyph(if (hapticEnabled) accentColor else muted, Modifier.size(32.dp, 48.dp))
+                Icon(Icons.Default.Vibration, null, tint = if (hapticEnabled) accentColor else muted, modifier = Modifier.size(24.dp))
             }
-            PixelShortcut("Lembrete", if (reminderEnabled) "20h" else "Desativado", onReminder,
+            SettingsShortcut("Lembrete", if (reminderEnabled) "20h" else "Desativado", onReminder,
                 Modifier.weight(1f).testTag("settings_hero_reminder")) {
-                PixelBellGlyph(if (reminderEnabled) accentColor else muted, Modifier.size(36.dp, 48.dp))
+                Icon(Icons.Default.NotificationsActive, null, tint = if (reminderEnabled) accentColor else muted, modifier = Modifier.size(24.dp))
             }
         }
     }
 }
 
 @Composable
-private fun PixelShortcut(
+private fun SettingsShortcut(
     label: String, state: String, onClick: () -> Unit, modifier: Modifier,
     glyph: @Composable () -> Unit
 ) {
-    Column(modifier.clip(RoundedCornerShape(12.dp))
+    Column(modifier.clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
         .semantics { stateDescription = state }
         .clickable(role = Role.Button, onClickLabel = "Alterar $label", onClick = onClick)
         .padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         glyph()
-        Spacer(Modifier.height(12.dp))
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-        Text(state, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun PixelMoonGlyph(accentColor: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val pixelSize = size.width / 9f
-        // 9 cols x 13 rows matrix
-        // Left arc outline, right filled
-        val matrix = arrayOf(
-            "   XXX   ",
-            "  XOOOO  ",
-            " XOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            "XOOOOOOO ",
-            " XOOOOOO ",
-            "  XOOOO  ",
-            "   XXX   "
-        )
-        for (r in matrix.indices) {
-            val rowStr = matrix[r]
-            for (c in rowStr.indices) {
-                val char = rowStr[c]
-                if (char == 'X' || char == 'O') {
-                    drawRect(
-                        color = accentColor,
-                        topLeft = Offset(c * pixelSize, r * pixelSize),
-                        size = Size(pixelSize - 0.5f, pixelSize - 0.5f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PixelWavesGlyph(accentColor: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val pixelSize = size.width / 8f
-        // Two wavy lines side by side
-        val matrix = arrayOf(
-            " X   X  ",
-            "  X   X ",
-            "   X   X",
-            "  X   X ",
-            " X   X  ",
-            "X   X   ",
-            " X   X  ",
-            "  X   X ",
-            "   X   X",
-            "  X   X ",
-            " X   X  ",
-            "X   X   ",
-            " X   X  "
-        )
-        for (r in matrix.indices) {
-            val rowStr = matrix[r]
-            for (c in rowStr.indices) {
-                if (rowStr[c] == 'X') {
-                    drawRect(
-                        color = accentColor,
-                        topLeft = Offset(c * pixelSize, r * pixelSize),
-                        size = Size(pixelSize - 0.5f, pixelSize - 0.5f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PixelBellGlyph(accentColor: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val pixelSize = size.width / 11f
-        val matrix = arrayOf(
-            "    XX    ",
-            "    XX    ",
-            "   XXXX   ",
-            "  X    X  ",
-            "  X    X  ",
-            "  X    X  ",
-            " X      X ",
-            " X      X ",
-            "XXXXXXXXXX",
-            "    XX    ",
-            "   XXXX   "
-        )
-        for (r in matrix.indices) {
-            val rowStr = matrix[r]
-            for (c in rowStr.indices) {
-                if (rowStr[c] == 'X') {
-                    drawRect(
-                        color = accentColor,
-                        topLeft = Offset(c * pixelSize, r * pixelSize),
-                        size = Size(pixelSize - 0.5f, pixelSize - 0.5f)
-                    )
-                }
-            }
-        }
+        Spacer(Modifier.height(8.dp))
+        Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(state, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -607,28 +510,29 @@ private fun PixelBellGlyph(accentColor: Color, modifier: Modifier = Modifier) {
 // THEME SEGMENTED CONTROLLER (Sun, Split/Auto, Moon)
 // -------------------------------------------------------------------------
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun ThemeSegmentedController(
     selectedMode: String,
     accentColor: Color,
     onSelectMode: (String) -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-        .background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf(Triple("LIGHT", Icons.Default.LightMode, "Claro"),
-            Triple("SYSTEM", Icons.Default.BrightnessAuto, "Sistema"),
-            Triple("DARK", Icons.Default.DarkMode, "Escuro")).forEach { (mode, icon, label) ->
-            val selected = selectedMode == mode
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
-                .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectMode(mode) })
-                .testTag("settings_theme_$mode").padding(vertical = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(icon, null, tint = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp))
-                Text(label, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    color = MaterialTheme.colorScheme.onSurface)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val compact = maxWidth / androidx.compose.ui.platform.LocalDensity.current.fontScale < 250.dp
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+            .background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
+            maxItemsInEachRow = if (compact) 1 else 3,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf("LIGHT" to "Claro", "DARK" to "Escuro", "SYSTEM" to "Automático").forEach { (mode, label) ->
+                val selected = selectedMode == mode
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                    .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
+                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectMode(mode) })
+                    .heightIn(min = 48.dp).testTag("settings_theme_$mode").padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(label, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -667,23 +571,26 @@ private data class SettingsTile(
 
 @Composable
 private fun SettingsGridTile(tile: SettingsTile, accentColor: Color) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
     val tag = if (tile.checked != null) "settings_toggle_${tile.key}" else "settings_${tile.key}"
     val action = if (tile.checked != null) Modifier.toggleable(tile.checked, role = Role.Switch, onValueChange = { tile.onClick() })
         else Modifier.clickable(role = Role.Button, onClick = tile.onClick)
-    Column(Modifier.fillMaxWidth().heightIn(min = 168.dp).testTag(tag)
+    Column(Modifier.fillMaxWidth().heightIn(min = 104.dp).testTag(tag)
         .clip(shape).background(MaterialTheme.colorScheme.surface)
-        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape).then(action).padding(14.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Icon(tile.icon, null, tint = accentColor, modifier = Modifier.size(22.dp))
+        .border(1.dp, if (tile.checked == true) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, shape)
+        .then(action).padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                contentAlignment = Alignment.Center) {
+                Icon(tile.icon, null, tint = accentColor, modifier = Modifier.size(20.dp))
+            }
             if (tile.checked != null) NothingSwitch(tile.checked, null, accentColor)
-            else Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
+            else Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
         }
-        Spacer(Modifier.height(16.dp))
-        Text(tile.title, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface)
-        Spacer(Modifier.height(6.dp))
-        Text(tile.summary, fontSize = 12.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tile.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(tile.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -697,36 +604,33 @@ private fun ChangeNameDialog(
     var nameText by remember { mutableStateOf(currentName) }
     var errorText by remember { mutableStateOf<String?>(null) }
 
-    val isDark = LocalIsDarkTheme.current
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val dialogBorder = if (isDark) Color(0xFF2E2E34) else Color(0xFFE2E2E6)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val inputBg = if (isDark) Color(0xFF27272A) else Color(0xFFF4F4F6)
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val dialogBorder = MaterialTheme.colorScheme.outlineVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val inputBg = MaterialTheme.colorScheme.surfaceVariant
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(18.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column {
                 Text(
-                    text = "SEU NOME",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    text = "Seu nome",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
                     color = titleColor
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Personalize como você é identificado no app e nas notificações de foco.",
-                    fontSize = 11.sp,
-                    color = CmfMutedText,
-                    lineHeight = 15.sp
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -737,7 +641,7 @@ private fun ChangeNameDialog(
                         nameText = it
                         errorText = null
                     },
-                    label = { Text("Nome de Exibição", color = if (isDark) Color(0xFFA1A1AA) else Color(0xFF71717A)) },
+                    label = { Text("Nome de exibição") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -745,9 +649,9 @@ private fun ChangeNameDialog(
                         unfocusedTextColor = titleColor,
                         cursorColor = accentColor,
                         focusedBorderColor = accentColor,
-                        unfocusedBorderColor = if (isDark) Color(0xFF3F3F46) else Color(0xFFD4D4D8),
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedLabelColor = accentColor,
-                        unfocusedLabelColor = if (isDark) Color(0xFFA1A1AA) else Color(0xFF71717A),
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         focusedContainerColor = inputBg,
                         unfocusedContainerColor = inputBg
                     )
@@ -755,7 +659,7 @@ private fun ChangeNameDialog(
 
                 if (errorText != null) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(text = errorText ?: "", fontSize = 10.sp, color = Color(0xFFFF4400))
+                    Text(text = errorText ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -766,9 +670,9 @@ private fun ChangeNameDialog(
                 ) {
                     TextButton(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f).height(44.dp)
+                        modifier = Modifier.weight(1f).height(48.dp)
                     ) {
-                        Text("CANCELAR", fontSize = 11.sp, color = if (isDark) Color.Gray else Color(0xFF71717A), fontWeight = FontWeight.Bold)
+                        Text("Cancelar", style = MaterialTheme.typography.labelLarge)
                     }
 
                     Button(
@@ -780,11 +684,11 @@ private fun ChangeNameDialog(
                             }
                             onSaveName(trimmed)
                         },
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                     ) {
-                        Text("SALVAR", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Salvar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }
@@ -802,22 +706,22 @@ private fun InfoCreditsDialog(
     onShowJuanPabloInfo: () -> Unit
 ) {
     val isDark = LocalIsDarkTheme.current
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val dialogBorder = if (isDark) Color(0xFF2E2E34) else Color(0xFFE2E2E6)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val bodyColor = if (isDark) Color(0xFFC7C7CF) else Color(0xFF4A4A52)
-    val creditBoxBg = if (isDark) Color(0xFF222226) else Color(0xFFF4F4F6)
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val dialogBorder = MaterialTheme.colorScheme.outlineVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val creditBoxBg = MaterialTheme.colorScheme.surfaceVariant
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(18.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -838,14 +742,14 @@ private fun InfoCreditsDialog(
                         Text(
                             text = "LOCK IN • DIGITAL WELLBEING",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = BlockyFontFamily,
                             color = titleColor
                         )
                         Text(
                             text = "Versão ${com.example.BuildConfig.VERSION_NAME}",
                             fontSize = 10.sp,
-                            color = CmfMutedText
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -854,9 +758,9 @@ private fun InfoCreditsDialog(
 
                 Text(
                     text = "Criado com arquitetura 100% nativa em Jetpack Compose, Kotlin e Room Database. Projetado sob a premissa de que sua atenção é o seu recurso mais valioso.",
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     color = bodyColor,
-                    lineHeight = 16.sp
+                    lineHeight = 20.sp
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -870,12 +774,12 @@ private fun InfoCreditsDialog(
                 ) {
                     Column {
                         Text(
-                            text = "ÁREA DE CRÉDITOS",
-                            fontSize = 9.sp,
+                            text = "Créditos",
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = BlockyFontFamily,
                             color = accentColor,
-                            letterSpacing = 1.sp
+                            letterSpacing = 0.sp
                         )
                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -915,18 +819,18 @@ private fun InfoCreditsDialog(
 
                 Button(
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isDark) Color(0xFF2C2C32) else Color(0xFFE4E4E7)
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 ) {
                     Text(
-                        text = "FECHAR",
-                        fontSize = 11.sp,
+                        text = "Fechar",
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        color = if (isDark) Color.White else Color(0xFF18181B)
+                        fontFamily = BlockyFontFamily,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -947,27 +851,25 @@ private fun ResetDefaultsConfirmDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF18181B))
-                .border(1.dp, Color(0xFF2E2E34), RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    text = "RESTAURAR PADRÕES?",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
-                    color = Color.White
+                    text = "Restaurar padrões?",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
                     text = "Tema, vibração, alertas e ilha serão redefinidos. A pausa consciente e o modo estrito serão desativados. Suas senhas e listas de apps não serão apagadas.",
-                    fontSize = 11.sp,
-                    color = CmfMutedText,
-                    lineHeight = 15.sp
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -978,20 +880,20 @@ private fun ResetDefaultsConfirmDialog(
                 ) {
                     Button(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2C2C32))
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                     ) {
-                        Text("CANCELAR", fontSize = 10.sp, color = Color.White)
+                        Text("Cancelar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     Button(
                         onClick = onConfirm,
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935))
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("RESTAURAR", fontSize = 10.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Restaurar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
                     }
                 }
             }
@@ -1009,23 +911,22 @@ private fun DeviceAdminStatusDialog(
     onDismiss: () -> Unit,
     onStartUninstallProtocol: () -> Unit
 ) {
-    val isDark = LocalIsDarkTheme.current
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val dialogBorder = if (isDark) Color(0xFF2E2E34) else Color(0xFFE2E2E6)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val bodyColor = if (isDark) Color(0xFFC7C7CF) else Color(0xFF4A4A52)
-    val boxBg = if (isDark) Color(0xFF222226) else Color(0xFFF4F4F6)
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val dialogBorder = MaterialTheme.colorScheme.outlineVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val boxBg = MaterialTheme.colorScheme.surfaceVariant
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.dp, dialogBorder, RoundedCornerShape(16.dp))
+                .border(1.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -1046,14 +947,14 @@ private fun DeviceAdminStatusDialog(
                         Text(
                             text = "BLINDAGEM ATIVA",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = BlockyFontFamily,
                             color = titleColor
                         )
                         Text(
                             text = "Administrador do Dispositivo Ativado",
-                            fontSize = 10.sp,
-                            color = Color(0xFF10B981)
+                            fontSize = 12.sp,
+                            color = bodyColor
                         )
                     }
                 }
@@ -1062,9 +963,9 @@ private fun DeviceAdminStatusDialog(
 
                 Text(
                     text = "O Lock In está protegido contra desinstalação. Para remover o aplicativo, você deve cumprir obrigatoriamente o protocolo de segurança:",
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     color = bodyColor,
-                    lineHeight = 16.sp
+                    lineHeight = 20.sp
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -1072,15 +973,15 @@ private fun DeviceAdminStatusDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(boxBg)
                         .padding(10.dp)
                 ) {
                     Text(
                         text = "• Digitar a Senha de Confiança $passwordRepeats vez${if (passwordRepeats > 1) "es consecutivas" else ""} (sem errar).\n• Completar as frases de confirmação exibidas no protocolo.\n• Proibido copiar e colar.",
-                        fontSize = 10.sp,
-                        color = if (isDark) Color(0xFFFFB74D) else Color(0xFFE65100),
-                        lineHeight = 15.sp
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 20.sp
                     )
                 }
 
@@ -1092,22 +993,22 @@ private fun DeviceAdminStatusDialog(
                 ) {
                     Button(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isDark) Color(0xFF2C2C32) else Color(0xFFE4E4E7)
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                     ) {
-                        Text("FECHAR", fontSize = 10.sp, color = if (isDark) Color.White else Color(0xFF18181B))
+                        Text("Fechar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     Button(
                         onClick = onStartUninstallProtocol,
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("DESINSTALAR...", fontSize = 10.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Desinstalar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onError)
                     }
                 }
             }
@@ -1131,8 +1032,8 @@ private fun CreditItemRow(
     val clickableModifier = if (onClick != null) {
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+            .clickable(role = Role.Button, onClickLabel = "Informações sobre $name", onClick = onClick)
             .padding(vertical = 4.dp, horizontal = 4.dp)
     } else {
         Modifier
@@ -1160,7 +1061,7 @@ private fun CreditItemRow(
                     text = number,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = BlockyFontFamily,
                     color = textColor
                 )
             }
@@ -1169,31 +1070,26 @@ private fun CreditItemRow(
                 Text(
                     text = name,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = BlockyFontFamily,
                     color = textColor
                 )
                 Text(
                     text = role,
-                    fontSize = 10.sp,
-                    color = CmfMutedText,
-                    fontFamily = FontFamily.Monospace
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontFamily = BlockyFontFamily
                 )
             }
         }
 
         if (hasInfoIcon) {
-            IconButton(
-                onClick = { onClick?.invoke() },
-                modifier = Modifier.size(28.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Informações sobre $name",
-                    tint = LocalCustomTextColor.current,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = null,
+                tint = LocalCustomTextColor.current,
+                modifier = Modifier.size(24.dp)
+            )
         }
     }
 }
@@ -1203,22 +1099,24 @@ private fun JuanPabloSpecialThanksDialog(
     accentColor: Color,
     onDismiss: () -> Unit
 ) {
-    val isDark = LocalIsDarkTheme.current
-    val dialogBg = if (isDark) Color(0xFF18181B) else Color(0xFFFFFFFF)
-    val titleColor = if (isDark) Color.White else Color(0xFF18181B)
-    val bodyColor = if (isDark) Color(0xFFE4E4E7) else Color(0xFF27272A)
-    val quoteBoxBg = if (isDark) Color(0xFF222226) else Color(0xFFF4F4F6)
+    val dialogBg = MaterialTheme.colorScheme.surface
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val quoteBoxBg = MaterialTheme.colorScheme.surfaceVariant
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.5.dp, accentColor, RoundedCornerShape(18.dp))
+                .border(1.5.dp, accentColor, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(22.dp)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -1237,27 +1135,27 @@ private fun JuanPabloSpecialThanksDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "AGRADECIMENTO ESPECIAL",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    text = "Agradecimento especial",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = BlockyFontFamily,
                     color = accentColor,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.sp
                 )
 
                 Text(
                     text = "Juan Pablo",
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = BlockyFontFamily,
                     color = titleColor
                 )
 
                 Text(
                     text = "Principal Tester e System Breaker",
-                    fontSize = 10.sp,
-                    color = CmfMutedText,
-                    fontFamily = FontFamily.Monospace
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontFamily = BlockyFontFamily
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -1267,15 +1165,15 @@ private fun JuanPabloSpecialThanksDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(quoteBoxBg)
-                        .border(1.dp, if (isDark) Color(0xFF33333A) else Color(0xFFE2E2E6), RoundedCornerShape(10.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
                         .padding(14.dp)
                 ) {
                     Text(
                         text = "Agradecimentos especiais para Juan Pablo. Sem ele o Lock In não teria a qualidade que tem hoje e iversas funcionalidades não existiriam. Sem ele o Lock In estaria com mal funcionamento e praticamente não haveria forma de usá-lo. -- Obrigado Juan, por me ajudar tanto! --",
-                        fontSize = 11.5.sp,
+                        fontSize = 14.sp,
                         color = bodyColor,
-                        lineHeight = 17.sp,
-                        fontFamily = FontFamily.Monospace,
+                        lineHeight = 20.sp,
+                        fontFamily = BlockyFontFamily,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
@@ -1286,18 +1184,18 @@ private fun JuanPabloSpecialThanksDialog(
                     onClick = onDismiss,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp),
+                        .height(48.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accentColor,
-                        contentColor = Color.White
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text(
                         text = "FECHAR",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        fontFamily = BlockyFontFamily
                     )
                 }
             }

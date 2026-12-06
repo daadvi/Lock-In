@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -198,291 +199,301 @@ class MainActivity : ComponentActivity() {
                         )
                     } else {
                         Box(modifier = Modifier.fillMaxSize()) {
-                            when (currentScreen) {
-                                Screen.DASHBOARD -> DashboardScreenContainer(
-                                    userName = userName,
-                                    screenTimeLimitMinutes = screenTimeLimitMinutes,
-                                    screenTimeResetHours = screenTimeResetHours,
-                                    limitedApps = restrictedApps,
-                                    appGroups = appGroups,
-                                    websites = restrictedWebsites,
-                                    resetIntervalHours = resetIntervalHours,
-                                    floatingIslandSize = islandSize,
-                                    floatingIslandOpacity = islandOpacity,
-                                    onNavigateToApps = { currentScreen = Screen.APP_SELECTION },
-                                    onNavigateToLimits = { currentScreen = Screen.CLOCK_LIMIT },
-                                    onNavigateToWebsites = { currentScreen = Screen.WEB_LINKS },
-                                    onNavigateToStyling = {
-                                        previousScreen = Screen.DASHBOARD
-                                        currentScreen = Screen.STYLING
-                                    },
-                                    onNavigateToResetSettings = {
-                                        previousScreen = Screen.DASHBOARD
-                                        currentScreen = Screen.RESET_SETTINGS
-                                    },
-                                    onNavigateToTrustUnlock = { pkg, name ->
-                                        targetUnlockAppPackage = pkg
-                                        targetUnlockAppName = name
-                                        currentScreen = Screen.TRUST_UNLOCK
-                                    },
-                                    onNavigateToPermissions = {
-                                        previousScreen = Screen.DASHBOARD
-                                        currentScreen = Screen.PERMISSIONS
-                                    },
-                                    onNavigateToStatistics = { currentScreen = Screen.STATISTICS },
-                                    onNavigateToFocusTime = { currentScreen = Screen.FOCUS_TIME },
-                                    onNavigateToAppRoutine = { pkg, name ->
-                                        targetAppRoutinePackage = pkg
-                                        targetAppRoutineName = name
-                                        currentScreen = Screen.FOCUS_TIME
-                                    },
-                                    onUpdateAppEntity = { updated ->
-                                        app.applicationScope.launch {
-                                            repository.updateApp(updated)
-                                            com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, updated)
-                                        }
-                                    },
-                                    onSaveAppGroup = { group ->
-                                        app.applicationScope.launch {
-                                            repository.insertOrUpdateAppGroup(group)
-                                        }
-                                    },
-                                    onDeleteAppGroup = { groupId ->
-                                        app.applicationScope.launch {
-                                            repository.deleteAppGroup(groupId)
-                                        }
-                                    },
-                                    onUpdateScreenTimeLimit = { minutes ->
-                                        com.example.service.ScreenTimeManager.setLimitMinutes(this@MainActivity, minutes)
-                                    },
-                                    onUpdateResetIntervalHours = { hours ->
-                                        com.example.service.ScreenTimeManager.setResetIntervalHours(this@MainActivity, hours)
-                                        userPrefs.setResetSchedule(hours)
-                                    },
-                                    onResetScreenTimeNow = {
-                                        com.example.service.ScreenTimeManager.resetScreenTimeNow(this@MainActivity)
-                                    }
-                                )
-
-                                Screen.APP_SELECTION -> AppSelectionScreen(
-                                    currentRestrictedApps = restrictedApps,
-                                    appGroups = appGroups,
-                                    trustPassword = userPrefs.getTrustPassword(),
-                                    onSaveApp = { appEntity ->
-                                        app.applicationScope.launch {
-                                            repository.insertOrUpdateApp(appEntity)
-                                            com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, appEntity)
-                                            com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
-                                        }
-                                    },
-                                    onRemoveApp = { pkg ->
-                                        app.applicationScope.launch {
-                                            val existing = repository.getApp(pkg)
-                                            if (existing != null) {
-                                                com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, existing.copy(isLimited = false))
+                            Column(modifier = Modifier.fillMaxSize().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            androidx.compose.animation.Crossfade(
+                                modifier = Modifier.weight(1f),
+                                targetState = currentScreen,
+                                animationSpec = androidx.compose.animation.core.tween(180),
+                                label = "screen_transition"
+                            ) { screen ->
+                                when (screen) {
+                                    Screen.DASHBOARD -> DashboardScreenContainer(
+                                        userName = userName,
+                                        screenTimeLimitMinutes = screenTimeLimitMinutes,
+                                        screenTimeResetHours = screenTimeResetHours,
+                                        limitedApps = restrictedApps,
+                                        appGroups = appGroups,
+                                        websites = restrictedWebsites,
+                                        resetIntervalHours = resetIntervalHours,
+                                        floatingIslandSize = islandSize,
+                                        floatingIslandOpacity = islandOpacity,
+                                        onNavigateToApps = { currentScreen = Screen.APP_SELECTION },
+                                        onNavigateToLimits = { currentScreen = Screen.CLOCK_LIMIT },
+                                        onNavigateToWebsites = { currentScreen = Screen.WEB_LINKS },
+                                        onNavigateToStyling = {
+                                            previousScreen = Screen.DASHBOARD
+                                            currentScreen = Screen.STYLING
+                                        },
+                                        onNavigateToResetSettings = {
+                                            previousScreen = Screen.DASHBOARD
+                                            currentScreen = Screen.RESET_SETTINGS
+                                        },
+                                        onNavigateToTrustUnlock = { pkg, name ->
+                                            targetUnlockAppPackage = pkg
+                                            targetUnlockAppName = name
+                                            currentScreen = Screen.TRUST_UNLOCK
+                                        },
+                                        onNavigateToPermissions = {
+                                            previousScreen = Screen.DASHBOARD
+                                            currentScreen = Screen.PERMISSIONS
+                                        },
+                                        onNavigateToStatistics = { currentScreen = Screen.STATISTICS },
+                                        onNavigateToFocusTime = { currentScreen = Screen.FOCUS_TIME },
+                                        onNavigateToAppRoutine = { pkg, name ->
+                                            targetAppRoutinePackage = pkg
+                                            targetAppRoutineName = name
+                                            currentScreen = Screen.FOCUS_TIME
+                                        },
+                                        onUpdateAppEntity = { updated ->
+                                            app.applicationScope.launch {
+                                                repository.updateApp(updated)
+                                                com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, updated)
                                             }
-                                            repository.deleteApp(pkg)
-                                            com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
-                                        }
-                                    },
-                                    onSaveAppGroup = { group ->
-                                        app.applicationScope.launch {
-                                            repository.insertOrUpdateAppGroup(group)
-                                            com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
-                                        }
-                                    },
-                                    onDeleteAppGroup = { groupId ->
-                                        app.applicationScope.launch {
-                                            repository.deleteAppGroup(groupId)
-                                            com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
-                                        }
-                                    },
-                                    onNavigateToAppRoutines = { pkg, name ->
-                                        targetAppRoutinePackage = pkg
-                                        targetAppRoutineName = name
-                                        currentScreen = Screen.FOCUS_TIME
-                                    },
-                                    onNavigateToTrustUnlock = { pkg, name ->
-                                        targetUnlockAppPackage = pkg
-                                        targetUnlockAppName = name
-                                        currentScreen = Screen.TRUST_UNLOCK
-                                    },
-                                    onNavigateToWebsites = { currentScreen = Screen.WEB_LINKS },
-                                    onBack = { currentScreen = Screen.DASHBOARD }
-                                )
-
-                                Screen.CLOCK_LIMIT -> ClockLimitScreen(
-                                    screenTimeLimitMinutes = screenTimeLimitMinutes,
-                                    screenTimeResetHours = screenTimeResetHours,
-                                    onUpdateScreenTimeLimit = { minutes ->
-                                        com.example.service.ScreenTimeManager.setLimitMinutes(this@MainActivity, minutes)
-                                    },
-                                    onUpdateResetIntervalHours = { hours ->
-                                        com.example.service.ScreenTimeManager.setResetIntervalHours(this@MainActivity, hours)
-                                        userPrefs.setResetSchedule(hours)
-                                    },
-                                    onResetScreenTimeNow = {
-                                        com.example.service.ScreenTimeManager.resetScreenTimeNow(this@MainActivity)
-                                    },
-                                    restrictedApps = restrictedApps,
-                                    onUpdateAppLimit = { updated ->
-                                        app.applicationScope.launch {
-                                            repository.updateApp(updated)
-                                            com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, updated)
-                                        }
-                                    },
-                                    onNavigateToTrustUnlock = { pkg, name ->
-                                        targetUnlockAppPackage = pkg
-                                        targetUnlockAppName = name
-                                        currentScreen = Screen.TRUST_UNLOCK
-                                    },
-                                    onBack = { currentScreen = Screen.DASHBOARD }
-                                )
-
-                                Screen.WEB_LINKS -> WebLinksScreen(
-                                    websites = restrictedWebsites,
-                                    restrictedApps = restrictedApps,
-                                    onAddWebsite = { web ->
-                                        app.applicationScope.launch {
-                                            repository.insertWebsite(web)
-                                        }
-                                    },
-                                    onDeleteWebsite = { web ->
-                                        app.applicationScope.launch {
-                                            repository.deleteWebsite(web)
-                                        }
-                                    },
-                                    onBack = { currentScreen = Screen.DASHBOARD }
-                                )
-
-                                Screen.RESET_SETTINGS -> ResetSettingsScreen(
-                                    currentIntervalHours = screenTimeResetHours,
-                                    onSaveInterval = { hours ->
-                                        userPrefs.setResetSchedule(hours)
-                                        com.example.service.ScreenTimeManager.setResetIntervalHours(this@MainActivity, hours)
-                                    },
-                                    onManualResetAll = {
-                                        app.applicationScope.launch {
+                                        },
+                                        onSaveAppGroup = { group ->
+                                            app.applicationScope.launch {
+                                                repository.insertOrUpdateAppGroup(group)
+                                            }
+                                        },
+                                        onDeleteAppGroup = { groupId ->
+                                            app.applicationScope.launch {
+                                                repository.deleteAppGroup(groupId)
+                                            }
+                                        },
+                                        onUpdateScreenTimeLimit = { minutes ->
+                                            com.example.service.ScreenTimeManager.setLimitMinutes(this@MainActivity, minutes)
+                                        },
+                                        onUpdateResetIntervalHours = { hours ->
+                                            com.example.service.ScreenTimeManager.setResetIntervalHours(this@MainActivity, hours)
+                                            userPrefs.setResetSchedule(hours)
+                                        },
+                                        onResetScreenTimeNow = {
                                             com.example.service.ScreenTimeManager.resetScreenTimeNow(this@MainActivity)
-                                            repository.resetAllAppTimers()
-                                            repository.resetAllWebsiteTimers()
                                         }
-                                    },
-                                    onBack = { currentScreen = previousScreen }
-                                )
+                                    )
 
-                                Screen.STYLING -> StylingScreen(
-                                    currentTextColorHex = textColorHex,
-                                    currentIslandSize = islandSize,
-                                    currentIslandOpacity = islandOpacity,
-                                    currentPosXRatio = islandPosX,
-                                    currentPosYRatio = islandPosY,
-                                    onSaveTextColorHex = { hex ->
-                                        userPrefs.setTextColorHex(hex)
-                                    },
-                                    onSaveIslandSettings = { size, opacity, rx, ry ->
-                                        userPrefs.setFloatingIslandSettings(size, opacity, rx, ry)
-                                    },
-                                    onBack = { currentScreen = previousScreen }
-                                )
+                                    Screen.APP_SELECTION -> AppSelectionScreen(
+                                        currentRestrictedApps = restrictedApps,
+                                        appGroups = appGroups,
+                                        trustPassword = userPrefs.getTrustPassword(),
+                                        onSaveApp = { appEntity ->
+                                            app.applicationScope.launch {
+                                                repository.insertOrUpdateApp(appEntity)
+                                                com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, appEntity)
+                                                com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
+                                            }
+                                        },
+                                        onRemoveApp = { pkg ->
+                                            app.applicationScope.launch {
+                                                val existing = repository.getApp(pkg)
+                                                if (existing != null) {
+                                                    com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, existing.copy(isLimited = false))
+                                                }
+                                                repository.deleteApp(pkg)
+                                                com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
+                                            }
+                                        },
+                                        onSaveAppGroup = { group ->
+                                            app.applicationScope.launch {
+                                                repository.insertOrUpdateAppGroup(group)
+                                                com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
+                                            }
+                                        },
+                                        onDeleteAppGroup = { groupId ->
+                                            app.applicationScope.launch {
+                                                repository.deleteAppGroup(groupId)
+                                                com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
+                                            }
+                                        },
+                                        onNavigateToAppRoutines = { pkg, name ->
+                                            targetAppRoutinePackage = pkg
+                                            targetAppRoutineName = name
+                                            currentScreen = Screen.FOCUS_TIME
+                                        },
+                                        onNavigateToTrustUnlock = { pkg, name ->
+                                            targetUnlockAppPackage = pkg
+                                            targetUnlockAppName = name
+                                            currentScreen = Screen.TRUST_UNLOCK
+                                        },
+                                        onNavigateToWebsites = { currentScreen = Screen.WEB_LINKS },
+                                        onBack = { currentScreen = Screen.DASHBOARD }
+                                    )
 
-                                Screen.TRUST_UNLOCK -> TrustUnlockScreen(
-                                    correctTrustPassword = userPrefs.getTrustPassword(),
-                                    targetAppName = targetUnlockAppName,
-                                    targetPackageName = targetUnlockAppPackage,
-                                    onUnlockConfirmed = {
-                                        com.example.service.StreakManager.markViolation(this@MainActivity)
-                                        val pkgToUnlock = targetUnlockAppPackage
-                                        if (!pkgToUnlock.isNullOrBlank()) {
-                                            com.example.service.AppBlockEnforcer.clearDepletedForPackage(pkgToUnlock)
-                                        } else {
-                                            com.example.service.AppBlockEnforcer.clearAllDepletedForToday()
-                                        }
-                                        app.applicationScope.launch {
-                                            if (!pkgToUnlock.isNullOrBlank()) {
-                                                repository.resetAppTimer(pkgToUnlock)
-                                            } else {
-                                                userPrefs.resetSharedTimer()
+                                    Screen.CLOCK_LIMIT -> ClockLimitScreen(
+                                        screenTimeLimitMinutes = screenTimeLimitMinutes,
+                                        screenTimeResetHours = screenTimeResetHours,
+                                        onUpdateScreenTimeLimit = { minutes ->
+                                            com.example.service.ScreenTimeManager.setLimitMinutes(this@MainActivity, minutes)
+                                        },
+                                        onUpdateResetIntervalHours = { hours ->
+                                            com.example.service.ScreenTimeManager.setResetIntervalHours(this@MainActivity, hours)
+                                            userPrefs.setResetSchedule(hours)
+                                        },
+                                        onResetScreenTimeNow = {
+                                            com.example.service.ScreenTimeManager.resetScreenTimeNow(this@MainActivity)
+                                        },
+                                        restrictedApps = restrictedApps,
+                                        onUpdateAppLimit = { updated ->
+                                            app.applicationScope.launch {
+                                                repository.updateApp(updated)
+                                                com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, updated)
+                                            }
+                                        },
+                                        onNavigateToTrustUnlock = { pkg, name ->
+                                            targetUnlockAppPackage = pkg
+                                            targetUnlockAppName = name
+                                            currentScreen = Screen.TRUST_UNLOCK
+                                        },
+                                        onBack = { currentScreen = Screen.DASHBOARD }
+                                    )
+
+                                    Screen.WEB_LINKS -> WebLinksScreen(
+                                        websites = restrictedWebsites,
+                                        restrictedApps = restrictedApps,
+                                        onAddWebsite = { web ->
+                                            app.applicationScope.launch {
+                                                repository.insertWebsite(web)
+                                            }
+                                        },
+                                        onDeleteWebsite = { web ->
+                                            app.applicationScope.launch {
+                                                repository.deleteWebsite(web)
+                                            }
+                                        },
+                                        onBack = { currentScreen = Screen.DASHBOARD }
+                                    )
+
+                                    Screen.RESET_SETTINGS -> ResetSettingsScreen(
+                                        currentIntervalHours = screenTimeResetHours,
+                                        onSaveInterval = { hours ->
+                                            userPrefs.setResetSchedule(hours)
+                                            com.example.service.ScreenTimeManager.setResetIntervalHours(this@MainActivity, hours)
+                                        },
+                                        onManualResetAll = {
+                                            app.applicationScope.launch {
+                                                com.example.service.ScreenTimeManager.resetScreenTimeNow(this@MainActivity)
                                                 repository.resetAllAppTimers()
                                                 repository.resetAllWebsiteTimers()
                                             }
+                                        },
+                                        onBack = { currentScreen = previousScreen }
+                                    )
+
+                                    Screen.STYLING -> StylingScreen(
+                                        currentTextColorHex = textColorHex,
+                                        currentIslandSize = islandSize,
+                                        currentIslandOpacity = islandOpacity,
+                                        currentPosXRatio = islandPosX,
+                                        currentPosYRatio = islandPosY,
+                                        onSaveTextColorHex = { hex ->
+                                            userPrefs.setTextColorHex(hex)
+                                        },
+                                        onSaveIslandSettings = { size, opacity, rx, ry ->
+                                            userPrefs.setFloatingIslandSettings(size, opacity, rx, ry)
+                                        },
+                                        onBack = { currentScreen = previousScreen }
+                                    )
+
+                                    Screen.TRUST_UNLOCK -> TrustUnlockScreen(
+                                        correctTrustPassword = userPrefs.getTrustPassword(),
+                                        targetAppName = targetUnlockAppName,
+                                        targetPackageName = targetUnlockAppPackage,
+                                        onUnlockConfirmed = {
+                                            com.example.service.StreakManager.markViolation(this@MainActivity)
+                                            val pkgToUnlock = targetUnlockAppPackage
+                                            if (!pkgToUnlock.isNullOrBlank()) {
+                                                com.example.service.AppBlockEnforcer.clearDepletedForPackage(pkgToUnlock)
+                                            } else {
+                                                com.example.service.AppBlockEnforcer.clearAllDepletedForToday()
+                                            }
+                                            app.applicationScope.launch {
+                                                if (!pkgToUnlock.isNullOrBlank()) {
+                                                    repository.resetAppTimer(pkgToUnlock)
+                                                } else {
+                                                    userPrefs.resetSharedTimer()
+                                                    repository.resetAllAppTimers()
+                                                    repository.resetAllWebsiteTimers()
+                                                }
+                                            }
+                                        },
+                                        onBack = {
+                                            targetUnlockAppPackage = null
+                                            targetUnlockAppName = null
+                                            currentScreen = Screen.DASHBOARD
                                         }
-                                    },
-                                    onBack = {
-                                        targetUnlockAppPackage = null
-                                        targetUnlockAppName = null
-                                        currentScreen = Screen.DASHBOARD
-                                    }
-                                )
+                                    )
 
 
-                                Screen.PERMISSIONS -> PermissionsScreen(
-                                    onBack = { currentScreen = previousScreen }
-                                )
+                                    Screen.PERMISSIONS -> PermissionsScreen(
+                                        onBack = { currentScreen = previousScreen }
+                                    )
 
-                                Screen.STATISTICS -> StatisticsScreen(
-                                    limitedApps = restrictedApps,
-                                    websites = restrictedWebsites,
-                                    onBack = { currentScreen = Screen.DASHBOARD }
-                                )
+                                    Screen.STATISTICS -> StatisticsScreen(
+                                        limitedApps = restrictedApps,
+                                        websites = restrictedWebsites,
+                                        onBack = { currentScreen = Screen.DASHBOARD }
+                                    )
 
-                                Screen.FOCUS_TIME -> FocusTimeScreen(
-                                    initialTargetPackage = targetAppRoutinePackage,
-                                    initialTargetAppName = targetAppRoutineName,
-                                    onClearTargetApp = {
-                                        targetAppRoutinePackage = null
-                                        targetAppRoutineName = null
-                                    },
-                                    onBack = { currentScreen = Screen.DASHBOARD }
-                                )
+                                    Screen.FOCUS_TIME -> FocusTimeScreen(
+                                        initialTargetPackage = targetAppRoutinePackage,
+                                        initialTargetAppName = targetAppRoutineName,
+                                        onClearTargetApp = {
+                                            targetAppRoutinePackage = null
+                                            targetAppRoutineName = null
+                                        },
+                                        onBack = { currentScreen = Screen.DASHBOARD }
+                                    )
 
-                                Screen.FRIENDS_PANEL -> FriendsPanelScreen(
-                                    onBack = { currentScreen = Screen.DASHBOARD }
-                                )
+                                    Screen.FRIENDS_PANEL -> FriendsPanelScreen(
+                                        onBack = { currentScreen = Screen.DASHBOARD }
+                                    )
 
-                                Screen.SETTINGS -> SettingsScreen(
-                                    currentThemeMode = themeMode,
-                                    hapticFeedbackEnabled = hapticFeedback,
-                                    streakRemindersEnabled = streakReminders,
-                                    preLimitAlertsEnabled = preLimitAlerts,
-                                    mindfulDelayEnabled = mindfulDelay,
-                                    userName = userName,
-                                    currentPassword = { userPrefs.getTrustPassword() },
-                                    onSaveThemeMode = { mode -> userPrefs.setThemeMode(mode) },
-                                    onSaveHapticFeedback = { enabled -> userPrefs.setHapticFeedback(enabled) },
-                                    onSaveStreakReminders = { enabled -> userPrefs.setStreakReminders(enabled) },
-                                    onSavePreLimitAlerts = { enabled -> userPrefs.setPreLimitAlerts(enabled) },
-                                    onSaveMindfulDelay = { enabled -> userPrefs.setMindfulDelay(enabled) },
-                                    onUpdateUserName = { newName -> userPrefs.updateUserName(newName) },
-                                    onUpdatePassword = { newPass -> userPrefs.updatePassword(newPass) },
-                                    onResetToDefaults = { userPrefs.resetAllSettingsToDefault() },
-                                    onNavigateToStyling = {
-                                        previousScreen = Screen.SETTINGS
-                                        currentScreen = Screen.STYLING
-                                    },
-                                    onNavigateToResetSettings = {
-                                        previousScreen = Screen.SETTINGS
-                                        currentScreen = Screen.RESET_SETTINGS
-                                    },
-                                    onNavigateToPermissions = {
-                                        previousScreen = Screen.SETTINGS
-                                        currentScreen = Screen.PERMISSIONS
-                                    },
-                                    onBack = { currentScreen = Screen.DASHBOARD }
-                                )
+                                    Screen.SETTINGS -> SettingsScreen(
+                                        currentThemeMode = themeMode,
+                                        hapticFeedbackEnabled = hapticFeedback,
+                                        streakRemindersEnabled = streakReminders,
+                                        preLimitAlertsEnabled = preLimitAlerts,
+                                        mindfulDelayEnabled = mindfulDelay,
+                                        userName = userName,
+                                        currentPassword = { userPrefs.getTrustPassword() },
+                                        onSaveThemeMode = { mode -> userPrefs.setThemeMode(mode) },
+                                        onSaveHapticFeedback = { enabled -> userPrefs.setHapticFeedback(enabled) },
+                                        onSaveStreakReminders = { enabled -> userPrefs.setStreakReminders(enabled) },
+                                        onSavePreLimitAlerts = { enabled -> userPrefs.setPreLimitAlerts(enabled) },
+                                        onSaveMindfulDelay = { enabled -> userPrefs.setMindfulDelay(enabled) },
+                                        onUpdateUserName = { newName -> userPrefs.updateUserName(newName) },
+                                        onUpdatePassword = { newPass -> userPrefs.updatePassword(newPass) },
+                                        onResetToDefaults = { userPrefs.resetAllSettingsToDefault() },
+                                        onNavigateToStyling = {
+                                            previousScreen = Screen.SETTINGS
+                                            currentScreen = Screen.STYLING
+                                        },
+                                        onNavigateToResetSettings = {
+                                            previousScreen = Screen.SETTINGS
+                                            currentScreen = Screen.RESET_SETTINGS
+                                        },
+                                        onNavigateToPermissions = {
+                                            previousScreen = Screen.SETTINGS
+                                            currentScreen = Screen.PERMISSIONS
+                                        },
+                                        onBack = { currentScreen = Screen.DASHBOARD }
+                                    )
+                                }
+
                             }
 
                             // Bottom Navigation Dock across the entire app
                             if (currentScreen != Screen.TRUST_UNLOCK) {
                                 AppBottomDock(
                                     currentScreen = currentScreen,
-                                    accentColor = customAccentColor,
+                                    accentColor = MaterialTheme.colorScheme.primary,
                                     onNavigate = { screen -> currentScreen = screen },
                                     modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .navigationBarsPadding()
-                                        .padding(bottom = 10.dp)
+                                        .align(Alignment.CenterHorizontally)
+                                        .padding(horizontal = com.example.ui.theme.LockInDesign.dockInset, vertical = com.example.ui.theme.LockInDesign.dockInset)
                                 )
+                            }
+
                             }
 
                             // Dica de primeira visita em cada área ainda não explorada
@@ -517,6 +528,11 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         com.example.service.FloatingIslandService.setLockInInForeground(false)
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) com.example.service.FloatingIslandService.setLockInInForeground(false)
+        super.onDestroy()
     }
 }
 

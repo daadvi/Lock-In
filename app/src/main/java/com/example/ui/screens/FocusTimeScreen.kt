@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.DotFontFamily
+
 import com.example.ui.theme.BlockyFontFamily
 
 import android.content.Context
@@ -12,6 +14,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +42,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Block
@@ -100,7 +107,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.example.ui.components.AppIconImage
 import com.example.ui.components.CmfTimePickerDialog
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.components.cmfTextFieldColors
 
@@ -113,6 +119,7 @@ data class SelectableApp(
     val isGame: Boolean
 )
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun FocusTimeScreen(
     initialTargetPackage: String? = null,
@@ -228,17 +235,16 @@ fun FocusTimeScreen(
     }
 
     val isDark = LocalIsDarkTheme.current
-    val textColor = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
-    val tabBg = if (isDark) Color(0xFF1B1B22) else MaterialTheme.colorScheme.surfaceVariant
-    val activeTabBg = if (isDark) Color(0xFF262630) else MaterialTheme.colorScheme.surface
-    val activeTabTextColor = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val tabBg = MaterialTheme.colorScheme.surfaceVariant
+    val activeTabBg = accentColor
+    val activeTabTextColor = MaterialTheme.colorScheme.onPrimary
 
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize(), spacingDp = 22f)
 
             Column(
                 modifier = Modifier
@@ -266,12 +272,10 @@ fun FocusTimeScreen(
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "FOCUS TIME",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Black,
+                        text = "Foco e rotinas",
+                        style = MaterialTheme.typography.headlineSmall,
                         fontFamily = BlockyFontFamily,
-                        color = textColor,
-                        letterSpacing = 1.sp
+                        color = textColor
                     )
                 }
 
@@ -279,22 +283,24 @@ fun FocusTimeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(tabBg)
+                        .selectableGroup()
                         .padding(4.dp)
                 ) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(if (selectedTab == 0) activeTabBg else Color.Transparent)
-                            .clickable { selectedTab = 0 }
+                            .selectable(selectedTab == 0, role = Role.Tab) { selectedTab = 0 }
+                            .heightIn(min = 48.dp)
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "BLOQUEAR AGORA",
-                            fontSize = 11.sp,
+                            text = "Foco agora",
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = if (selectedTab == 0) activeTabTextColor else MaterialTheme.colorScheme.onSurfaceVariant
@@ -304,15 +310,16 @@ fun FocusTimeScreen(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(if (selectedTab == 1) activeTabBg else Color.Transparent)
-                            .clickable { selectedTab = 1 }
+                            .selectable(selectedTab == 1, role = Role.Tab) { selectedTab = 1 }
+                            .heightIn(min = 48.dp)
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "ROTINAS",
-                            fontSize = 11.sp,
+                            text = "Rotinas",
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = if (selectedTab == 1) activeTabTextColor else MaterialTheme.colorScheme.onSurfaceVariant
@@ -329,74 +336,34 @@ fun FocusTimeScreen(
                         modifier = Modifier.fillMaxSize().testTag("focus_content"),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // Unbreakable Warning Notice
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isDark) Color(0xFF2C1712) else Color(0xFFFFF0ED))
-                                    .testTag("focus_warning_card")
-                                    .border(1.5.dp, Color(0xFFFF4400), RoundedCornerShape(12.dp))
-                                    .padding(14.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.Top) {
-                                    Icon(
-                                        imageVector = Icons.Default.Warning,
-                                        contentDescription = null,
-                                        tint = Color(0xFFFF4400),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
-                                        Text(
-                                            text = "BLOQUEIO DURANTE O FOCO",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Black,
-                                            fontFamily = BlockyFontFamily,
-                                            color = Color(0xFFFF4400),
-                                            letterSpacing = 0.5.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(3.dp))
-                                        Text(
-                                            text = "Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Você pode escolher até 3 apps; telefone e apps financeiros conhecidos também permanecem acessíveis. Alguns bancos exigem pausar a acessibilidade em Ajustes.",
-                                            fontSize = 11.sp,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            lineHeight = 16.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
                         // Duration Selector & Presets
                         item {
                             NothingCard(
-                                title = "DURAÇÃO DO BLOQUEIO",
-                                badge = if (durationMinutes == 1) "1 MINUTO" else "$durationMinutes MINUTOS"
+                                title = "Duração da sessão"
                             ) {
                                 Column(modifier = Modifier.fillMaxWidth()) {
-                                    Row(
+                                    Column(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         Text(
                                             text = formatMinutesToReadable(durationMinutes),
-                                            fontSize = 38.sp,
-                                            fontWeight = FontWeight.Black,
+                                            fontSize = 56.sp,
+                                            fontWeight = FontWeight.Bold,
                                             fontFamily = BlockyFontFamily,
                                             color = accentColor,
-                                            letterSpacing = 1.5.sp
+                                            letterSpacing = 0.sp
                                         )
 
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             // Custom Time Button
                                             Box(
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .heightIn(min = 48.dp)
+                                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .clickable { showCustomDurationDialog = true }
                                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                                 contentAlignment = Alignment.Center
@@ -421,9 +388,10 @@ fun FocusTimeScreen(
                                             // Save as Preset Button
                                             Box(
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .heightIn(min = 48.dp)
+                                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                     .clickable { showSavePresetDialog = true }
                                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                                 contentAlignment = Alignment.Center
@@ -450,7 +418,7 @@ fun FocusTimeScreen(
                                     Spacer(modifier = Modifier.height(14.dp))
 
                                     Text(
-                                        text = "PRESETS DE TEMPO",
+                                        text = "Durações rápidas",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = BlockyFontFamily,
@@ -473,12 +441,12 @@ fun FocusTimeScreen(
                                                     Box(
                                                         modifier = Modifier
                                                             .weight(1f)
-                                                            .clip(RoundedCornerShape(8.dp))
+                                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                             .background(if (isSel) accentColor else MaterialTheme.colorScheme.surfaceVariant)
                                                             .border(
                                                                 width = 1.dp,
                                                                 color = if (isSel) accentColor else MaterialTheme.colorScheme.outline,
-                                                                shape = RoundedCornerShape(8.dp)
+                                                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                                                             )
                                                             .clickable { durationMinutes = preset.minutes }
                                                             .padding(vertical = 8.dp, horizontal = 4.dp),
@@ -493,14 +461,14 @@ fun FocusTimeScreen(
                                                                 fontSize = 11.sp,
                                                                 fontWeight = FontWeight.Bold,
                                                                 fontFamily = BlockyFontFamily,
-                                                                color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface
+                                                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                                             )
                                                             if (!preset.isDefault) {
                                                                 Spacer(modifier = Modifier.width(4.dp))
                                                                 Icon(
                                                                     imageVector = Icons.Default.Close,
                                                                     contentDescription = "Excluir preset",
-                                                                    tint = if (isSel) Color.White.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    tint = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                                     modifier = Modifier
                                                                         .size(12.dp)
                                                                         .clickable {
@@ -532,7 +500,7 @@ fun FocusTimeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     durationMinutes = (durationMinutes - 15).coerceAtLeast(1)
@@ -546,7 +514,7 @@ fun FocusTimeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     durationMinutes = (durationMinutes + 15).coerceAtMost(1440)
@@ -560,7 +528,7 @@ fun FocusTimeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     durationMinutes = (durationMinutes + 30).coerceAtMost(1440)
@@ -574,7 +542,7 @@ fun FocusTimeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     durationMinutes = (durationMinutes + 60).coerceAtMost(1440)
@@ -589,12 +557,52 @@ fun FocusTimeScreen(
                             }
                         }
 
+                        // Unbreakable Warning Notice
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .testTag("focus_warning_card")
+                                    .border(1.dp, Color.Transparent, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                    .padding(14.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.Top) {
+                                    Icon(
+                                        imageVector = Icons.Default.Info,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column {
+                                        Text(
+                                            text = "Durante o foco",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFamily = BlockyFontFamily,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            letterSpacing = 0.sp
+                                        )
+                                        Spacer(modifier = Modifier.height(3.dp))
+                                        Text(
+                                            text = "Apps fora da lista de exceções ficam bloqueados até a sessão terminar. Você pode escolher até 3 apps; telefone e apps financeiros conhecidos também permanecem acessíveis. A pausa dos apps financeiros reconhecidos é automática.",
+                                            fontSize = 13.sp,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            lineHeight = 20.sp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
                         // Allowed Apps Selector Card
                         item {
                             NothingCard(
                                 modifier = Modifier.testTag("focus_allowed_apps_card"),
-                                title = "APPS LIBERADOS NO BLOQUEIO (MÁX 3)",
-                                badge = "${directAllowedApps.size}/3 LIBERADOS"
+                                title = "Apps permitidos",
+                                badge = "${directAllowedApps.size}/3"
                             ) {
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     Text(
@@ -610,13 +618,13 @@ fun FocusTimeScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .padding(horizontal = 10.dp, vertical = 8.dp)
                                     ) {
                                         Text(
-                                            text = "📞 NOTA: O app de Telefone NÃO pode e não precisa ser selecionado aqui, pois ele já possui um botão permanente preto e branco fixo na tela de bloqueio.",
+                                            text = "O telefone de emergência já fica disponível na tela de bloqueio.",
                                             fontSize = 10.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             lineHeight = 14.sp
@@ -636,12 +644,12 @@ fun FocusTimeScreen(
                                     ) {
                                         Column {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text(text = "💡", fontSize = 14.sp)
+                                                Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
-                                                    text = "INDICAÇÃO DE APPS REALMENTE ÚTEIS:",
+                                                    text = "Sugestões de apps",
                                                     fontSize = 11.sp,
-                                                    fontWeight = FontWeight.Black,
+                                                    fontWeight = FontWeight.Bold,
                                                     fontFamily = BlockyFontFamily,
                                                     color = accentColor
                                                 )
@@ -676,9 +684,9 @@ fun FocusTimeScreen(
                                                         Row(
                                                             modifier = Modifier
                                                                 .fillMaxWidth()
-                                                                .clip(RoundedCornerShape(8.dp))
+                                                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                                 .background(MaterialTheme.colorScheme.surface)
-                                                                .border(1.dp, if (isAlreadyAdded) Color(0xFF00C853) else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                                                .border(1.dp, if (isAlreadyAdded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                                                             horizontalArrangement = Arrangement.SpaceBetween,
                                                             verticalAlignment = Alignment.CenterVertically
@@ -694,9 +702,9 @@ fun FocusTimeScreen(
 
                                                             if (isAlreadyAdded) {
                                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                                    Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = Color(0xFF00C853), modifier = Modifier.size(14.dp))
+                                                                    Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                                                                     Spacer(modifier = Modifier.width(3.dp))
-                                                                    Text(text = "LIBERADO", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color(0xFF00C853))
+                                                                    Text(text = "Liberado", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                                                 }
                                                             } else {
                                                                 Box(
@@ -714,7 +722,7 @@ fun FocusTimeScreen(
                                                                         }
                                                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                                                 ) {
-                                                                    Text(text = "+ LIBERAR", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color.White)
+                                                                    Text(text = "+ Liberar", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                                                                 }
                                                             }
                                                         }
@@ -827,7 +835,7 @@ fun FocusTimeScreen(
                                     containerColor = if (LocalIsDarkTheme.current) MaterialTheme.colorScheme.surfaceVariant else Color.Black,
                                     contentColor = Color.White
                                 ),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
@@ -837,17 +845,17 @@ fun FocusTimeScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "BLOQUEAR DISPOSITIVO AGORA",
+                                        text = "Bloquear dispositivo agora",
                                         fontSize = 13.sp,
-                                        fontWeight = FontWeight.Black,
+                                        fontWeight = FontWeight.Bold,
                                         fontFamily = BlockyFontFamily,
-                                        letterSpacing = 1.sp
+                                        letterSpacing = 0.sp
                                     )
                                 }
                             }
                         }
 
-                        item { Spacer(modifier = Modifier.height(90.dp)) }
+                        item { Spacer(modifier = Modifier.height(16.dp)) }
                     }
                 } else {
                     // --- TAB 2: ROTINAS DE BLOQUEIO SEPARADAS POR APPS (FOTO 1 & REQUISITO 1) ---
@@ -885,9 +893,9 @@ fun FocusTimeScreen(
                                     onClick = { showRoutineTypeChoiceDialog = true },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = accentColor,
-                                        contentColor = Color.White
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                     modifier = Modifier.testTag("add_routine_button")
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -908,8 +916,8 @@ fun FocusTimeScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
-                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .padding(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -943,9 +951,9 @@ fun FocusTimeScreen(
                                             onClick = { showRoutineTypeChoiceDialog = true },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = accentColor,
-                                                contentColor = Color.White
+                                                contentColor = MaterialTheme.colorScheme.onPrimary
                                             ),
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                             modifier = Modifier.testTag("empty_state_add_routine_button")
                                         ) {
                                             Text("+ Criar Nova Rotina de Bloqueio", fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -967,9 +975,9 @@ fun FocusTimeScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
+                                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .background(MaterialTheme.colorScheme.surface)
-                                        .border(1.dp, if (isExpanded) accentColor.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                                        .border(1.dp, if (isExpanded) accentColor.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .padding(14.dp)
                                 ) {
                                     // App Header Card - Clicking expands/collapses routines
@@ -999,7 +1007,7 @@ fun FocusTimeScreen(
                                                 Text(
                                                     text = appName,
                                                     fontSize = 14.sp,
-                                                    fontWeight = FontWeight.Black,
+                                                    fontWeight = FontWeight.Bold,
                                                     fontFamily = BlockyFontFamily,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
@@ -1115,9 +1123,9 @@ fun FocusTimeScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
+                                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .background(MaterialTheme.colorScheme.surface)
-                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .padding(14.dp)
                                 ) {
                                     Row(
@@ -1141,7 +1149,7 @@ fun FocusTimeScreen(
                                                 Text(
                                                     text = "Bloqueio Geral do Dispositivo",
                                                     fontSize = 14.sp,
-                                                    fontWeight = FontWeight.Black,
+                                                    fontWeight = FontWeight.Bold,
                                                     fontFamily = BlockyFontFamily,
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
@@ -1223,7 +1231,7 @@ fun FocusTimeScreen(
                             }
                         }
 
-                        item { Spacer(modifier = Modifier.height(90.dp)) }
+                        item { Spacer(modifier = Modifier.height(16.dp)) }
                     }
                 }
             }
@@ -1266,7 +1274,7 @@ fun FocusTimeScreen(
                 title = {
                     Text(
                         text = "TIPO DE ROTINA",
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         fontSize = 14.sp
                     )
@@ -1401,8 +1409,8 @@ fun FocusTimeScreen(
                 onDismissRequest = { showConfirmStartDialog = false },
                 title = {
                     Text(
-                        text = "CONFIRMAR FOCUS TIME",
-                        fontWeight = FontWeight.Black,
+                        text = "CONFIRMAR FOCO",
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         fontSize = 14.sp
                     )
@@ -1427,7 +1435,7 @@ fun FocusTimeScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = if (LocalIsDarkTheme.current) MaterialTheme.colorScheme.surfaceVariant else Color.Black)
                     ) {
-                        Text("Sim, Bloquear", fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Sim, Bloquear", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
                 dismissButton = {
@@ -1440,13 +1448,14 @@ fun FocusTimeScreen(
 
         // Custom Duration Dialog (Permite colocar o tempo livremente com o relógio Nothing CMF)
         if (showCustomDurationDialog) {
-            val initialH = (durationMinutes / 60).coerceIn(0, 23)
+            val initialH = (durationMinutes / 60).coerceIn(0, 24)
             val initialM = (durationMinutes % 60).coerceIn(0, 59)
 
             CmfTimePickerDialog(
                 initialHour = initialH,
                 initialMinute = initialM,
                 title = "DEFINIR TEMPO DE BLOQUEIO",
+                isDuration = true,
                 accentColor = accentColor,
                 onConfirm = { h, m ->
                     val total = (h * 60 + m).coerceIn(1, 1440)
@@ -1470,7 +1479,7 @@ fun FocusTimeScreen(
                 title = {
                     Text(
                         text = "CRIAR PRESET",
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1511,7 +1520,7 @@ fun FocusTimeScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                     ) {
-                        Text("Salvar Preset", fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Salvar Preset", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
                 dismissButton = {
@@ -1587,9 +1596,9 @@ fun AppRoutineDetailCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
             .padding(14.dp)
     ) {
         Row(
@@ -1615,7 +1624,7 @@ fun AppRoutineDetailCard(
                         Text(
                             text = durationText,
                             fontSize = 9.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
                         )
@@ -1634,7 +1643,7 @@ fun AppRoutineDetailCard(
                 checked = routine.isEnabled,
                 onCheckedChange = onToggleEnabled,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                     checkedTrackColor = accentColor
                 )
             )
@@ -1649,9 +1658,9 @@ fun AppRoutineDetailCard(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .clickable { onEditTime(true) }
                     .padding(vertical = 8.dp, horizontal = 10.dp)
             ) {
@@ -1660,7 +1669,7 @@ fun AppRoutineDetailCard(
                     Text(
                         text = String.format("%02d:%02d", routine.startHour, routine.startMinute),
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -1670,9 +1679,9 @@ fun AppRoutineDetailCard(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .clickable { onEditTime(false) }
                     .padding(vertical = 8.dp, horizontal = 10.dp)
             ) {
@@ -1681,7 +1690,7 @@ fun AppRoutineDetailCard(
                     Text(
                         text = String.format("%02d:%02d", routine.endHour, routine.endMinute),
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -1772,7 +1781,7 @@ fun RoutineWeekdayElevator(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .clickable { onToggleDay(dayNumber) }
                     .padding(vertical = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -1781,7 +1790,7 @@ fun RoutineWeekdayElevator(
                 Text(
                     text = letter,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = if (isActive) accentColor else Color.Gray
                 )
@@ -1793,7 +1802,7 @@ fun RoutineWeekdayElevator(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(92.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(3.dp)
                 ) {
@@ -1858,7 +1867,7 @@ fun RoutineTimelineRuler(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(28.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -1975,16 +1984,16 @@ fun AppExceptionPickerDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(18.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = if (forBlocking) "SELECIONAR APPS PARA BLOQUEIO" else "SELECIONAR APP DE EXCEÇÃO",
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -2071,7 +2080,7 @@ fun AppExceptionPickerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                 .background(if (excludedGame) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable {
                                     if (excludedGame) {
@@ -2153,8 +2162,8 @@ fun AppExceptionPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("multi_app_picker_confirm"),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White),
-                        shape = RoundedCornerShape(8.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {
                         Text(
                             "CONTINUAR COM ${multiSelected.size} APP(S)",
@@ -2169,7 +2178,7 @@ fun AppExceptionPickerDialog(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                 ) {
                     Text(if (forBlocking) "Cancelar" else "Fechar", fontSize = 12.sp)
                 }
@@ -2209,9 +2218,9 @@ fun CreateRoutineDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(18.dp)
         ) {
             Column(
@@ -2226,7 +2235,7 @@ fun CreateRoutineDialog(
                     else -> "NOVA ROTINA DE BLOQUEIO"
                 },
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = BlockyFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -2289,7 +2298,7 @@ if (targetPackages.isNotEmpty()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                             .clickable { isPickingStartTime = true }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -2304,7 +2313,7 @@ if (targetPackages.isNotEmpty()) {
                         Text(
                             text = String.format("%02d:%02d", startHour, startMinute),
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
                         )
@@ -2328,7 +2337,7 @@ if (targetPackages.isNotEmpty()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                             .clickable { isPickingEndTime = true }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -2343,7 +2352,7 @@ if (targetPackages.isNotEmpty()) {
                         Text(
                             text = String.format("%02d:%02d", endHour, endMinute),
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor
                         )
@@ -2422,7 +2431,7 @@ if (targetPackages.isNotEmpty()) {
                                     .clickable { showAppPicker = true }
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
-                                Text("+ Add (${selectedAllowed.size}/3)", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("+ Adicionar (${selectedAllowed.size}/3)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                             }
                         }
                     }
@@ -2458,7 +2467,7 @@ if (targetPackages.isNotEmpty()) {
                             onSave(routine)
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
                         Text("Salvar")
                     }

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -388,9 +389,9 @@ fun EmergencyUnlockScreen(
                 ) {
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(Color(0xFF1F1F24))
-                            .border(1.dp, Color(0xFF33333D), RoundedCornerShape(20.dp))
+                            .border(1.dp, Color(0xFF33333D), RoundedCornerShape(8.dp))
                             .padding(horizontal = 14.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -424,9 +425,9 @@ fun EmergencyUnlockScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(Color(0xFF2A0F0F))
-                        .border(1.5.dp, Color(0xFFE53935), RoundedCornerShape(16.dp))
+                        .border(1.5.dp, Color(0xFFE53935), RoundedCornerShape(8.dp))
                         .padding(16.dp)
                 ) {
                     Column {
@@ -464,9 +465,9 @@ fun EmergencyUnlockScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(Color(0xFF141417))
-                        .border(1.dp, Color(0xFF26262E), RoundedCornerShape(16.dp))
+                        .border(1.dp, Color(0xFF26262E), RoundedCornerShape(8.dp))
                         .padding(16.dp)
                 ) {
                     Column {
@@ -628,9 +629,9 @@ fun EmergencyUnlockScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(Color(0xFF141417))
-                        .border(1.dp, Color(0xFF26262E), RoundedCornerShape(16.dp))
+                        .border(1.dp, Color(0xFF26262E), RoundedCornerShape(8.dp))
                         .padding(16.dp)
                 ) {
                     Column {

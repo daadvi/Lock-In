@@ -19,6 +19,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +62,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +77,9 @@ import com.example.ui.components.EmergencyUnlockScreen
 import com.example.ui.components.LockInBranding
 import com.example.ui.components.SlideUpEmergencyButton
 import com.example.ui.theme.BlockyFontFamily
+import com.example.ui.theme.LockInTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.graphics.toColorInt
 import kotlinx.coroutines.delay
 
 class FocusLockActivity : ComponentActivity() {
@@ -96,11 +106,13 @@ class FocusLockActivity : ComponentActivity() {
         }
 
         setContent {
-            FocusLockScreen(
-                onFinishSession = {
-                    finish()
-                }
-            )
+            val prefs = LockInApplication.instance.userPreferences
+            val theme by prefs.themeMode.collectAsStateWithLifecycle()
+            val hex by prefs.textColorHex.collectAsStateWithLifecycle()
+            val accent = remember(hex) { runCatching { Color(hex.toColorInt()) }.getOrDefault(com.example.ui.theme.CmfDefaultOrange) }
+            LockInTheme(customTextColor = accent, themeMode = theme) {
+                FocusLockScreen(onFinishSession = { finish() })
+            }
         }
     }
 
@@ -170,7 +182,7 @@ fun FocusLockScreen(
     var remainingSec by remember { mutableLongStateOf(FocusTimeManager.getRemainingSeconds(context)) }
     val totalMinutes = remember { FocusTimeManager.getTotalFocusMinutes(context) }
     val endTimeStr = remember { FocusTimeManager.getEndTimeFormatted(context) }
-    val routineName = remember { FocusTimeManager.getActiveRoutineName(context) ?: "Focus Time" }
+    val routineName = remember { FocusTimeManager.getActiveRoutineName(context) }
     val allowedPackages = remember {
         FocusTimeManager.getAllowedPackages(context)
             .filterNot { PhoneAppHelper.isPhoneDialerApp(context, it) }
@@ -203,7 +215,7 @@ fun FocusLockScreen(
                     "com.android.mms",
                     "com.google.android.gm",
                     "com.google.android.apps.maps"
-                )
+                ).filter { it in allowedPackages }
                 for (cand in candidatePkgs) {
                     if (items.size >= 3) break
                     if (PhoneAppHelper.isPhoneDialerApp(context, cand)) continue
@@ -222,10 +234,6 @@ fun FocusLockScreen(
         }
         allowedAppItems.clear()
         allowedAppItems.addAll(loaded)
-        val loadedPkgs = loaded.map { it.packageName }.filter { it.isNotBlank() }
-        if (loadedPkgs.isNotEmpty()) {
-            FocusTimeManager.setEmergencyAllowedPackages(context, loadedPkgs)
-        }
     }
 
     // Live countdown ticker
@@ -253,11 +261,12 @@ fun FocusLockScreen(
 
     // Pure Dark Palette matching user's uploaded reference image
     // Minimalist Dark Bento Palette
-    val darkBackground = Color(0xFF000000)
-    val cardBackground = Color(0xFF131315)
-    val cardBorder = Color(0xFF222226)
-    val textWhite = Color(0xFFFFFFFF)
-    val textMuted = Color(0xFF7E7E88)
+    val colors = MaterialTheme.colorScheme
+    val darkBackground = colors.background
+    val cardBackground = colors.surface
+    val cardBorder = colors.outlineVariant
+    val textWhite = colors.onSurface
+    val textMuted = colors.onSurfaceVariant
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -271,7 +280,7 @@ fun FocusLockScreen(
                 .padding(horizontal = 20.dp, vertical = 18.dp)
         ) {
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -286,7 +295,7 @@ fun FocusLockScreen(
                         iconSize = 18.dp,
                         textSize = 15.sp,
                         textColor = textWhite,
-                        iconTint = Color(0xFFFF5500)
+                        iconTint = colors.primary
                     )
                 }
 
@@ -297,7 +306,7 @@ fun FocusLockScreen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     // Primary Centered Clock Card with Scheduled Finish Time Integrated
-                    Box(
+                    BoxWithConstraints(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(28.dp))
@@ -306,27 +315,32 @@ fun FocusLockScreen(
                             .padding(vertical = 32.dp, horizontal = 20.dp),
                         contentAlignment = Alignment.Center
                     ) {
+                        val maxClockSize = with(LocalDensity.current) {
+                            (maxWidth / (primaryClockText.length * 0.67f)).toSp()
+                        }
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
                             Text(
                                 text = primaryClockText,
-                                fontSize = if (hours > 0) 54.sp else 68.sp,
+                                fontSize = maxClockSize.value.coerceAtMost(if (hours > 0) 54f else 68f).sp,
+                                style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                                maxLines = 1,
                                 fontWeight = FontWeight.Black,
                                 fontFamily = BlockyFontFamily,
                                 color = textWhite,
-                                letterSpacing = 3.sp,
+                                letterSpacing = 0.sp,
                                 modifier = Modifier.testTag("focus_lock_clock")
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "TEMPO RESTANTE",
-                                fontSize = 11.sp,
+                                text = routineName ?: "Tempo restante",
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
                                 color = textMuted,
-                                letterSpacing = 2.sp
+                                letterSpacing = 0.sp
                             )
 
                             Spacer(modifier = Modifier.height(18.dp))
@@ -337,25 +351,24 @@ fun FocusLockScreen(
                                 horizontalArrangement = Arrangement.Center,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFF1B1B1E))
-                                    .border(1.dp, Color(0xFF2B2B30), RoundedCornerShape(12.dp))
+                                    .background(colors.surfaceVariant)
                                     .padding(horizontal = 14.dp, vertical = 6.dp)
                             ) {
                                 Text(
-                                    text = "TÉRMINO: ",
-                                    fontSize = 10.sp,
+                                    text = "Termina às ",
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
                                     color = textMuted,
-                                    letterSpacing = 1.sp
+                                    letterSpacing = 0.sp
                                 )
                                 Text(
                                     text = endTimeStr,
-                                    fontSize = 13.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
                                     color = textWhite,
-                                    letterSpacing = 1.sp
+                                    letterSpacing = 0.sp
                                 )
                             }
                         }
@@ -389,6 +402,7 @@ fun FocusLockScreen(
                         if (allowedAppItems.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
+                                    .weight(1f, fill = false)
                                     .clip(RoundedCornerShape(32.dp))
                                     .background(cardBackground)
                                     .border(1.dp, cardBorder, RoundedCornerShape(32.dp))
@@ -402,10 +416,11 @@ fun FocusLockScreen(
                                     allowedAppItems.forEach { appItem ->
                                         Box(
                                             modifier = Modifier
-                                                .size(44.dp)
+                                                .size(48.dp)
                                                 .clip(CircleShape)
-                                                .background(Color(0xFF222228))
-                                                .clickable {
+                                                .background(colors.surfaceVariant)
+                                                .semantics { contentDescription = appItem.appName }
+                                                .clickable(role = Role.Button) {
                                                     launchAllowedApp(context, appItem.packageName)
                                                 },
                                             contentAlignment = Alignment.Center
@@ -413,7 +428,7 @@ fun FocusLockScreen(
                                             if (appItem.iconBitmap != null) {
                                                 Image(
                                                     bitmap = appItem.iconBitmap.asImageBitmap(),
-                                                    contentDescription = appItem.appName,
+                                                    contentDescription = null,
                                                     modifier = Modifier
                                                         .size(30.dp)
                                                         .clip(CircleShape)
@@ -421,7 +436,7 @@ fun FocusLockScreen(
                                             } else {
                                                 Text(
                                                     text = appItem.appName.firstOrNull()?.uppercase() ?: "A",
-                                                    color = Color.White,
+                                                    color = textWhite,
                                                     fontSize = 15.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     fontFamily = BlockyFontFamily
@@ -440,8 +455,8 @@ fun FocusLockScreen(
                             modifier = Modifier
                                 .size(50.dp)
                                 .clip(CircleShape)
-                                .background(Color.White)
-                                .clickable {
+                                .background(colors.secondary)
+                                .clickable(role = Role.Button) {
                                     launchDialer(context)
                                 },
                             contentAlignment = Alignment.Center
@@ -449,7 +464,7 @@ fun FocusLockScreen(
                             Icon(
                                 imageVector = Icons.Default.Call,
                                 contentDescription = "Telefone de Emergência",
-                                tint = Color.Black,
+                                tint = colors.onSecondary,
                                 modifier = Modifier.size(24.dp)
                             )
                         }

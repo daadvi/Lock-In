@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Looper
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import com.example.FocusLockActivity
 import com.example.LockInApplication
 import com.example.data.local.FocusRoutine
@@ -17,6 +18,15 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+
+// Robolectric 4.16.1 only shadows the no-argument root lookup.
+@Implements(android.accessibilityservice.AccessibilityService::class)
+class FocusAccessibilityServiceShadow : org.robolectric.shadows.ShadowAccessibilityService() {
+    @Implementation(minSdk = 33)
+    protected fun getRootInActiveWindow(prefetchFlags: Int): AccessibilityNodeInfo? = super.getRootInActiveWindow()
+}
 
 /**
  * Certifies that the focus lock screen (device block button and scheduled routines)
@@ -24,7 +34,7 @@ import org.robolectric.annotation.Config
  * only disappears when the real configured time has actually elapsed.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], shadows = [FocusAccessibilityServiceShadow::class])
 class FocusLockPersistenceTest {
     private val app get() = LockInApplication.instance
     private val prefs get() = app.getSharedPreferences("lock_in_focus_time_prefs", 0)
@@ -37,6 +47,7 @@ class FocusLockPersistenceTest {
         FocusTimeManager.stopFocusSession(app)
         FocusLockActivity.isLaunchingAllowedApp = false
         FocusLockActivity.lastAllowedLaunchEpoch = 0L
+        org.robolectric.util.ReflectionHelpers.setStaticField(LockInAccessibilityService::class.java, "foregroundPackage", null)
     }
 
     @After fun cleanup() {
@@ -44,6 +55,7 @@ class FocusLockPersistenceTest {
         services.clear()
         FocusTimeManager.setAllRoutines(app, emptyList())
         FocusLockActivity.isLaunchingAllowedApp = false
+        org.robolectric.util.ReflectionHelpers.setStaticField(LockInAccessibilityService::class.java, "foregroundPackage", null)
     }
 
     private fun drainStartedActivities(): List<Intent> {
@@ -55,6 +67,13 @@ class FocusLockPersistenceTest {
 
     private fun lockLaunches() = drainStartedActivities().filter {
         it.component?.className == FocusLockActivity::class.java.name
+    }
+
+    private fun setCurrentWindow(service: LockInAccessibilityService, pkg: String) {
+        val root = AccessibilityNodeInfo.obtain().apply { packageName = pkg }
+        AccessibilityNodeInfo::class.java.getDeclaredMethod("setSealed", Boolean::class.javaPrimitiveType)
+            .invoke(root, true)
+        shadowOf(service).setRootInActiveWindow(root)
     }
 
     private fun routineAlarms() = shadowOf(app.getSystemService(AlarmManager::class.java))
@@ -192,13 +211,67 @@ class FocusLockPersistenceTest {
         val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply {
             packageName = "com.google.android.apps.nexuslauncher"
         }
+        org.robolectric.util.ReflectionHelpers.setStaticField(LockInAccessibilityService::class.java, "foregroundPackage", event.packageName.toString())
+        setCurrentWindow(service, event.packageName.toString())
         service.processAccessibilityEvent(event)
         event.recycle()
         // O bounce é adiado (a lista de apps liberados pode abrir a partir do launcher);
         // a tela só volta quando o foreground continua no launcher após o atraso.
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        shadowOf(service.eventHandler.looper)
             .idleFor(700, java.util.concurrent.TimeUnit.MILLISECONDS)
         assertTrue(lockLaunches().isNotEmpty())
+    }
+
+    @Test
+    fun staleLauncherCheckDoesNotReopenLockAfterTheLockIsAlreadyVisible() {
+        val service = Robolectric.buildService(LockInAccessibilityService::class.java).create().get()
+            .also { services.add(it) }
+        FocusTimeManager.startFocusSession(app, 5, listOf("com.android.messaging"))
+        lockLaunches()
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply {
+            packageName = "com.google.android.apps.nexuslauncher"
+        }
+        org.robolectric.util.ReflectionHelpers.setStaticField(LockInAccessibilityService::class.java, "foregroundPackage", event.packageName.toString())
+        setCurrentWindow(service, event.packageName.toString())
+        service.processAccessibilityEvent(event)
+        event.recycle()
+        // The lock has replaced Home; its pending callback must not interrupt the next app launch.
+        setCurrentWindow(service, app.packageName)
+        shadowOf(service.eventHandler.looper).idleFor(700, java.util.concurrent.TimeUnit.MILLISECONDS)
+        assertTrue(lockLaunches().isEmpty())
+    }
+
+    @Test
+    fun repeatedHomeEventsScheduleOnlyOneLockReturn() {
+        val service = Robolectric.buildService(LockInAccessibilityService::class.java).create().get()
+            .also { services.add(it) }
+        FocusTimeManager.startFocusSession(app, 5, emptyList())
+        lockLaunches()
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply {
+            packageName = "com.google.android.apps.nexuslauncher"
+        }
+        org.robolectric.util.ReflectionHelpers.setStaticField(LockInAccessibilityService::class.java, "foregroundPackage", event.packageName.toString())
+        setCurrentWindow(service, event.packageName.toString())
+        repeat(3) { service.processAccessibilityEvent(event) }
+        event.recycle()
+        shadowOf(service.eventHandler.looper).idleFor(700, java.util.concurrent.TimeUnit.MILLISECONDS)
+        assertEquals(1, lockLaunches().size)
+    }
+
+    @Test
+    fun permissionPromptForAnAllowedAppIsNotTreatedAsABlockedApp() {
+        val service = Robolectric.buildService(LockInAccessibilityService::class.java).create().get()
+            .also { services.add(it) }
+        FocusTimeManager.startFocusSession(app, 5, listOf("com.android.contacts"))
+        lockLaunches()
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply {
+            packageName = "com.android.permissioncontroller"
+            className = "com.android.permissioncontroller.permission.ui.GrantPermissionsActivity"
+        }
+        org.robolectric.util.ReflectionHelpers.setStaticField(LockInAccessibilityService::class.java, "foregroundPackage", event.packageName.toString())
+        service.processAccessibilityEvent(event)
+        event.recycle()
+        assertTrue(lockLaunches().isEmpty())
     }
 
     @Test

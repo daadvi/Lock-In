@@ -67,9 +67,9 @@ fun FocusRankingPodiumCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.2.dp, cardBorder, RoundedCornerShape(18.dp))
+            .border(1.2.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(18.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -179,7 +179,7 @@ fun FocusRankingPodiumCard(
                                             text = positionLabel,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = medalColor
                                         )
                                     }
@@ -190,14 +190,14 @@ fun FocusRankingPodiumCard(
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = accentRed,
-                                            fontFamily = FontFamily.Monospace
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "⏱️ $respectTimeFormatted de respeito",
                                             fontSize = 10.sp,
                                             color = subtextColor,
-                                            fontFamily = FontFamily.Monospace
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily
                                         )
                                     }
                                 }
@@ -242,9 +242,9 @@ fun LiveActivityFeedCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(cardBg)
-            .border(1.2.dp, cardBorder, RoundedCornerShape(18.dp))
+            .border(1.2.dp, cardBorder, RoundedCornerShape(8.dp))
             .padding(18.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -360,7 +360,7 @@ fun LiveActivityFeedCard(
                                         text = tagLabel,
                                         fontSize = 8.sp,
                                         fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                                         color = Color.White
                                     )
                                 }

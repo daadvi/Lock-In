@@ -11,7 +11,9 @@ import androidx.activity.compose.BackHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,12 +46,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,14 +63,7 @@ import androidx.core.graphics.toColorInt
 import com.example.service.InstallationBlockerHelper
 import com.example.ui.components.LockInLogoIcon
 import com.example.ui.theme.BlockyFontFamily
-import com.example.ui.theme.CmfBorder
-import com.example.ui.theme.CmfDark
-import com.example.ui.theme.CmfMutedText
-import com.example.ui.theme.CmfWhite
 import com.example.ui.theme.LockInTheme
-import com.example.ui.theme.LocalIsDarkTheme
-import kotlinx.coroutines.delay
-import java.util.Calendar
 
 class BlockedActivity : ComponentActivity() {
 
@@ -219,7 +212,7 @@ class BlockedActivity : ComponentActivity() {
                     blockedReason = blockedReasonState.value,
                     isDepletedLimit = isDepletedLimitState.value,
                     isBlacklistRestricted = isBlacklistRestrictedState.value,
-                    accentColor = customColor,
+                    accentColor = MaterialTheme.colorScheme.primary,
                     onGoHome = goHomeAction,
                     onOpenLockIn = {
                         val lockInIntent = Intent(this, MainActivity::class.java).apply {
@@ -284,37 +277,6 @@ class BlockedActivity : ComponentActivity() {
     }
 }
 
-private fun calculateSecondsUntilReset(context: android.content.Context): Long {
-    return try {
-        if (com.example.service.ScreenTimeManager.isLockoutActive(context)) {
-            return com.example.service.ScreenTimeManager.getSecondsUntilReset()
-        }
-
-        val app = context.applicationContext as? LockInApplication ?: LockInApplication.instance
-        val prefs = app.userPreferences
-        val lastReset = prefs.getLastResetEpoch()
-        val intervalHours = prefs.resetIntervalHours.value
-        val intervalMillis = intervalHours * 3600_000L
-        val now = System.currentTimeMillis()
-
-        val nextResetEpoch = if (lastReset > 0L) {
-            lastReset + intervalMillis
-        } else {
-            val cal = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, 24)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }
-            cal.timeInMillis
-        }
-        val diffSec = (nextResetEpoch - now) / 1000L
-        diffSec.coerceAtLeast(0L)
-    } catch (_: Exception) {
-        3600L
-    }
-}
-
 @Composable
 fun BlockedScreen(
     blockedTarget: String,
@@ -333,13 +295,13 @@ fun BlockedScreen(
     }
 
     val context = LocalContext.current
-    val isDarkTheme = LocalIsDarkTheme.current
-    val screenBg = if (isDarkTheme) Color(0xFF101012) else CmfWhite
-    val cardBg = if (isDarkTheme) Color(0xFF18181B) else CmfWhite
-    val cardBorder = if (isDarkTheme) Color(0xFF27272A) else CmfBorder
-    val textColor = if (isDarkTheme) Color.White else CmfDark
-    val subtextColor = if (isDarkTheme) Color(0xFFA1A1AA) else CmfMutedText
-    val innerCardBg = if (isDarkTheme) Color(0xFF202024) else Color(0xFFF9F9F9)
+    val colors = MaterialTheme.colorScheme
+    val screenBg = colors.background
+    val cardBg = colors.surface
+    val cardBorder = colors.outlineVariant
+    val textColor = colors.onSurface
+    val subtextColor = colors.onSurfaceVariant
+    val innerCardBg = colors.surfaceVariant
 
     // User requirement:
     // If an app in the Play Store blacklist is installed or opened:
@@ -360,10 +322,11 @@ fun BlockedScreen(
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth(0.92f)
                         .widthIn(max = 440.dp)
+                        .fillMaxWidth(0.92f)
+                        .verticalScroll(rememberScrollState())
                         .background(cardBg, RoundedCornerShape(20.dp))
-                        .border(1.5.dp, Color(0xFFE53935).copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+                        .border(1.dp, colors.outlineVariant, RoundedCornerShape(20.dp))
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
@@ -371,14 +334,13 @@ fun BlockedScreen(
                     Box(
                         modifier = Modifier
                             .size(56.dp)
-                            .background(Color(0xFFE53935).copy(alpha = 0.15f), CircleShape)
-                            .border(1.dp, Color(0xFFE53935).copy(alpha = 0.4f), CircleShape),
+                            .background(colors.errorContainer, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Block,
-                            contentDescription = "Aplicativo Bloqueado",
-                            tint = Color(0xFFE53935),
+                            contentDescription = null,
+                            tint = colors.onErrorContainer,
                             modifier = Modifier.size(30.dp)
                         )
                     }
@@ -387,17 +349,14 @@ fun BlockedScreen(
 
                     Box(
                         modifier = Modifier
-                            .background(Color(0xFFE53935).copy(alpha = 0.12f), RoundedCornerShape(8.dp))
-                            .border(1.dp, Color(0xFFE53935).copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = "PLAY STORE • BLOQUEIO TOTAL",
-                            fontSize = 10.sp,
+                            text = "Bloqueio da Play Store",
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Black,
                             fontFamily = BlockyFontFamily,
-                            color = Color(0xFFE53935),
-                            letterSpacing = 1.sp
+                            color = colors.error
                         )
                     }
 
@@ -423,18 +382,18 @@ fun BlockedScreen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "Este aplicativo está na sua lista de bloqueio da Play Store e está totalmente bloqueado para ser usado.\n\nNão é possível entrar no aplicativo, não há opção de desbloqueio e não há função de senha ou frase de emergência.\n\nA única opção é desinstalar o aplicativo no botão abaixo.",
-                                fontSize = 13.sp,
+                                text = "Você incluiu este app na lista de bloqueio da Play Store. A regra impede abrir o app, mesmo com a senha ou a frase de emergência.",
+                                fontSize = 15.sp,
                                 color = subtextColor,
                                 textAlign = TextAlign.Center,
-                                lineHeight = 18.sp
+                                lineHeight = 21.sp
                             )
                             if (!prohibitedPackage.isNullOrBlank()) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = "Pacote: $prohibitedPackage",
                                     fontSize = 11.sp,
-                                    color = subtextColor.copy(alpha = 0.6f),
+                                    color = subtextColor,
                                     textAlign = TextAlign.Center,
                                     fontFamily = FontFamily.Monospace
                                 )
@@ -449,22 +408,22 @@ fun BlockedScreen(
                         onClick = { onUninstallApp(prohibitedPackage) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
+                            .heightIn(min = 52.dp)
                             .testTag("blocked_uninstall_button"),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE53935),
-                            contentColor = Color.White
+                            containerColor = colors.error,
+                            contentColor = colors.onError
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Desinstalar",
+                            contentDescription = null,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.size(8.dp))
                         Text(
-                            text = "DESINSTALAR APLICATIVO",
+                            text = "Desinstalar aplicativo",
                             fontWeight = FontWeight.Black,
                             fontSize = 14.sp,
                             letterSpacing = 0.5.sp
@@ -484,23 +443,23 @@ fun BlockedScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(46.dp)
+                                .heightIn(min = 48.dp)
                                 .testTag("blocked_open_friends_panel_button"),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF27272A),
-                                contentColor = Color.White
+                                containerColor = colors.secondaryContainer,
+                                contentColor = colors.onSecondaryContainer
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Groups,
-                                contentDescription = "Friends Panel",
+                                contentDescription = null,
                                 modifier = Modifier.size(18.dp),
-                                tint = Color(0xFFD71920)
+                                tint = colors.onSecondaryContainer
                             )
                             Spacer(modifier = Modifier.size(8.dp))
                             Text(
-                                text = "VER NO FRIENDS PANEL",
+                                text = "Abrir painel de amigos",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
@@ -513,7 +472,7 @@ fun BlockedScreen(
                         onClick = onGoHome,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(46.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("blocked_go_home_blacklist_button"),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -522,13 +481,13 @@ fun BlockedScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Home,
-                            contentDescription = "Início",
+                            contentDescription = null,
                             modifier = Modifier.size(18.dp),
                             tint = subtextColor
                         )
                         Spacer(modifier = Modifier.size(8.dp))
                         Text(
-                            text = "Voltar para a Tela Inicial",
+                            text = "Voltar à tela inicial",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
                             color = textColor
@@ -542,42 +501,6 @@ fun BlockedScreen(
     val randomQuote = remember {
         BlockedActivity.MOTIVATIONAL_PHRASES.random()
     }
-    val isScreenTimeLock = remember(blockedTarget) {
-        blockedTarget.contains("Tela", ignoreCase = true)
-    }
-    val isInstallationBlocked = remember(blockedTarget, prohibitedPackage, blockedReason) {
-        InstallationBlockerHelper.isInstallerPackage(prohibitedPackage) ||
-        !blockedReason.isNullOrBlank() ||
-        blockedTarget.contains("Play Store", ignoreCase = true) ||
-        blockedTarget.contains("Blacklist", ignoreCase = true) ||
-        blockedTarget.contains("Instalação", ignoreCase = true)
-    }
-
-    var secondsToReset by remember { mutableLongStateOf(calculateSecondsUntilReset(context)) }
-    var tickPulse by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            secondsToReset = calculateSecondsUntilReset(context)
-            tickPulse = !tickPulse
-            delay(1000L)
-        }
-    }
-
-    val hours = secondsToReset / 3600
-    val minutes = (secondsToReset % 3600) / 60
-    val seconds = secondsToReset % 60
-    val clockCountdownText = String.format("%02d:%02d:%02d", hours, minutes, seconds)
-
-    val quotes = BlockedActivity.MOTIVATIONAL_PHRASES
-    var phraseIndex by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(4000L)
-            phraseIndex = (phraseIndex + 1) % quotes.size
-        }
-    }
-    val currentQuote = quotes[phraseIndex]
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -589,8 +512,9 @@ fun BlockedScreen(
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Top Header Row with Logo on top-left and Orange Warning in top-center (Foto 3 request)
@@ -617,8 +541,8 @@ fun BlockedScreen(
                     // Mensagem laranja no centro superior
                     Text(
                         text = if (isDepletedLimit) "Você já excedeu o limite de uso deste app" else (blockedReason ?: "Acesso restrito pelo Lock In"),
-                        color = Color(0xFFFF5500),
-                        fontSize = 12.sp,
+                        color = textColor,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = BlockyFontFamily,
                         letterSpacing = 0.5.sp,
@@ -646,58 +570,26 @@ fun BlockedScreen(
                     ) {
                         Text(
                             text = if (isDepletedLimit) "$blockedTarget • 00:00 ESGOTADO" else "$blockedTarget • BLOQUEADO",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Black,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
                             fontFamily = BlockyFontFamily,
                             color = accentColor,
-                            letterSpacing = 1.sp
+                            letterSpacing = 0.sp
                         )
                     }
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    // Frase central alternada com animação fluida
-                    androidx.compose.animation.AnimatedContent(
-                        targetState = currentQuote,
-                        transitionSpec = {
-                            androidx.compose.animation.fadeIn() togetherWith androidx.compose.animation.fadeOut()
-                        },
-                        label = "MotivationalQuote"
-                    ) { quote ->
-                        Text(
-                            text = "\"$quote\"",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = BlockyFontFamily,
-                            color = textColor,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 28.sp,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(innerCardBg, RoundedCornerShape(10.dp))
-                            .border(1.dp, cardBorder, RoundedCornerShape(10.dp))
-                            .padding(14.dp)
-                    ) {
-                        Text(
-                            text = if (isDepletedLimit) {
-                                "O seu limite programado para hoje chegou a zero. O tempo economizado aqui devolve o controle do seu dia."
-                            } else {
-                                blockedReason ?: "O acesso a este aplicativo foi temporariamente suspenso de acordo com suas regras e rotinas no Lock In."
-                            },
-                            fontSize = 12.sp,
-                            color = subtextColor,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                            lineHeight = 16.sp
-                        )
-                    }
+                    Text(
+                        text = randomQuote,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = BlockyFontFamily,
+                        color = textColor,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 24.sp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 // Bottom Actions: Botão 'Voltar para o mundo real' (Foto 3)
@@ -709,22 +601,22 @@ fun BlockedScreen(
                         onClick = onGoHome,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(54.dp)
+                            .heightIn(min = 54.dp)
                             .testTag("blocked_go_home_button"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = accentColor,
-                            contentColor = Color.White
+                            contentColor = colors.onPrimary
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Home,
-                            contentDescription = "Início",
+                            contentDescription = null,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.size(8.dp))
                         Text(
-                            text = "Voltar para o mundo real",
+                            text = "Voltar à tela inicial",
                             fontWeight = FontWeight.Black,
                             fontSize = 15.sp,
                             letterSpacing = 0.5.sp
@@ -735,7 +627,7 @@ fun BlockedScreen(
                         onClick = onOpenLockIn,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("blocked_open_lock_in_button"),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -744,13 +636,13 @@ fun BlockedScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Lock,
-                            contentDescription = "Desbloqueio",
+                            contentDescription = null,
                             modifier = Modifier.size(16.dp),
                             tint = subtextColor
                         )
                         Spacer(modifier = Modifier.size(8.dp))
                         Text(
-                            text = "Desbloqueio de Confiança (Lock in)",
+                            text = "Abrir desbloqueio de confiança",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = textColor

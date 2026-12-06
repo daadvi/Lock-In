@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -99,7 +102,6 @@ import com.example.service.StreakManager
 import com.example.ui.components.AppConfigDialog
 import com.example.ui.components.AppIconImage
 import com.example.ui.components.AppWidgetCard
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.LockInBranding
 import com.example.ui.components.NothingCard
 import com.example.service.PlayStoreBlacklistManager
@@ -187,7 +189,6 @@ fun DashboardScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize(), spacingDp = 22f)
 
             LazyColumn(
                 modifier = Modifier
@@ -195,8 +196,8 @@ fun DashboardScreen(
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .windowInsetsPadding(WindowInsets.displayCutout)
                     .padding(horizontal = 20.dp),
-                contentPadding = PaddingValues(top = 10.dp, bottom = 120.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item { Spacer(modifier = Modifier.height(10.dp)) }
 
@@ -220,8 +221,8 @@ fun DashboardScreen(
                                         Text(
                                             text = "SEQUÊNCIA SUBIU! +1 DIA",
                                             fontSize = 13.sp,
-                                            fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                                             color = accentColor
                                         )
                                     }
@@ -251,14 +252,14 @@ fun DashboardScreen(
                                 Button(
                                     onClick = { StreakManager.dismissStreakCelebration() },
                                     modifier = Modifier.fillMaxWidth().height(36.dp),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                     colors = ButtonDefaults.buttonColors(containerColor = accentColor)
                                 ) {
                                     Text(
                                         text = "CONTINUAR FOCADO",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                             }
@@ -266,405 +267,211 @@ fun DashboardScreen(
                     }
                 }
 
-                // Top Header: Branding Pill + Stats & Permissions buttons
                 item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        LockInBranding(
-                            iconSize = 18.dp,
-                            textSize = 15.sp,
-                            textColor = MaterialTheme.colorScheme.onBackground,
-                            iconTint = accentColor
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        val pillBg = if (isDark) Color(0xFF222228) else CmfLightGray
-                        val pillBorder = if (isDark) Color(0xFF32323E) else CmfBorder
-                        val pillText = if (isDark) Color(0xFFE4E4E7) else CmfDark
-
-                        Row(
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Statistics Button
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(pillBg)
-                                    .border(1.dp, pillBorder, RoundedCornerShape(8.dp))
-                                    .clickable { onNavigateToStatistics() }
-                                    .padding(horizontal = 9.dp, vertical = 6.dp)
-                                    .testTag("dashboard_statistics_button")
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Default.BarChart,
-                                        contentDescription = "Estatísticas",
-                                        tint = accentColor,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "STATS",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = pillText,
-                                        softWrap = false,
-                                        maxLines = 1
-                                    )
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val stacked = maxWidth < 340.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
+                        val actions: @Composable () -> Unit = {
+                            Row {
+                                IconButton(onClick = onNavigateToStatistics, modifier = Modifier.testTag("dashboard_statistics_button")) {
+                                    Icon(com.example.ui.components.LockInIcons.Usage, "Estatísticas", modifier = Modifier.size(20.dp))
+                                }
+                                IconButton(onClick = onNavigateToPermissions) {
+                                    Icon(com.example.ui.components.LockInIcons.Permissions, "Central de permissões", modifier = Modifier.size(20.dp))
+                                }
+                                IconButton(onClick = { showAccountSyncDialog = true }, modifier = Modifier.testTag("dashboard_cloud_button")) {
+                                    Icon(com.example.ui.components.LockInIcons.Account, "Conta e backup", modifier = Modifier.size(20.dp))
+                                }
+                                IconButton(onClick = { showPlayStoreBlacklistDialog = true }, modifier = Modifier.testTag("dashboard_installation_blocker_button")) {
+                                    Icon(com.example.ui.components.LockInIcons.Block, "Bloqueio de instalação", modifier = Modifier.size(20.dp))
                                 }
                             }
-
-                            // Permissions Button
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(pillBg)
-                                    .border(1.dp, pillBorder, RoundedCornerShape(8.dp))
-                                    .clickable { onNavigateToPermissions() }
-                                    .padding(horizontal = 8.dp, vertical = 6.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Default.Security,
-                                        contentDescription = "Permissões",
-                                        tint = accentColor,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                }
+                        }
+                        if (stacked) {
+                            Column {
+                                LockInBranding(iconSize = 30.dp, textSize = 22.sp,
+                                    textColor = MaterialTheme.colorScheme.onBackground, iconTint = accentColor)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { actions() }
                             }
-
-                            // Cloud Account & Sync Button
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (currentAccount != null) (if (isDark) Color(0xFF1B3B22) else Color(0xFFE8F5E9)) else pillBg)
-                                    .border(1.dp, if (currentAccount != null) Color(0xFF81C784) else pillBorder, RoundedCornerShape(8.dp))
-                                    .clickable { showAccountSyncDialog = true }
-                                    .padding(horizontal = 8.dp, vertical = 6.dp)
-                                    .testTag("dashboard_cloud_button")
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = if (currentAccount != null) Icons.Default.CloudDone else Icons.Default.CloudSync,
-                                        contentDescription = "Conta e Nuvem",
-                                        tint = if (currentAccount != null) Color(0xFF81C784) else accentColor,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = if (currentAccount != null) "NUVEM" else "SYNC",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = if (currentAccount != null) (if (isDark) Color(0xFF81C784) else Color(0xFF2E7D32)) else pillText,
-                                        softWrap = false,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-
-                            // Bloqueio de Instalação Button (Prominent & easy to access)
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(pillBg)
-                                    .border(1.dp, pillBorder, RoundedCornerShape(8.dp))
-                                    .clickable { showPlayStoreBlacklistDialog = true }
-                                    .padding(horizontal = 8.dp, vertical = 6.dp)
-                                    .testTag("dashboard_installation_blocker_button")
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Default.Block,
-                                        contentDescription = "Bloqueio de Instalação",
-                                        tint = accentColor,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "BLOQUEIO",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = pillText,
-                                        softWrap = false,
-                                        maxLines = 1
-                                    )
-                                }
+                        } else {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween) {
+                                LockInBranding(iconSize = 30.dp, textSize = 22.sp,
+                                    textColor = MaterialTheme.colorScheme.onBackground, iconTint = accentColor)
+                                actions()
                             }
                         }
                     }
                 }
-
 
                 // HERO CARD: TEMPO ABSOLUTO DE TELA DO TELEFONE
                 item {
                     val hasLimit = screenTimeLimitMinutes > 0
                     val progress = if (hasLimit) {
-                        (screenTimeRemainingSeconds.toFloat() / (screenTimeLimitMinutes * 60f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        (screenTimeRemainingSeconds.toFloat() / (screenTimeLimitMinutes * 60f)).coerceIn(0f, 1f)
                     } else 0f
-
-                    val badgeText = when {
-                        !hasLimit -> "SEM LIMITE DEFINIDO"
-                        isScreenTimeLockout -> "BLOQUEADO"
-                        else -> "ATIVO"
-                    }
-
-                    val clockText = when {
-                        !hasLimit -> "--:--"
-                        isScreenTimeLockout -> "00:00"
-                        else -> formattedClock
-                    }
-
                     NothingCard(
-                        title = "TEMPO DE TELA DO APARELHO",
-                        badge = badgeText,
-                        onClick = { showAdjustScreenTimeDialog = true }
+                        modifier = Modifier.testTag("dashboard_time_card"),
+                        backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+                        borderColor = accentColor.copy(alpha = .22f),
+                        contentPadding = 20.dp
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            // Countdown Clock Display
-                            Text(
-                                text = clockText,
-                                fontSize = 54.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Monospace,
-                                color = if (isScreenTimeLockout) Color(0xFFD32F2F) else accentColor,
-                                letterSpacing = 3.sp
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Tempo restante", style = MaterialTheme.typography.bodyMedium)
+                            Spacer(Modifier.height(4.dp))
+                            com.example.ui.components.TimeBalanceDisplay(
+                                remainingSeconds = if (isScreenTimeLockout) 0 else screenTimeRemainingSeconds,
+                                hasLimit = hasLimit,
+                                color = if (isScreenTimeLockout) MaterialTheme.colorScheme.error else accentColor,
+                                onSetLimit = { showAdjustScreenTimeDialog = true }
                             )
-
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            // Clean progress bar
-                            LinearProgressIndicator(
-                                progress = { if (!hasLimit || isScreenTimeLockout) 0f else progress },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp)),
-                                color = if (isScreenTimeLockout) Color(0xFFD32F2F) else accentColor,
-                                trackColor = Color(0xFFEBEBF0)
-                            )
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            // Action pill button
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(accentColor.copy(alpha = 0.12f))
-                                    .clickable { showAdjustScreenTimeDialog = true }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
+                            if (hasLimit) {
                                 Text(
-                                    text = if (hasLimit) {
-                                        "LIMITE: ${screenTimeLimitMinutes}m • RESET: ${resetIntervalLabel.uppercase()}"
-                                    } else {
-                                        "DEFINIR MEU TEMPO DE TELA & RESET"
-                                    },
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = accentColor,
-                                    letterSpacing = 0.5.sp
+                                    if (isScreenTimeLockout) "Tempo esgotado. Renova após $resetIntervalLabel."
+                                    else "de " + (if (screenTimeLimitMinutes >= 60) {
+                                        "${screenTimeLimitMinutes / 60}h" + (if (screenTimeLimitMinutes % 60 > 0) " ${screenTimeLimitMinutes % 60}m" else "")
+                                    } else "$screenTimeLimitMinutes min") + " definidas",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                Spacer(Modifier.height(14.dp))
+                                com.example.ui.components.TimeProgressDots(if (isScreenTimeLockout) 0f else progress,
+                                    com.example.ui.theme.LocalIndicatorColor.current,
+                                    Modifier.widthIn(max = 280.dp))
+                                TextButton(onClick = { showAdjustScreenTimeDialog = true },
+                                    modifier = Modifier.testTag("dashboard_adjust_limit")) { Text("Ajustar limite") }
                             }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Text(
-                                text = when {
-                                    !hasLimit -> "Nenhum limite configurado de fábrica. Toque para definir seu limite de tempo de uso e intervalo de reset."
-                                    isScreenTimeLockout -> "Tempo de tela esgotado! O telefone só poderá ser usado após o tempo de reset."
-                                    else -> "Se você usar o celular até o tempo acabar, ele só poderá ser usado após o tempo de reset (${resetIntervalLabel}), quando o timer reiniciará."
-                                },
-                                fontSize = 10.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = CmfMutedText,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 15.sp
-                            )
                         }
                     }
                 }
 
-                // Respected Time Limit Adherence Card (Adapted to app style with pontinho)
                 item {
-                    val isTodayViolated = StreakManager.isTodayViolated(context)
-                    val adherenceScore = if (isTodayViolated || isScreenTimeLockout) "0%" else "100%"
-                    val adherenceStatus = if (isTodayViolated || isScreenTimeLockout) "LIMITE EXCEDIDO" else "100% RESPEITADO"
-                    val statusColor = if (isTodayViolated || isScreenTimeLockout) Color(0xFFD32F2F) else Color(0xFF00C853)
+                    val exceeded = StreakManager.isTodayViolated(context) || isScreenTimeLockout
+                    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        NothingCard(modifier = Modifier.weight(1f).fillMaxHeight().testTag("dashboard_focus_card"),
+                            contentPadding = 14.dp, onClick = onNavigateToFocusTime) {
+                            Column(Modifier.heightIn(min = 102.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Icon(com.example.ui.components.LockInIcons.Focus, null, tint = accentColor, modifier = Modifier.size(18.dp))
+                                    Text("Foco", style = MaterialTheme.typography.labelMedium)
+                                }
+                                Text("Sessão e rotinas", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("Iniciar sessão", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = accentColor)
+                                    Icon(com.example.ui.components.LockInIcons.Play, null, tint = accentColor, modifier = Modifier.size(14.dp))
+                                }
+                            }
+                        }
+                        NothingCard(modifier = Modifier.weight(1f).fillMaxHeight().testTag("dashboard_adherence_card"),
+                            contentPadding = 14.dp, onClick = onNavigateToStatistics) {
+                            Column(Modifier.heightIn(min = 102.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Icon(if (exceeded) com.example.ui.components.LockInIcons.Block else com.example.ui.components.LockInIcons.Check,
+                                        null, tint = if (exceeded) MaterialTheme.colorScheme.error else accentColor, modifier = Modifier.size(18.dp))
+                                    Text("Limite respeitado", style = MaterialTheme.typography.labelMedium)
+                                }
+                                Text(if (exceeded) "0%" else "100%", style = MaterialTheme.typography.headlineMedium,
+                                    fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                                Text(when {
+                                    exceeded -> "Limite excedido"
+                                    currentStreak > 0 -> "$currentStreak ${if (currentStreak == 1) "dia seguido" else "dias seguidos"}"
+                                    else -> "Nenhum limite violado"
+                                }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
 
-                    NothingCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        title = "LIMITE DE TEMPO RESPEITADO",
-                        badge = adherenceStatus,
-                        onClick = onNavigateToStatistics
-                    ) {
+                // Apps Widgets Carousel
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f, fill = false)
+                            Text(
+                                text = "Apps monitorados $activeCount",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            androidx.compose.material3.TextButton(onClick = onNavigateToApps) { Text("Gerenciar") }
+                        }
+                        Spacer(Modifier.height(8.dp))
+
+                        if (activeSelectedApps.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                                    .clickable { onNavigateToApps() }
+                                    .padding(20.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                // Pontinho with halo
-                                Box(
-                                    modifier = Modifier
-                                        .size(14.dp)
-                                        .clip(CircleShape)
-                                        .background(statusColor.copy(alpha = 0.22f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(7.dp)
-                                            .clip(CircleShape)
-                                            .background(statusColor)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f, fill = false)) {
-                                    Row(verticalAlignment = Alignment.Bottom) {
-                                        Text(
-                                            text = adherenceScore,
-                                            fontSize = 24.sp,
-                                            fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.Monospace,
-                                            color = if (isDark) Color(0xFFF4F4F5) else CmfDark
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = "DE ADERÊNCIA",
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
-                                            color = CmfMutedText,
-                                            modifier = Modifier.padding(bottom = 3.dp),
-                                            softWrap = false
-                                        )
-                                    }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
-                                        text = if (isTodayViolated || isScreenTimeLockout) "Limite quebrado hoje. Toque para ver estatísticas." else "Nenhum limite violado hoje. Disciplina mantida!",
-                                        fontSize = 10.sp,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = CmfMutedText,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        text = "Nenhum aplicativo monitorado ainda.",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Escolher aplicativos",
+                                        fontSize = 11.sp,
+                                        color = accentColor,
+                                        fontFamily = com.example.ui.theme.BlockyFontFamily
                                     )
                                 }
                             }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(accentColor.copy(alpha = 0.12f))
-                                    .clickable { onNavigateToStatistics() }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                        } else {
+                            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val appCardWidth = if (maxWidth / androidx.compose.ui.platform.LocalDensity.current.fontScale < 270.dp) maxWidth else (maxWidth - 12.dp) / 2
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text(
-                                    text = "VER STATS",
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = accentColor,
-                                    softWrap = false,
-                                    maxLines = 1
-                                )
+                                items(activeSelectedApps, key = { it.packageName }) { app ->
+                                    AppWidgetCard(
+                                        app = app,
+                                        accentColor = accentColor,
+                                        onClick = {
+                                            if (app.isLimitDepleted) {
+                                                blockedAppForUnlock = app
+                                            } else if (app.isUsageInProgress) {
+                                                inProgressAppNotice = app
+                                            } else {
+                                                selectedAppForConfig = app
+                                            }
+                                        },
+                                        modifier = Modifier.width(appCardWidth)
+                                    )
+                                }
+                            }
                             }
                         }
                     }
                 }
 
+
                 // CARD DE DESTAQUE: BLOQUEIO DE INSTALAÇÃO (PLAY STORE BLACKLIST)
                 item {
                     val count = blacklistedAppsList.size
-                    NothingCard(
-                        title = "BLOQUEIO DE INSTALAÇÃO (PLAY STORE)",
-                        badge = if (isBlacklistActive) "PROTEÇÃO ATIVA" else "DESATIVADO",
-                        onClick = { showPlayStoreBlacklistDialog = true }
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(42.dp)
-                                            .clip(CircleShape)
-                                            .background(accentColor.copy(alpha = 0.12f))
-                                            .border(1.dp, accentColor.copy(alpha = 0.3f), CircleShape),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Block,
-                                            contentDescription = null,
-                                            tint = accentColor,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f, fill = false)) {
-                                        Text(
-                                            text = if (count == 0) "Nenhum app proibido" else "$count ${if (count == 1) "app bloqueado" else "apps bloqueados"}",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.Monospace,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "Impede instalação e uso via Play Store",
-                                            fontSize = 10.sp,
-                                            color = CmfMutedText,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.width(8.dp))
-
-                                Button(
-                                    onClick = { showPlayStoreBlacklistDialog = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                    shape = RoundedCornerShape(8.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                    modifier = Modifier.height(34.dp).testTag("dashboard_manage_installation_block_button")
-                                ) {
-                                    Text(
-                                        text = "GERENCIAR",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = BlockyFontFamily,
-                                        color = Color.White,
-                                        softWrap = false,
-                                        maxLines = 1
-                                    )
-                                }
+                    NothingCard(modifier = Modifier.testTag("dashboard_manage_installation_block_button"),
+                        contentPadding = 14.dp, onClick = { showPlayStoreBlacklistDialog = true }) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(com.example.ui.components.LockInIcons.Block, null, tint = accentColor, modifier = Modifier.size(22.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Bloqueio de instalação", style = MaterialTheme.typography.labelMedium)
+                                Text(if (count == 0) "Nenhum app proibido" else "$count ${if (count == 1) "app bloqueado" else "apps bloqueados"}",
+                                    style = MaterialTheme.typography.bodySmall, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            Text(if (isBlacklistActive) "Ativo" else "Desativado",
+                                style = MaterialTheme.typography.labelSmall, color = accentColor)
                         }
                     }
                 }
@@ -682,21 +489,21 @@ fun DashboardScreen(
                             // Focus Time
                             BentoSmallTile(
                                 modifier = Modifier.weight(1f),
-                                label = "MODO FOCO TOTAL",
-                                value = "LOCK IN",
-                                subValue = "Bloqueio rígido imediato",
+                                label = "Limites",
+                                value = "Tempo de tela",
+                                subValue = "Configurar limites",
                                 icon = Icons.Default.HourglassBottom,
-                                onClick = onNavigateToFocusTime
+                                onClick = onNavigateToLimits
                             )
 
                             // Apps
                             BentoSmallTile(
                                 modifier = Modifier.weight(1f),
-                                label = "APLICATIVOS",
-                                value = "${activeCount} APPS",
-                                subValue = "Gerenciar lista de apps",
+                                label = "Aparência",
+                                value = "Ilha e cores",
+                                subValue = "Personalizar",
                                 icon = Icons.Default.Apps,
-                                onClick = onNavigateToApps
+                                onClick = onNavigateToStyling
                             )
                         }
 
@@ -708,7 +515,7 @@ fun DashboardScreen(
                             val isVpnRunning by LockInVpnManager.isVpnRunning.collectAsStateWithLifecycle()
                             BentoSmallTile(
                                 modifier = Modifier.weight(1f),
-                                label = "SITES WEB",
+                                label = "Sites",
                                 value = "${websites.size} SITES",
                                 subValue = if (isVpnRunning) "Escudo DNS Ativo" else "Restrições de navegador",
                                 icon = Icons.Default.Link,
@@ -718,118 +525,12 @@ fun DashboardScreen(
                             // Settings & Reset
                             BentoSmallTile(
                                 modifier = Modifier.weight(1f),
-                                label = "CONFIGURAR RESET",
+                                label = "Reset",
                                 value = "${screenTimeResetHours}h",
                                 subValue = "Intervalo de reinício",
                                 icon = Icons.Default.Schedule,
                                 onClick = onNavigateToResetSettings
                             )
-                        }
-                    }
-                }
-
-                // Apps Widgets Carousel
-                item {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "MEUS APPS MONITORADOS (${activeCount})",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
-                                color = if (isDark) Color(0xFFF4F4F5) else CmfDark,
-                                letterSpacing = 0.5.sp
-                            )
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(if (isDark) Color(0xFF24242C) else CmfLightGray)
-                                    .clickable { onNavigateToApps() }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Default.Add,
-                                        contentDescription = "Gerenciar",
-                                        tint = accentColor,
-                                        modifier = Modifier.size(12.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "GERENCIAR",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = if (isDark) Color(0xFFE4E4E7) else CmfDark
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Toque em um app para ajustar o limite individual ou regras de Shorts.",
-                            fontSize = 10.sp,
-                            color = CmfMutedText,
-                            fontFamily = FontFamily.Monospace
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        if (activeSelectedApps.isEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(CmfLightGray.copy(alpha = 0.5f))
-                                    .border(1.dp, CmfBorder, RoundedCornerShape(12.dp))
-                                    .clickable { onNavigateToApps() }
-                                    .padding(20.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        text = "Nenhum aplicativo monitorado ainda.",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = CmfDark
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "Clique aqui para adicionar aplicativos à lista.",
-                                        fontSize = 11.sp,
-                                        color = accentColor,
-                                        fontFamily = FontFamily.Monospace
-                                    )
-                                }
-                            }
-                        } else {
-                            LazyRow(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                items(activeSelectedApps, key = { it.packageName }) { app ->
-                                    AppWidgetCard(
-                                        app = app,
-                                        accentColor = accentColor,
-                                        onClick = {
-                                            if (app.isLimitDepleted) {
-                                                blockedAppForUnlock = app
-                                            } else if (app.isUsageInProgress) {
-                                                inProgressAppNotice = app
-                                            } else {
-                                                selectedAppForConfig = app
-                                            }
-                                        },
-                                        modifier = Modifier.width(145.dp)
-                                    )
-                                }
-                            }
                         }
                     }
                 }
@@ -845,8 +546,8 @@ fun DashboardScreen(
                             text = "LOCK IN • DIGITAL WELLBEING",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
-                            color = CmfMutedText,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 1.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
@@ -854,13 +555,13 @@ fun DashboardScreen(
                             text = "Davi Gabriel Vieira Mercês + Google AI Studio",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
-                            color = CmfDark.copy(alpha = 0.7f)
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(90.dp)) }
+                item { Spacer(modifier = Modifier.height(16.dp)) }
             }
         }
 
@@ -968,8 +669,8 @@ fun AdjustScreenTimeDialog(
         title = {
             Text(
                 text = "TEMPO DE TELA & RESET",
-                fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontFamily = com.example.ui.theme.BlockyFontFamily,
                 fontSize = 14.sp,
                 color = textColor
             )
@@ -980,9 +681,9 @@ fun AdjustScreenTimeDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(if (isEnabled) accentColor.copy(alpha = 0.12f) else cardBg)
-                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.4f) else (if (isDark) Color(0xFF3F3F46) else CmfBorder), RoundedCornerShape(8.dp))
+                        .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.4f) else (if (isDark) Color(0xFF3F3F46) else CmfBorder), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -992,13 +693,13 @@ fun AdjustScreenTimeDialog(
                             text = "ATIVAR TEMPO ABSOLUTO",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = textColor
                         )
                         Text(
                             text = if (isEnabled) "Limite diário ativo no aparelho." else "Sem limite de tempo absoluto diário.",
                             fontSize = 10.sp,
-                            color = CmfMutedText
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Switch(
@@ -1017,7 +718,7 @@ fun AdjustScreenTimeDialog(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(cardBg)
                             .padding(12.dp)
                     ) {
@@ -1034,14 +735,14 @@ fun AdjustScreenTimeDialog(
                     text = "1. TEMPO DE TELA DO CELULAR",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = accentColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Tempo total de tela permitido para usar o telefone no dia inteiro (ex: 23 minutos):",
                     fontSize = 11.sp,
-                    color = CmfMutedText,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 15.sp
                 )
 
@@ -1055,7 +756,7 @@ fun AdjustScreenTimeDialog(
                     Box(
                         modifier = Modifier
                             .size(42.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(Color(0xFFEBEBF0))
                             .clickable {
                                 if (tempMinutes > 5) {
@@ -1066,7 +767,7 @@ fun AdjustScreenTimeDialog(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("-5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                        Text("-5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = com.example.ui.theme.BlockyFontFamily)
                     }
 
                     OutlinedTextField(
@@ -1084,9 +785,9 @@ fun AdjustScreenTimeDialog(
                         trailingIcon = {
                             Text(
                                 text = "min",
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 fontSize = 11.sp,
-                                color = CmfMutedText,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(end = 8.dp)
                             )
                         },
@@ -1094,14 +795,14 @@ fun AdjustScreenTimeDialog(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("dialog_screen_time_input"),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = cmfTextFieldColors(accentColor = accentColor)
                     )
 
                     Box(
                         modifier = Modifier
                             .size(42.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                             .background(pillBg)
                             .clickable {
                                 val newM = tempMinutes + 5
@@ -1110,7 +811,7 @@ fun AdjustScreenTimeDialog(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("+5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = pillTextColor)
+                        Text("+5m", fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = com.example.ui.theme.BlockyFontFamily, color = pillTextColor)
                     }
                 }
 
@@ -1139,7 +840,7 @@ fun AdjustScreenTimeDialog(
                                 text = "${mins}m",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = if (isSel) Color.White else pillTextColor
                             )
                         }
@@ -1153,14 +854,14 @@ fun AdjustScreenTimeDialog(
                     text = "2. TEMPO DE RESET (INTERVALO)",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = accentColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Se você usar até o tempo acabar, o telefone bloqueia e só libera após o reset (ex: 2h, padrão 1 dia):",
                     fontSize = 11.sp,
-                    color = CmfMutedText,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 15.sp
                 )
 
@@ -1195,7 +896,7 @@ fun AdjustScreenTimeDialog(
                                 text = label,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.example.ui.theme.BlockyFontFamily,
                                 color = if (isSel) Color.White else pillTextColor
                             )
                         }
@@ -1208,7 +909,7 @@ fun AdjustScreenTimeDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .background(cardBg)
                         .clickable { onResetNow() }
                         .padding(vertical = 8.dp),
@@ -1221,7 +922,7 @@ fun AdjustScreenTimeDialog(
                             text = "REINICIAR SALDO DE TELA AGORA",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             color = textColor
                         )
                     }
@@ -1233,14 +934,14 @@ fun AdjustScreenTimeDialog(
             Button(
                 onClick = { onSave(if (isEnabled) tempMinutes else 0, tempResetHours) },
                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
             ) {
-                Text("SALVAR", fontWeight = FontWeight.Bold, color = Color.White, fontFamily = FontFamily.Monospace)
+                Text("SALVAR", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontFamily = com.example.ui.theme.BlockyFontFamily)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCELAR", color = CmfMutedText, fontFamily = FontFamily.Monospace)
+                Text("CANCELAR", color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = com.example.ui.theme.BlockyFontFamily)
             }
         }
     )
@@ -1268,9 +969,9 @@ fun AppSecurityUnlockDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.8.dp, dialogBorder, RoundedCornerShape(16.dp))
+                .border(1.8.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column(
@@ -1279,15 +980,15 @@ fun AppSecurityUnlockDialog(
             ) {
                 Box(
                     modifier = Modifier
-                        .background(Color(0xFFEF4444).copy(alpha = 0.15f), RoundedCornerShape(8.dp))
-                        .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                        .background(Color(0xFFEF4444).copy(alpha = 0.15f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                        .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = if (isAlreadyUnlockedToday) "LIMITE DIÁRIO ATINGIDO ($maxDailyUnlocks/$maxDailyUnlocks)" else "TEMPO ESGOTADO • BLOQUEIO RÍGIDO",
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                         color = Color(0xFFEF4444)
                     )
                 }
@@ -1305,7 +1006,7 @@ fun AppSecurityUnlockDialog(
                 Text(
                     text = app.appName,
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = textColor
                 )
 
@@ -1313,7 +1014,7 @@ fun AppSecurityUnlockDialog(
                     text = "00:00 restante hoje",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = Color(0xFFEF4444)
                 )
 
@@ -1356,7 +1057,7 @@ fun AppSecurityUnlockDialog(
                             text = "FECHAR (AGUARDAR MEIA-NOITE)",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = com.example.ui.theme.BlockyFontFamily
                         )
                     }
                 } else {
@@ -1382,8 +1083,8 @@ fun AppSecurityUnlockDialog(
                         Text(
                             text = "DESBLOQUEAR (${passwordRepeats}X SENHA + FRASE)",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
                             letterSpacing = 0.5.sp
                         )
                     }
@@ -1419,9 +1120,9 @@ fun AppInProgressBlockedDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .background(dialogBg)
-                .border(1.8.dp, dialogBorder, RoundedCornerShape(16.dp))
+                .border(1.8.dp, dialogBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .padding(20.dp)
         ) {
             Column(
@@ -1430,15 +1131,15 @@ fun AppInProgressBlockedDialog(
             ) {
                 Box(
                     modifier = Modifier
-                        .background(Color(0xFFF59E0B).copy(alpha = 0.15f), RoundedCornerShape(8.dp))
-                        .border(1.dp, Color(0xFFF59E0B).copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                        .background(Color(0xFFF59E0B).copy(alpha = 0.15f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                        .border(1.dp, Color(0xFFF59E0B).copy(alpha = 0.5f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "LIMITE EM ANDAMENTO • MODIFICAÇÃO BLOQUEADA",
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily,
                         color = Color(0xFFD97706)
                     )
                 }
@@ -1456,7 +1157,7 @@ fun AppInProgressBlockedDialog(
                 Text(
                     text = app.appName,
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = textColor
                 )
 
@@ -1466,7 +1167,7 @@ fun AppInProgressBlockedDialog(
                     text = String.format("%02d:%02d restantes hoje", remMin, remSec),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = Color(0xFFD97706)
                 )
 
@@ -1503,8 +1204,8 @@ fun AppInProgressBlockedDialog(
                     Text(
                         text = "ENTENDIDO",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Monospace
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = com.example.ui.theme.BlockyFontFamily
                     )
                 }
             }
@@ -1524,16 +1225,16 @@ fun BentoSmallTile(
     val accentColor = LocalCustomTextColor.current
 
     val isDark = LocalIsDarkTheme.current
-    val tileBg = if (isDark) Color(0xFF18181C) else CmfWhite
-    val tileBorder = if (isDark) Color(0xFF2C2C36) else CmfBorder
-    val primaryText = if (isDark) Color(0xFFF4F4F5) else CmfDark
-    val mutedText = if (isDark) Color(0xFFA1A1AA) else CmfMutedText
+    val tileBg = MaterialTheme.colorScheme.surface
+    val tileBorder = MaterialTheme.colorScheme.outlineVariant
+    val primaryText = MaterialTheme.colorScheme.onSurface
+    val mutedText = MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius))
             .background(tileBg)
-            .border(1.2.dp, tileBorder, RoundedCornerShape(14.dp))
+            .border(1.dp, tileBorder, RoundedCornerShape(com.example.ui.theme.LockInDesign.cardRadius))
             .clickable { onClick() }
             .padding(14.dp)
     ) {
@@ -1544,12 +1245,12 @@ fun BentoSmallTile(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = label.uppercase(),
-                    fontSize = 9.sp,
+                    text = label,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
                     color = mutedText,
-                    letterSpacing = 0.5.sp
+                    letterSpacing = 0.sp
                 )
                 Icon(
                     imageVector = icon,
@@ -1562,8 +1263,8 @@ fun BentoSmallTile(
             Text(
                 text = value,
                 fontSize = 18.sp,
-                fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontFamily = com.example.ui.theme.BlockyFontFamily,
                 color = primaryText
             )
             Spacer(modifier = Modifier.height(4.dp))

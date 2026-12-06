@@ -201,6 +201,7 @@
 
         <service
             android:name=".service.FloatingIslandService"
+            android:stopWithTask="false"
             android:foregroundServiceType="specialUse"
             android:exported="false">
             <property
@@ -210,6 +211,7 @@
 
         <service
             android:name=".service.LockInVpnService"
+            android:stopWithTask="false"
             android:foregroundServiceType="specialUse"
             android:permission="android.permission.BIND_VPN_SERVICE"
             android:exported="false">

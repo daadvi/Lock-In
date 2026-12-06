@@ -19,6 +19,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
@@ -70,13 +73,14 @@ fun ManualEntryTextField(
                     }
                 },
                 enabled = enabled,
-                isError = isError,
+                isError = isError || inputRejected,
                 textStyle = textStyle,
                 label = label,
                 placeholder = placeholder,
                 trailingIcon = trailingIcon,
                 supportingText = if (inputRejected) {
-                    { Text("Digite caractere por caractere. Colagem e inserção em bloco estão bloqueadas.") }
+                    { Text("Digite caractere por caractere. Colagem e inserção em bloco estão bloqueadas.",
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                 } else null,
                 visualTransformation = visualTransformation,
                 keyboardOptions = keyboardOptions.copy(

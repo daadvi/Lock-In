@@ -1,0 +1,240 @@
+package com.example
+
+import android.app.UiAutomation
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.InputDevice
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.example.data.local.FocusRoutine
+import com.example.service.FocusRoutineAlarmReceiver
+import com.example.service.FocusTimeManager
+import com.example.service.LockInAccessibilityService
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.util.Calendar
+
+@RunWith(AndroidJUnit4::class)
+class FocusAllowedAppsInstrumentedTest {
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    private val app get() = instrumentation.targetContext
+    private val automation get() = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+    private val selected = listOf("com.android.contacts", "com.android.messaging", "com.android.gallery3d")
+    private var originalRoutines: List<FocusRoutine>? = null
+    private var originalAllowed = emptyList<String>()
+
+    private fun shell(command: String): String = ParcelFileDescriptor.AutoCloseInputStream(
+        automation.executeShellCommand(command)
+    ).bufferedReader().use { it.readText() }
+
+    private fun await(message: String, timeout: Long = 15_000L, condition: () -> Boolean) {
+        val until = SystemClock.elapsedRealtime() + timeout
+        while (SystemClock.elapsedRealtime() < until) {
+            if (condition()) return
+            SystemClock.sleep(150)
+        }
+        automation.takeScreenshot()?.let { bitmap ->
+            File(app.getExternalFilesDir(null), "allowed-failure.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+        }
+        fail("$message; window=${currentWindow()}; policy=${FocusTimeManager.policySnapshot(app)}")
+    }
+
+    private fun find(node: AccessibilityNodeInfo?, label: String): AccessibilityNodeInfo? {
+        if (node == null) return null
+        if (node.contentDescription?.toString() == label && node.isClickable) return node
+        for (index in 0 until node.childCount) find(node.getChild(index), label)?.let { return it }
+        return null
+    }
+
+    private fun currentWindow() = shell("dumpsys window").lineSequence()
+        .firstOrNull { it.contains("mCurrentFocus=") }.orEmpty()
+
+    private fun lockIsVisible() = currentWindow().contains("com.example.FocusLockActivity")
+
+    private fun acceptTestAppPrompt(label: String) {
+        val root = automation.rootInActiveWindow ?: return
+        if (root.packageName?.toString() == "com.android.permissioncontroller" &&
+            root.findAccessibilityNodeInfosByText(label).isNotEmpty()) {
+            for (id in listOf("permission_allow_button", "permission_allow_all_button")) {
+                root.findAccessibilityNodeInfosByViewId("com.android.permissioncontroller:id/$id")
+                    .firstOrNull { it.isClickable && it.isEnabled }?.let {
+                        it.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                        return
+                    }
+            }
+        }
+        if (root.packageName?.toString() == "android" &&
+            root.findAccessibilityNodeInfosByText("older version").isNotEmpty()) {
+            root.findAccessibilityNodeInfosByText("OK").firstOrNull()?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        }
+    }
+
+    @Before fun prepare() {
+        check(Build.HARDWARE in listOf("ranchu", "goldfish")) { "This fixture is restricted to the test emulator." }
+        automation
+        val services = shell("settings get secure enabled_accessibility_services").trim()
+        val component = "${app.packageName}/com.example.service.LockInAccessibilityService"
+        check(component in services.split(':')) { "Enable Lock-In accessibility on the test emulator first." }
+        val otherServices = services.split(':').filter { it != component }.joinToString(":")
+        if (otherServices.isEmpty()) shell("settings delete secure enabled_accessibility_services")
+        else shell("settings put secure enabled_accessibility_services $otherServices")
+        await("Previous accessibility connection should detach") {
+            val enabled = shell("dumpsys accessibility").lineSequence().firstOrNull { it.contains("Enabled services:") }
+            enabled != null && !enabled.contains(component) && LockInAccessibilityService.instance == null
+        }
+        shell("settings put secure enabled_accessibility_services $services")
+        shell("settings put secure accessibility_enabled 1")
+        await("The real accessibility service must be connected") { LockInAccessibilityService.instance != null }
+        check(!FocusTimeManager.isFocusTimeActive(app)) { "An existing focus session must not be overwritten." }
+        originalRoutines = FocusTimeManager.getRoutines(app).toList()
+        originalAllowed = FocusTimeManager.getAllowedPackages(app).toList()
+        FocusTimeManager.setAllRoutines(app, emptyList())
+        selected.forEach {
+            assertNotNull("Missing test app $it", app.packageManager.getLaunchIntentForPackage(it))
+            shell("am force-stop $it")
+        }
+        shell("input keyevent KEYCODE_WAKEUP")
+        shell("wm dismiss-keyguard")
+        shell("am start -n ${app.packageName}/com.example.MainActivity")
+        await("Main activity should be ready") {
+            acceptTestAppPrompt(app.packageManager.getApplicationLabel(app.applicationInfo).toString())
+            currentWindow().contains("com.example.MainActivity")
+        }
+    }
+
+    @After fun restore() {
+        val routines = originalRoutines ?: return
+        FocusTimeManager.setAllRoutines(app, emptyList())
+        FocusTimeManager.stopFocusSession(app)
+        instrumentation.runOnMainSync {
+            Stage.values().flatMap { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(it).toList() }
+                .filterIsInstance<FocusLockActivity>().distinct().forEach { it.finish() }
+        }
+        FocusTimeManager.setEmergencyAllowedPackages(app, originalAllowed)
+        FocusTimeManager.setAllRoutines(app, routines)
+        shell("am start -n ${app.packageName}/com.example.MainActivity")
+    }
+
+    private fun capture(mode: String) {
+        assertTrue(lockIsVisible())
+        val bitmap = checkNotNull(automation.takeScreenshot())
+        File(app.getExternalFilesDir(null), "allowed-$mode.png").outputStream().use {
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+        bitmap.recycle()
+    }
+
+    private fun exerciseThreeLaunches(mode: String) {
+        await("Focus lock should appear") { lockIsVisible() }
+        assertEquals(selected, FocusTimeManager.getAllowedPackages(app))
+        selected.forEach { pkg ->
+            val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
+            await("Missing shortcut for $label") { find(automation.rootInActiveWindow, label) != null }
+        }
+        capture(mode)
+        val results = File(app.getExternalFilesDir(null), "allowed-$mode.txt")
+        results.writeText("Accessibility service connected. Selected: ${selected.joinToString()}\n")
+        selected.forEach { pkg ->
+            val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
+            var node = checkNotNull(find(automation.rootInActiveWindow, label))
+            node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id)
+            automation.waitForIdle(300L, 5000L)
+            node = checkNotNull(find(automation.rootInActiveWindow, label))
+            val bounds = Rect().also { node.getBoundsInScreen(it) }
+            assertTrue("Shortcut for $label must be visible", !bounds.isEmpty && node.isVisibleToUser)
+            val previousLaunch = FocusLockActivity.lastAllowedLaunchEpoch
+            val time = SystemClock.uptimeMillis()
+            listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
+                val event = MotionEvent.obtain(time, SystemClock.uptimeMillis(), action,
+                    bounds.exactCenterX(), bounds.exactCenterY(), 0)
+                event.source = InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(automation.injectInputEvent(event, true))
+                event.recycle()
+                if (action == MotionEvent.ACTION_DOWN) SystemClock.sleep(80)
+            }
+            await("Touch should activate the $label shortcut", 3000L) {
+                FocusLockActivity.lastAllowedLaunchEpoch > previousLaunch
+            }
+            await("$label should open from the lock screen") {
+                acceptTestAppPrompt(label)
+                automation.rootInActiveWindow?.packageName?.toString() == pkg
+            }
+            SystemClock.sleep(600)
+            await("$label should finish its normal startup prompts") {
+                acceptTestAppPrompt(label)
+                automation.rootInActiveWindow?.packageName?.toString() == pkg
+            }
+            val until = SystemClock.elapsedRealtime() + 7_000L
+            while (SystemClock.elapsedRealtime() < until) {
+                assertEquals("$label must remain accessible beyond the launch grace period", pkg,
+                    automation.rootInActiveWindow?.packageName?.toString())
+                SystemClock.sleep(250)
+            }
+            assertTrue(FocusTimeManager.isFocusTimeActive(app))
+            results.appendText("PASS $pkg: launched by shortcut and remained in front for 7 seconds.\n")
+            shell("input keyevent KEYCODE_HOME")
+            await("Home should return to the focus lock") { lockIsVisible() }
+        }
+        val launch = shell("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.android.camera2")
+        assertFalse(launch, launch.contains("Error"))
+        SystemClock.sleep(1500)
+        await("An app outside the three exceptions must stay blocked") { lockIsVisible() }
+        assertFalse(FocusTimeManager.isPackageAllowed(app, "com.android.camera2"))
+        results.appendText("PASS unlisted app: focus lock returned.\n")
+    }
+
+    @Test fun directFocusKeepsAllThreeShortcutsUsable() {
+        instrumentation.runOnMainSync { FocusTimeManager.startFocusSession(app, 10, selected) }
+        exerciseThreeLaunches("focus")
+    }
+
+    @Test fun routineKeepsAllThreeShortcutsUsableWithoutChangingFocusDefaults() {
+        val defaults = listOf("com.android.messaging")
+        FocusTimeManager.setEmergencyAllowedPackages(app, defaults)
+        val now = Calendar.getInstance()
+        val minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+        val start = (minute + 1439) % 1440
+        val end = (minute + 10) % 1440
+        FocusTimeManager.setAllRoutines(app, listOf(FocusRoutine(name = "QA três apps",
+            startHour = start / 60, startMinute = start % 60, endHour = end / 60, endMinute = end % 60,
+            allowedPackages = selected)))
+        app.sendBroadcast(Intent(app, FocusRoutineAlarmReceiver::class.java))
+        exerciseThreeLaunches("routine")
+        FocusTimeManager.setAllRoutines(app, emptyList())
+        assertEquals("Opening a routine must preserve the direct-focus choices", defaults, FocusTimeManager.getAllowedPackages(app))
+    }
+
+    @Test fun openingRoutineScreenPreservesDirectFocusChoices() {
+        val defaults = listOf("com.android.messaging")
+        FocusTimeManager.setEmergencyAllowedPackages(app, defaults)
+        val now = Calendar.getInstance()
+        val minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+        val start = (minute + 1439) % 1440
+        val end = (minute + 10) % 1440
+        FocusTimeManager.setAllRoutines(app, listOf(FocusRoutine(name = "QA preservar escolhas",
+            startHour = start / 60, startMinute = start % 60, endHour = end / 60, endMinute = end % 60,
+            allowedPackages = selected)))
+        app.sendBroadcast(Intent(app, FocusRoutineAlarmReceiver::class.java))
+        await("Routine lock should appear") { lockIsVisible() }
+        selected.forEach { pkg ->
+            val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
+            await("Missing routine shortcut for $label") { find(automation.rootInActiveWindow, label) != null }
+        }
+        SystemClock.sleep(500)
+        FocusTimeManager.setAllRoutines(app, emptyList())
+        assertEquals("The routine screen must not overwrite the user's focus choices", defaults, FocusTimeManager.getAllowedPackages(app))
+    }
+}

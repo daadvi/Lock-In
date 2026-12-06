@@ -1,34 +1,19 @@
 package com.example.ui.components
 
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,137 +22,90 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.Screen
-import com.example.ui.theme.CmfDark
+import com.example.ui.theme.LockInDesign
 
-data class DockNavItem(
-    val screen: Screen,
-    val icon: ImageVector,
-    val label: String,
-    val testTag: String
-)
+data class DockNavItem(val screen: Screen, val icon: ImageVector, val label: String, val testTag: String)
 
 @Composable
-fun AppBottomDock(
-    currentScreen: Screen,
-    accentColor: Color,
-    onNavigate: (Screen) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+fun AppBottomDock(currentScreen: Screen, accentColor: Color, onNavigate: (Screen) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val showLabels = LocalDensity.current.fontScale <= 1.15f
+    val smallScreen = LocalConfiguration.current.screenWidthDp < 360
     val items = remember {
         listOf(
-            DockNavItem(
-                screen = Screen.DASHBOARD,
-                icon = Icons.Default.Dashboard,
-                label = "Início",
-                testTag = "dock_nav_dashboard"
-            ),
-            DockNavItem(
-                screen = Screen.FOCUS_TIME,
-                icon = Icons.Default.Lock,
-                label = "Bloqueio & Rotinas",
-                testTag = "dock_nav_lock_routines"
-            ),
-            DockNavItem(
-                screen = Screen.STATISTICS,
-                icon = Icons.Default.BarChart,
-                label = "Estatísticas",
-                testTag = "dock_nav_status"
-            ),
-            DockNavItem(
-                screen = Screen.FRIENDS_PANEL,
-                icon = Icons.Default.Groups,
-                label = "Amigos",
-                testTag = "dock_nav_friends"
-            ),
-            DockNavItem(
-                screen = Screen.APP_SELECTION,
-                icon = Icons.Default.Apps,
-                label = "Apps",
-                testTag = "dock_nav_apps"
-            ),
-            DockNavItem(
-                screen = Screen.SETTINGS,
-                icon = Icons.Default.Settings,
-                label = "Ajustes",
-                testTag = "dock_nav_settings"
-            )
+            DockNavItem(Screen.DASHBOARD, LockInIcons.Home, "Início", "dock_nav_dashboard"),
+            DockNavItem(Screen.FOCUS_TIME, LockInIcons.Focus, "Foco", "dock_nav_lock_routines"),
+            DockNavItem(Screen.STATISTICS, LockInIcons.Usage, "Uso", "dock_nav_status"),
+            DockNavItem(Screen.FRIENDS_PANEL, LockInIcons.Friends, "Amigos", "dock_nav_friends"),
+            DockNavItem(Screen.APP_SELECTION, LockInIcons.Apps, "Apps", "dock_nav_apps")
         )
     }
-
-    val isDark = com.example.ui.theme.LocalIsDarkTheme.current
-    val dockBg = MaterialTheme.colorScheme.surface
-    val dockBorder = MaterialTheme.colorScheme.outlineVariant
-    val selectedPillBg = accentColor.copy(alpha = if (isDark) 0.18f else 0.12f)
-    val unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant
-
-    // Outer floating pill dock with rounded corners and subtle shadow/border
-    Box(
-        modifier = modifier.widthIn(max = 336.dp)
-            .shadow(
-                elevation = 8.dp,
-                shape = RoundedCornerShape(32.dp),
-                ambientColor = if (isDark) Color(0x33000000) else Color(0x14000000),
-                spotColor = if (isDark) Color(0x4D000000) else Color(0x1F000000)
-            )
-            .clip(RoundedCornerShape(32.dp))
-            .background(dockBg)
-            .border(1.dp, dockBorder, RoundedCornerShape(32.dp))
-            .padding(horizontal = 6.dp, vertical = 6.dp)
-    ) {
-        Row(
-            modifier = Modifier.selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            items.forEach { item ->
-                val isSelected = when (item.screen) {
-                    Screen.DASHBOARD -> currentScreen == Screen.DASHBOARD
-                    Screen.FOCUS_TIME -> currentScreen == Screen.FOCUS_TIME
-                    Screen.STATISTICS -> currentScreen == Screen.STATISTICS
-                    Screen.FRIENDS_PANEL -> currentScreen == Screen.FRIENDS_PANEL
-                    Screen.APP_SELECTION -> currentScreen == Screen.APP_SELECTION || currentScreen == Screen.CLOCK_LIMIT || currentScreen == Screen.WEB_LINKS
-                    Screen.SETTINGS -> currentScreen == Screen.SETTINGS || currentScreen == Screen.STYLING || currentScreen == Screen.RESET_SETTINGS || currentScreen == Screen.PERMISSIONS
-                    else -> currentScreen == item.screen
-                }
-
-                val animatedBgColor by animateColorAsState(
-                    targetValue = if (isSelected) selectedPillBg else Color.Transparent,
-                    label = "dock_pill_bg_${item.screen}"
-                )
-
-                val iconTint by animateColorAsState(
-                    targetValue = if (isSelected) accentColor else unselectedIconColor,
-                    label = "dock_pill_tint_${item.screen}"
-                )
-
-                Box(
-                    modifier = Modifier
-                        .height(48.dp)
-                        .weight(1f)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(animatedBgColor)
-                        .selectable(selected = isSelected, role = Role.Tab, onClick = {
-                            if (currentScreen != item.screen) {
-                                com.example.util.AppHaptics.tap(context)
-                                onNavigate(item.screen)
-                            }
-                        })
-                        .testTag(item.testTag),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = item.label,
-                        tint = iconTint,
-                        modifier = Modifier.size(22.dp)
-                    )
+    val selectedScreen = when (currentScreen) {
+        Screen.CLOCK_LIMIT, Screen.WEB_LINKS -> Screen.APP_SELECTION
+        Screen.STYLING, Screen.RESET_SETTINGS, Screen.PERMISSIONS -> Screen.SETTINGS
+        else -> currentScreen
+    }
+    val selectedIndex = items.indexOfFirst { it.screen == selectedScreen }
+    val background = MaterialTheme.colorScheme.surfaceContainerHigh
+    val border = MaterialTheme.colorScheme.outlineVariant
+    fun navigate(screen: Screen) {
+        if (currentScreen != screen) {
+            com.example.util.AppHaptics.tap(context)
+            onNavigate(screen)
+        }
+    }
+    Row(modifier.widthIn(max = 416.dp).fillMaxWidth().selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BoxWithConstraints(Modifier.weight(1f)
+            .shadow(LockInDesign.dockElevation, CircleShape, clip = false)
+            .clip(CircleShape).background(background).border(1.dp, border, CircleShape).padding(4.dp)) {
+            val cellWidth = maxWidth / items.size
+            val offset by animateDpAsState(cellWidth * selectedIndex.coerceAtLeast(0),
+                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium), label = "dock_selection_position")
+            val selectionAlpha by animateFloatAsState(if (selectedIndex < 0) 0f else 1f, label = "dock_selection_visibility")
+            Box(Modifier.align(Alignment.CenterStart).offset(x = offset)
+                .width(cellWidth).height(LockInDesign.dockItemHeight)
+                .graphicsLayer { alpha = selectionAlpha }.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                items.forEachIndexed { index, item ->
+                    val selected = index == selectedIndex
+                    val tint by animateColorAsState(if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                        label = "dock_tint_$index")
+                    Column(Modifier.weight(1f).heightIn(min = LockInDesign.dockItemHeight).clip(CircleShape)
+                        .semantics { if (!showLabels) contentDescription = item.label }
+                        .selectable(selected, role = Role.Tab, onClick = { navigate(item.screen) }).testTag(item.testTag),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Icon(item.icon, null, tint = tint, modifier = Modifier.size(21.dp))
+                        if (showLabels) Text(item.label, fontSize = 10.sp, lineHeight = 13.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, color = tint,
+                            modifier = Modifier.padding(top = 2.dp))
+                    }
                 }
             }
+        }
+        val settingsSelected = selectedScreen == Screen.SETTINGS
+        Box(Modifier.size(if (smallScreen) 48.dp else 52.dp)
+            .shadow(LockInDesign.dockElevation, CircleShape, clip = false).clip(CircleShape)
+            .background(if (settingsSelected) MaterialTheme.colorScheme.primaryContainer else background)
+            .border(1.dp, if (settingsSelected) accentColor.copy(alpha = .35f) else border, CircleShape)
+            .semantics { contentDescription = "Ajustes" }
+            .selectable(settingsSelected, role = Role.Tab, onClick = { navigate(Screen.SETTINGS) })
+            .testTag("dock_nav_settings"), contentAlignment = Alignment.Center) {
+            Icon(LockInIcons.Settings, null, tint = if (settingsSelected) accentColor else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp))
         }
     }
 }

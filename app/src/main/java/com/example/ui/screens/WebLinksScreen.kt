@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.RestrictedAppEntity
 import com.example.data.local.RestrictedWebsiteEntity
-import com.example.ui.components.DotMatrixPattern
 import com.example.ui.components.NothingCard
 import com.example.ui.theme.CmfBorder
 import com.example.ui.theme.CmfDark
@@ -82,7 +81,6 @@ fun WebLinksScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            DotMatrixPattern(modifier = Modifier.fillMaxSize())
 
             Column(
                 modifier = Modifier
@@ -102,30 +100,25 @@ fun WebLinksScreen(
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = CmfDark
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "LINKS DA WEB LIMITADOS",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Monospace,
-                        color = CmfDark,
-                        letterSpacing = 1.sp
+                        text = "Limites de sites",
+                        style = MaterialTheme.typography.titleLarge
                     )
                 }
 
                 // Add URL Input Card
                 NothingCard(
-                    title = "ADICIONAR SITE OU DOMÍNIO",
-                    badge = "NOVO LINK"
+                    title = "Adicionar site"
                 ) {
                     Column {
                         Text(
-                            text = "Limite o uso de sites da web em navegadores (Chrome, Samsung Internet, etc.) caso não tenham app ou queira reforçar:",
-                            fontSize = 11.sp,
-                            color = CmfMutedText,
+                            text = "Cada site começa com um limite de 15 minutos.",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 16.sp
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -137,7 +130,8 @@ fun WebLinksScreen(
                             OutlinedTextField(
                                 value = newUrlInput,
                                 onValueChange = { newUrlInput = it },
-                                placeholder = { Text("Ex: reddit.com") },
+                                label = { Text("Domínio") },
+                                placeholder = { Text("exemplo.com") },
                                 singleLine = true,
                                 modifier = Modifier
                                     .weight(1f)
@@ -145,15 +139,16 @@ fun WebLinksScreen(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = accentColor,
-                                    unfocusedBorderColor = CmfBorder,
-                                    focusedContainerColor = CmfWhite,
-                                    unfocusedContainerColor = CmfLightGray.copy(alpha = 0.3f)
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                                 )
                             )
 
                             Spacer(modifier = Modifier.width(8.dp))
 
                             Button(
+                                enabled = cleanDomain(newUrlInput).isNotBlank(),
                                 onClick = {
                                     val cleaned = cleanDomain(newUrlInput)
                                     if (cleaned.isNotBlank()) {
@@ -186,7 +181,7 @@ fun WebLinksScreen(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = accentColor,
-                                    contentColor = Color.White
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             ) {
                                 Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar")
@@ -201,8 +196,8 @@ fun WebLinksScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFFFFF9F5), RoundedCornerShape(8.dp))
-                        .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                        .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -214,9 +209,9 @@ fun WebLinksScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Sincronização automática: ao limitar um app (ex: Facebook), o site correspondente (facebook.com) também é bloqueado pelo mesmo timer.",
-                            fontSize = 11.sp,
-                            color = CmfDark,
+                            text = "Sites vinculados a um app compartilham o limite dele.",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 15.sp
                         )
                     }
@@ -225,11 +220,11 @@ fun WebLinksScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "SITES ATUALMENTE MONITORADOS (${websites.size}):",
-                    fontSize = 10.sp,
+                    text = "Sites monitorados (${websites.size})",
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    color = CmfMutedText
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -240,6 +235,10 @@ fun WebLinksScreen(
                         .weight(1f),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    if (websites.isEmpty()) item {
+                        Text("Adicione um domínio acima para acompanhar seu tempo no navegador.",
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     items(websites, key = { it.id }) { web ->
                         WebItemRow(
                             website = web,
@@ -269,9 +268,9 @@ fun WebLinksScreen(
                         Text(
                             text = "APP JÁ CONFIGURADO",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
-                            color = CmfDark
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = com.example.ui.theme.BlockyFontFamily,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
@@ -279,7 +278,7 @@ fun WebLinksScreen(
                     Text(
                         text = "O site '$pendingDomainToAdd' já possui o aplicativo correspondente ($redundantAppInfo) selecionado no Lock in!\n\nO Lock in sincroniza o site e o app automaticamente para evitar redundâncias e manter o mesmo tempo limite.",
                         fontSize = 13.sp,
-                        color = CmfDark,
+                        color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = 18.sp
                     )
                 },
@@ -300,17 +299,17 @@ fun WebLinksScreen(
                             containerColor = accentColor,
                             contentColor = Color.White
                         ),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {
                         Text("Adicionar Mesmo Assim", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showRedundancyAlert = false }) {
-                        Text("Cancelar", color = CmfMutedText, fontSize = 12.sp)
+                        Text("Cancelar", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     }
                 },
-                containerColor = CmfWhite,
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(12.dp)
             )
         }
@@ -327,8 +326,8 @@ fun WebItemRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(CmfWhite)
-            .border(1.dp, CmfBorder, RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -349,14 +348,14 @@ fun WebItemRow(
                     text = website.domain,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    color = CmfDark
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = if (website.isBlocked) "Bloqueado • 00:00" else "${website.remainingSeconds / 60}m restantes",
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = if (website.isBlocked) accentColor else CmfMutedText
+                    fontFamily = com.example.ui.theme.BlockyFontFamily,
+                    color = if (website.isBlocked) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -365,7 +364,7 @@ fun WebItemRow(
             Icon(
                 imageVector = Icons.Default.Delete,
                 contentDescription = "Remover",
-                tint = CmfMutedText
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

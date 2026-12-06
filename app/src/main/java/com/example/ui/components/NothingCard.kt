@@ -36,8 +36,9 @@ fun NothingCard(
     badge: String? = null,
     backgroundColor: Color = Color.Unspecified,
     borderColor: Color = Color.Unspecified,
-    cornerRadius: Dp = 18.dp,
+    cornerRadius: Dp = com.example.ui.theme.LockInDesign.cardRadius,
     onClick: (() -> Unit)? = null,
+    contentPadding: Dp = com.example.ui.theme.LockInDesign.cardPadding,
     content: @Composable () -> Unit
 ) {
     val accentColor = LocalCustomTextColor.current
@@ -45,7 +46,7 @@ fun NothingCard(
     val resolvedBorder = if (borderColor != Color.Unspecified) borderColor else MaterialTheme.colorScheme.outlineVariant
 
     val clickableModifier = if (onClick != null) {
-        modifier.tactilePress(scaleDown = 0.97f, onClick = onClick)
+        modifier.tactilePress(scaleDown = 0.99f, onClick = onClick)
     } else {
         modifier
     }
@@ -56,7 +57,7 @@ fun NothingCard(
             .clip(RoundedCornerShape(cornerRadius))
             .background(resolvedBg)
             .border(1.dp, resolvedBorder, RoundedCornerShape(cornerRadius))
-            .padding(16.dp)
+            .padding(contentPadding)
     ) {
 
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -69,12 +70,12 @@ fun NothingCard(
                 ) {
                     if (title != null) {
                         Text(
-                            text = title.uppercase(),
-                            fontSize = 12.sp,
+                            text = title,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = BlockyFontFamily,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            letterSpacing = 0.5.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            letterSpacing = 0.sp,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
@@ -88,17 +89,17 @@ fun NothingCard(
                     if (badge != null) {
                         Box(
                             modifier = Modifier
-                                .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(2.dp))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = badge.uppercase(),
-                                fontSize = 10.sp,
+                                text = badge,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = BlockyFontFamily,
                                 color = accentColor,
-                                softWrap = false,
-                                maxLines = 1
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
