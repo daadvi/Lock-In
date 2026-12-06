@@ -57,7 +57,11 @@ android {
   testOptions {
     unitTests {
       isIncludeAndroidResources = true
-      all { it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2") }
+      all {
+        it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+        // Isolate Compose/Robolectric scheduler state between test classes (robolectric/robolectric#7055).
+        it.forkEvery = 1L
+      }
     }
   }
   dependenciesInfo {
