@@ -239,7 +239,7 @@ fun AppSelectionScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (selectedTab == 0) accentColor else Color.Transparent)
+                            .background(if (selectedTab == 0) MaterialTheme.colorScheme.primary else Color.Transparent)
                             .selectable(selectedTab == 0, role = Role.Tab) { selectedTab = 0 }
                             .heightIn(min = 48.dp)
                             .padding(vertical = 8.dp)
@@ -260,7 +260,7 @@ fun AppSelectionScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (selectedTab == 1) accentColor else Color.Transparent)
+                            .background(if (selectedTab == 1) MaterialTheme.colorScheme.primary else Color.Transparent)
                             .selectable(selectedTab == 1, role = Role.Tab) { selectedTab = 1 }
                             .heightIn(min = 48.dp)
                             .padding(vertical = 8.dp)
@@ -281,14 +281,14 @@ fun AppSelectionScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(18.dp)
-                                        .background(if (selectedTab == 1) MaterialTheme.colorScheme.onPrimary else accentColor, CircleShape),
+                                        .background(if (selectedTab == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = "${appGroups.size}",
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (selectedTab == 1) accentColor else MaterialTheme.colorScheme.onPrimary
+                                        color = if (selectedTab == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                             }
@@ -1165,7 +1165,7 @@ fun AppItemRow(
                     onCheckedChange = { onInProgressAttempt?.invoke() },
                     colors = CheckboxDefaults.colors(
                         checkedColor = MaterialTheme.colorScheme.primary,
-                        checkmarkColor = Color.White
+                        checkmarkColor = MaterialTheme.colorScheme.onPrimary
                     )
                 )
             } else if (groupName != null) {
@@ -1183,7 +1183,7 @@ fun AppItemRow(
                     onCheckedChange = { onDepletedAttempt?.invoke() },
                     colors = CheckboxDefaults.colors(
                         checkedColor = Color(0xFFE53935),
-                        checkmarkColor = Color.White
+                        checkmarkColor = MaterialTheme.colorScheme.onPrimary
                     )
                 )
             } else {
@@ -1191,8 +1191,8 @@ fun AppItemRow(
                     checked = isSelected,
                     onCheckedChange = { onToggleSelect(it) },
                     colors = CheckboxDefaults.colors(
-                        checkedColor = accentColor,
-                        checkmarkColor = Color.White
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        checkmarkColor = MaterialTheme.colorScheme.onPrimary
                     )
                 )
             }
@@ -1574,7 +1574,7 @@ fun AppItemRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                            .background(if (isAbsoluteMode) accentColor.copy(alpha = 0.08f) else Color.Transparent)
+                            .background(if (isAbsoluteMode) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else Color.Transparent)
                             .border(
                                 width = if (isAbsoluteMode) 1.5.dp else 1.dp,
                                 color = if (isAbsoluteMode) accentColor else CmfBorder,
@@ -1599,7 +1599,7 @@ fun AppItemRow(
                             modifier = Modifier
                                 .size(20.dp)
                                 .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(if (isAbsoluteMode) accentColor else Color.Transparent)
+                                .background(if (isAbsoluteMode) MaterialTheme.colorScheme.primary else Color.Transparent)
                                 .border(2.dp, if (isAbsoluteMode) accentColor else CmfMutedText, androidx.compose.foundation.shape.CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
@@ -1608,7 +1608,7 @@ fun AppItemRow(
                                     modifier = Modifier
                                         .size(8.dp)
                                         .clip(androidx.compose.foundation.shape.CircleShape)
-                                        .background(Color.White)
+                                        .background(MaterialTheme.colorScheme.onPrimary)
                                 )
                             }
                         }
@@ -1655,7 +1655,7 @@ fun AppItemRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                            .background(if (isShortsMode) accentColor.copy(alpha = 0.08f) else Color.Transparent)
+                            .background(if (isShortsMode) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else Color.Transparent)
                             .border(
                                 width = if (isShortsMode) 1.5.dp else 1.dp,
                                 color = if (isShortsMode) accentColor else CmfBorder,
@@ -1680,7 +1680,7 @@ fun AppItemRow(
                             modifier = Modifier
                                 .size(20.dp)
                                 .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(if (isShortsMode) accentColor else Color.Transparent)
+                                .background(if (isShortsMode) MaterialTheme.colorScheme.primary else Color.Transparent)
                                 .border(2.dp, if (isShortsMode) accentColor else CmfMutedText, androidx.compose.foundation.shape.CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
@@ -1689,7 +1689,7 @@ fun AppItemRow(
                                     modifier = Modifier
                                         .size(8.dp)
                                         .clip(androidx.compose.foundation.shape.CircleShape)
-                                        .background(Color.White)
+                                        .background(MaterialTheme.colorScheme.onPrimary)
                                 )
                             }
                         }
@@ -2054,7 +2054,7 @@ private fun LimitNumberBox(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                                    .background(if (customText == preset.toString()) accentColor else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                                    .background(if (customText == preset.toString()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
                                     .clickable { customText = preset.toString() }
                                     .padding(vertical = 6.dp),
                                 contentAlignment = Alignment.Center
@@ -2063,7 +2063,7 @@ private fun LimitNumberBox(
                                     text = "${preset}m",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (customText == preset.toString()) Color.White else MaterialTheme.colorScheme.onSurface
+                                    color = if (customText == preset.toString()) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }

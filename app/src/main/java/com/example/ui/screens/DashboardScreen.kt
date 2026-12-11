@@ -686,7 +686,7 @@ fun AdjustScreenTimeDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                        .background(if (isEnabled) accentColor.copy(alpha = 0.12f) else cardBg)
+                        .background(if (isEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else cardBg)
                         .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.4f) else (if (isDark) Color(0xFF3F3F46) else CmfBorder), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -710,8 +710,8 @@ fun AdjustScreenTimeDialog(
                         checked = isEnabled,
                         onCheckedChange = { isEnabled = it },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = accentColor
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
                         )
                     )
                 }
@@ -832,7 +832,7 @@ fun AdjustScreenTimeDialog(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (isSel) accentColor else pillBg)
+                                .background(if (isSel) MaterialTheme.colorScheme.primary else pillBg)
                                 .clickable {
                                     tempMinutes = mins
                                     minutesInput = mins.toString()
@@ -845,7 +845,7 @@ fun AdjustScreenTimeDialog(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = com.example.ui.theme.BlockyFontFamily,
-                                color = if (isSel) Color.White else pillTextColor
+                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else pillTextColor
                             )
                         }
                     }
@@ -891,7 +891,7 @@ fun AdjustScreenTimeDialog(
                             modifier = Modifier
                                 .weight(if (hrs == 24) 1.4f else 1f)
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (isSel) accentColor else pillBg)
+                                .background(if (isSel) MaterialTheme.colorScheme.primary else pillBg)
                                 .clickable { tempResetHours = hrs }
                                 .padding(vertical = 6.dp),
                             contentAlignment = Alignment.Center
@@ -901,7 +901,7 @@ fun AdjustScreenTimeDialog(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = com.example.ui.theme.BlockyFontFamily,
-                                color = if (isSel) Color.White else pillTextColor
+                                color = if (isSel) MaterialTheme.colorScheme.onPrimary else pillTextColor
                             )
                         }
                     }

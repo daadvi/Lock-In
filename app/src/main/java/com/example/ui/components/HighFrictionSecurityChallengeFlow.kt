@@ -449,8 +449,8 @@ fun HighFrictionSecurityChallengeFlow(
                                     .clip(RoundedCornerShape(6.dp))
                                     .background(
                                         when {
-                                            isCompleted -> accentColor
-                                            isCurrent -> accentColor.copy(alpha = 0.15f)
+                                            isCompleted -> MaterialTheme.colorScheme.primary
+                                            isCurrent -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                                             else -> MaterialTheme.colorScheme.surfaceVariant
                                         }
                                     )

@@ -418,7 +418,7 @@ fun ChangeLockLevelDialog(
                                                     .clip(CircleShape)
                                                     .background(
                                                         if (i < successfulPassCount) Color(0xFF10B981)
-                                                        else if (i == successfulPassCount) accentColor
+                                                        else if (i == successfulPassCount) MaterialTheme.colorScheme.primary
                                                         else borderColor
                                                     ),
                                                 contentAlignment = Alignment.Center

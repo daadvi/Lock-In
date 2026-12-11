@@ -433,7 +433,7 @@ fun FocusTimeScreen(
                                                         modifier = Modifier
                                                             .weight(1f)
                                                             .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                                                            .background(if (isSel) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                                                            .background(if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                                             .border(
                                                                 width = 1.dp,
                                                                 color = if (isSel) accentColor else MaterialTheme.colorScheme.outline,
@@ -1007,7 +1007,7 @@ fun FocusTimeScreen(
                                                         modifier = Modifier
                                                             .size(6.dp)
                                                             .clip(CircleShape)
-                                                            .background(if (appRoutineList.any { it.isEnabled }) accentColor else Color.Gray)
+                                                            .background(if (appRoutineList.any { it.isEnabled }) MaterialTheme.colorScheme.primary else Color.Gray)
                                                     )
                                                     Spacer(modifier = Modifier.width(4.dp))
                                                     Text(
@@ -1635,7 +1635,7 @@ fun AppRoutineDetailCard(
                 onCheckedChange = onToggleEnabled,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedTrackColor = accentColor
+                    checkedTrackColor = MaterialTheme.colorScheme.primary
                 )
             )
         }

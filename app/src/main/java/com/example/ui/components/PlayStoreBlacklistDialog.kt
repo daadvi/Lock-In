@@ -141,7 +141,7 @@ fun PlayStoreBlacklistDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isEnabled) accentColor.copy(alpha = 0.08f) else Color(0xFFF7F7F9))
+                        .background(if (isEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else Color(0xFFF7F7F9))
                         .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -167,8 +167,8 @@ fun PlayStoreBlacklistDialog(
                             PlayStoreBlacklistManager.setBlacklistEnabled(context, checked)
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = accentColor
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
                         )
                     )
                 }

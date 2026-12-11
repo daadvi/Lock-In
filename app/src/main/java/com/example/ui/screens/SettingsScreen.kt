@@ -553,14 +553,14 @@ fun NothingSwitch(
         animationSpec = spring(stiffness = 500f), label = "switch_thumb"
     )
     Box(modifier.width(44.dp).height(26.dp).clip(RoundedCornerShape(13.dp))
-        .background(if (checked) accentColor.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceVariant)
+        .background(if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
         .border(1.dp, if (checked) accentColor.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline,
             RoundedCornerShape(13.dp))
         .then(if (onCheckedChange != null) Modifier.toggleable(checked, role = Role.Switch,
             onValueChange = onCheckedChange) else Modifier)
         .padding(4.dp), contentAlignment = Alignment.CenterStart) {
         Box(Modifier.offset(x = thumbOffset).size(18.dp).clip(CircleShape)
-            .background(if (checked) accentColor else MaterialTheme.colorScheme.onSurfaceVariant))
+            .background(if (checked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant))
     }
 }
 

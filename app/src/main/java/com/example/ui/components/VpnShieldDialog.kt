@@ -115,7 +115,7 @@ fun VpnShieldDialog(
                             modifier = Modifier
                                 .size(38.dp)
                                 .background(
-                                    if (isVpnRunning) Color(0xFF22C55E).copy(alpha = 0.15f) else accentColor.copy(alpha = 0.15f),
+                                    if (isVpnRunning) Color(0xFF22C55E).copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                                     CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -207,8 +207,8 @@ fun VpnShieldDialog(
                             }
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = if (isVpnRunning) Color(0xFF22C55E) else accentColor,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = if (isVpnRunning) Color(0xFF22C55E) else MaterialTheme.colorScheme.primary,
                             uncheckedThumbColor = primaryText,
                             uncheckedTrackColor = borderColor
                         ),

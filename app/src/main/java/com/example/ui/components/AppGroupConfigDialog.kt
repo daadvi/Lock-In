@@ -431,7 +431,7 @@ fun GroupAppPickerDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (isChosen) accentColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant)
+                                .background(if (isChosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant)
                                 .border(
                                     width = if (isChosen) 1.dp else 0.dp,
                                     color = if (isChosen) accentColor else Color.Transparent,

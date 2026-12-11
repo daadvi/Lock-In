@@ -430,7 +430,7 @@ fun AccountSyncDialog(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (!isRegisterTab) accentColor else Color.Transparent)
+                                .background(if (!isRegisterTab) MaterialTheme.colorScheme.primary else Color.Transparent)
                                 .clickable {
                                     isRegisterTab = false
                                     errorMessage = null
@@ -450,7 +450,7 @@ fun AccountSyncDialog(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (isRegisterTab) accentColor else Color.Transparent)
+                                .background(if (isRegisterTab) MaterialTheme.colorScheme.primary else Color.Transparent)
                                 .clickable {
                                     isRegisterTab = true
                                     errorMessage = null
@@ -498,7 +498,7 @@ fun AccountSyncDialog(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable {
                                         selectedProvider = provider
                                         if (provider.defaultDomain.isNotBlank()) {

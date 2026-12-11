@@ -750,7 +750,7 @@ fun AppConfigDialog(
                             .testTag("save_app_config_button"),
                         enabled = !isDepleted && !app.isLimitEditingLocked,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isDepleted || app.isLimitEditingLocked) Color.Gray else accentColor,
+                            containerColor = if (isDepleted || app.isLimitEditingLocked) Color.Gray else MaterialTheme.colorScheme.primary,
                             disabledContainerColor = Color(0xFF6B7280),
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                             disabledContentColor = Color(0xFFD1D5DB)
@@ -861,7 +861,7 @@ private fun PresetChipsRow(
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(if (isSel) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                    .background(if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                     .selectable(selected = isSel, role = Role.RadioButton) { onSelect(preset) }
                     .heightIn(min = 44.dp)
                     .padding(vertical = 7.dp)
