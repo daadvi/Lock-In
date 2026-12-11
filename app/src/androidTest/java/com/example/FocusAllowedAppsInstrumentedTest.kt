@@ -247,7 +247,7 @@ class FocusAllowedAppsInstrumentedTest {
         val pkg = "com.android.deskclock"
         checkNotNull(app.packageManager.getLaunchIntentForPackage(pkg))
         val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
-        shell("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg")
+        shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg")
         await("The pre-existing task should open") {
             acceptTestAppPrompt(label)
             automation.rootInActiveWindow?.packageName?.toString() == pkg
@@ -265,6 +265,7 @@ class FocusAllowedAppsInstrumentedTest {
             instrumentation.runOnMainSync { FocusTimeManager.startFocusSession(app, 10, selected) }
         }
         await("The focus lock should appear before Recents") { lockIsVisible() }
+        automation.waitForIdle(300L, 5000L)
         repeat(3) {
             shell("input keyevent KEYCODE_APP_SWITCH")
             SystemClock.sleep(350)
@@ -273,11 +274,11 @@ class FocusAllowedAppsInstrumentedTest {
                 val bounds = Rect().also { card.getBoundsInScreen(it) }
                 shell("input tap ${bounds.centerX()} ${bounds.centerY()}")
             }
-            shell("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg --activity-reorder-to-front")
+            shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg --activity-reorder-to-front")
             await("An existing task selected from Recents must be blocked") { lockIsVisible() }
             SystemClock.sleep(1500)
-            assertTrue(lockIsVisible())
-            assertTrue(FocusTimeManager.isFocusTimeActive(app))
+            assertTrue("Lock must remain in front: ${currentWindow()}; root=${automation.rootInActiveWindow?.packageName}", lockIsVisible())
+            assertTrue("The session must remain active", FocusTimeManager.isFocusTimeActive(app))
         }
         capture(if (routine) "recents-routine" else "recents-focus")
     }
