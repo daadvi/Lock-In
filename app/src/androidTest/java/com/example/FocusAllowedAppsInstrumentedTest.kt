@@ -66,6 +66,10 @@ class FocusAllowedAppsInstrumentedTest {
 
     private fun acceptTestAppPrompt(label: String) {
         val root = automation.rootInActiveWindow ?: return
+        if (root.packageName?.toString() == app.packageName &&
+            root.findAccessibilityNodeInfosByText("Seu painel").isNotEmpty()) {
+            root.findAccessibilityNodeInfosByText("Entendi").firstOrNull()?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        }
         if (root.packageName?.toString() == "com.android.permissioncontroller" &&
             root.findAccessibilityNodeInfosByText(label).isNotEmpty()) {
             for (id in listOf("permission_allow_button", "permission_allow_all_button")) {
@@ -111,7 +115,8 @@ class FocusAllowedAppsInstrumentedTest {
         shell("am start -n ${app.packageName}/com.example.MainActivity")
         await("Main activity should be ready") {
             acceptTestAppPrompt(app.packageManager.getApplicationLabel(app.applicationInfo).toString())
-            currentWindow().contains("com.example.MainActivity")
+            currentWindow().contains("com.example.MainActivity") &&
+                com.example.ui.components.FirstVisitHints.wasVisited(app, Screen.DASHBOARD)
         }
     }
 
@@ -237,4 +242,48 @@ class FocusAllowedAppsInstrumentedTest {
         FocusTimeManager.setAllRoutines(app, emptyList())
         assertEquals("The routine screen must not overwrite the user's focus choices", defaults, FocusTimeManager.getAllowedPackages(app))
     }
+
+    private fun exerciseRecents(routine: Boolean) {
+        val pkg = "com.android.deskclock"
+        checkNotNull(app.packageManager.getLaunchIntentForPackage(pkg))
+        val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
+        shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg")
+        await("The pre-existing task should open") {
+            acceptTestAppPrompt(label)
+            automation.rootInActiveWindow?.packageName?.toString() == pkg
+        }
+        if (routine) {
+            val now = Calendar.getInstance()
+            val minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+            val start = (minute + 1439) % 1440
+            val end = (minute + 10) % 1440
+            FocusTimeManager.setAllRoutines(app, listOf(FocusRoutine(name = "QA Recentes",
+                startHour = start / 60, startMinute = start % 60, endHour = end / 60, endMinute = end % 60,
+                allowedPackages = selected)))
+            app.sendBroadcast(Intent(app, FocusRoutineAlarmReceiver::class.java))
+        } else {
+            instrumentation.runOnMainSync { FocusTimeManager.startFocusSession(app, 10, selected) }
+        }
+        await("The focus lock should appear before Recents") { lockIsVisible() }
+        automation.waitForIdle(300L, 5000L)
+        repeat(3) {
+            shell("input keyevent KEYCODE_APP_SWITCH")
+            SystemClock.sleep(350)
+            val card = automation.rootInActiveWindow?.findAccessibilityNodeInfosByText(label)?.firstOrNull()
+            if (card != null) {
+                val bounds = Rect().also { card.getBoundsInScreen(it) }
+                shell("input tap ${bounds.centerX()} ${bounds.centerY()}")
+            }
+            shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg --activity-reorder-to-front")
+            await("An existing task selected from Recents must be blocked") { lockIsVisible() }
+            SystemClock.sleep(1500)
+            assertTrue("Lock must remain in front: ${currentWindow()}; root=${automation.rootInActiveWindow?.packageName}", lockIsVisible())
+            assertTrue("The session must remain active", FocusTimeManager.isFocusTimeActive(app))
+        }
+        capture(if (routine) "recents-routine" else "recents-focus")
+    }
+
+    @Test fun directFocusBlocksExistingTasksThroughRecents() = exerciseRecents(false)
+
+    @Test fun routineBlocksExistingTasksThroughRecents() = exerciseRecents(true)
 }

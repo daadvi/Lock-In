@@ -25,6 +25,18 @@ data class RestrictedAppEntity(
     val associatedWebsites: String = "",
     val lastUsedTimestamp: Long = 0L
 ) {
+    val isLimitEditingLocked: Boolean
+        get() {
+            if (!isLimited) return false
+            fun spent(minutes: Int, seconds: Long) = minutes > 0 && seconds < minutes * 60L
+            if (useAbsoluteTime) return isBlocked || spent(individualLimitMinutes, individualRemainingSeconds)
+            val hasShort = (hasShortVideoContent || isShortVideoPlatform) && shortVideoLimitMinutes > 0
+            val hasLong = (hasVideoContent || limitLongVideosAlso) && longVideoLimitMinutes > 0
+            return (hasShort && spent(shortVideoLimitMinutes, shortVideoRemainingSeconds)) ||
+                (hasLong && spent(longVideoLimitMinutes, longVideoRemainingSeconds)) ||
+                (!hasShort && !hasLong && spent(individualLimitMinutes, individualRemainingSeconds))
+        }
+
     val totalAvailableSeconds: Long
         get() {
             if (!isLimited) return 0L

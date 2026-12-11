@@ -297,6 +297,35 @@ class FocusLockPersistenceTest {
         assertEquals(1, routineAlarms().size)
     }
 
+    private fun switchExistingTaskThroughRecents(routine: Boolean) {
+        val service = Robolectric.buildService(LockInAccessibilityService::class.java).create().get()
+            .also { services.add(it) }
+        if (routine) {
+            FocusTimeManager.setAllRoutines(app, listOf(FocusRoutine(name = "Recents QA",
+                startHour = 0, startMinute = 0, endHour = 23, endMinute = 59,
+                allowedPackages = listOf("com.android.messaging"))))
+        } else {
+            FocusTimeManager.startFocusSession(app, 5, listOf("com.android.messaging"))
+        }
+        assertTrue(FocusTimeManager.policySnapshot(app).active)
+        lockLaunches()
+        setCurrentWindow(service, "com.android.calculator2")
+        org.robolectric.util.ReflectionHelpers.setStaticField(LockInAccessibilityService::class.java,
+            "foregroundPackage", "com.android.messaging")
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOWS_CHANGED).apply {
+            packageName = "com.android.systemui"
+        }
+        service.onAccessibilityEvent(event)
+        event.recycle()
+        shadowOf(service.eventHandler.looper).idleFor(700, java.util.concurrent.TimeUnit.MILLISECONDS)
+        assertTrue("An existing unlisted task must not escape through Recents", lockLaunches().isNotEmpty())
+        assertTrue(FocusTimeManager.policySnapshot(app).active)
+    }
+
+    @Test fun directFocusRechecksTheLiveWindowAfterRecents() = switchExistingTaskThroughRecents(false)
+
+    @Test fun routineRechecksTheLiveWindowAfterRecents() = switchExistingTaskThroughRecents(true)
+
     @Test
     fun disablingRoutineCancelsItsStartAlarm() {
         val routine = FocusRoutine(

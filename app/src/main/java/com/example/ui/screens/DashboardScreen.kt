@@ -441,7 +441,7 @@ fun DashboardScreen(
                                         onClick = {
                                             if (app.isLimitDepleted) {
                                                 blockedAppForUnlock = app
-                                            } else if (app.isUsageInProgress) {
+                                            } else if (app.isLimitEditingLocked) {
                                                 inProgressAppNotice = app
                                             } else {
                                                 selectedAppForConfig = app

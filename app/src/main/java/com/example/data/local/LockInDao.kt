@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -27,6 +28,20 @@ interface LockInDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateApp(app: RestrictedAppEntity)
+
+    @Transaction
+    suspend fun saveAppConfiguration(app: RestrictedAppEntity): Boolean {
+        if (getApp(app.packageName)?.isLimitEditingLocked == true) return false
+        insertOrUpdateApp(app)
+        return true
+    }
+
+    @Transaction
+    suspend fun removeAppConfiguration(packageName: String): Boolean {
+        if (getApp(packageName)?.isLimitEditingLocked == true) return false
+        deleteApp(packageName)
+        return true
+    }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertApps(apps: List<RestrictedAppEntity>)
