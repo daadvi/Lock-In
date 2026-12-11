@@ -47,6 +47,7 @@ internal object LauncherAppsCatalog {
         val result = pm.queryIntentActivities(intent, 0).mapNotNull {
             val pkg = it.activityInfo.packageName
             val label = it.loadLabel(pm).toString()
+            // Never show Lock in itself in the app limit selection list
             if (AppFilterHelper.isLockInSelfApp(app, pkg, label)) null else LauncherApp(pkg, label)
         }.distinctBy { it.packageName }
         cached = result
