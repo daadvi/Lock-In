@@ -244,10 +244,14 @@ class FocusAllowedAppsInstrumentedTest {
     }
 
     private fun exerciseRecents(routine: Boolean) {
-        val pkg = "com.android.calculator2"
+        val pkg = "com.android.deskclock"
         checkNotNull(app.packageManager.getLaunchIntentForPackage(pkg))
+        val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
         shell("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg")
-        await("The pre-existing task should open") { automation.rootInActiveWindow?.packageName?.toString() == pkg }
+        await("The pre-existing task should open") {
+            acceptTestAppPrompt(label)
+            automation.rootInActiveWindow?.packageName?.toString() == pkg
+        }
         if (routine) {
             val now = Calendar.getInstance()
             val minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
@@ -264,7 +268,6 @@ class FocusAllowedAppsInstrumentedTest {
         repeat(3) {
             shell("input keyevent KEYCODE_APP_SWITCH")
             SystemClock.sleep(350)
-            val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
             val card = automation.rootInActiveWindow?.findAccessibilityNodeInfosByText(label)?.firstOrNull()
             if (card != null) {
                 val bounds = Rect().also { card.getBoundsInScreen(it) }
