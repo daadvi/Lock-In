@@ -264,7 +264,7 @@ fun TrustUnlockScreen(
                                             .height(46.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = MaterialTheme.colorScheme.primary,
-                                            contentColor = Color.White
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
                                         ),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
@@ -665,7 +665,7 @@ fun TrustUnlockScreen(
                                         .testTag("trust_unlock_submit_button"),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
-                                        contentColor = Color.White
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
                                     shape = RoundedCornerShape(10.dp)
                                 ) {

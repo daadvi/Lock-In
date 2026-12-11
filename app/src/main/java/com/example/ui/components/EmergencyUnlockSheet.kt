@@ -581,7 +581,7 @@ fun EmergencyUnlockScreen(
                                     fontWeight = FontWeight.Black,
                                     fontFamily = BlockyFontFamily,
                                     fontSize = 11.sp,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
                         } else {

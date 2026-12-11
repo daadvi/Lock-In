@@ -185,7 +185,7 @@ fun RestrictedSettingsCard(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
 

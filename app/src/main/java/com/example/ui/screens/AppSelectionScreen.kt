@@ -392,7 +392,7 @@ fun AppSelectionScreen(
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     softWrap = false,
                                     maxLines = 1
                                 )
@@ -577,7 +577,7 @@ fun AppSelectionScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("create_group_limit_button"),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                             shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                         ) {
                             Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -938,7 +938,7 @@ fun AppSelectionScreen(
                         shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
                         Text("ENTENDIDO", fontSize = 11.sp, fontFamily = BlockyFontFamily)
@@ -2096,7 +2096,7 @@ private fun LimitNumberBox(
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = Color.White
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {

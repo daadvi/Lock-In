@@ -299,7 +299,7 @@ fun WebLinksScreen(
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = Color.White
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {

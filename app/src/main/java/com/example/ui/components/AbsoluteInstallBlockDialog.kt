@@ -288,7 +288,7 @@ fun AbsoluteInstallBlockDialog(
                                 text = "ATIVAR BLOQUEIO ABSOLUTO",
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = com.example.ui.theme.BlockyFontFamily,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     } else {

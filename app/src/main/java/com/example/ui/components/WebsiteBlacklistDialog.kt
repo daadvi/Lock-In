@@ -283,7 +283,7 @@ fun WebsiteBlacklistDialog(
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = Color.White)
+                        Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
 

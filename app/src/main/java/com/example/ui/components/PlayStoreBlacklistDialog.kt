@@ -269,7 +269,7 @@ fun PlayStoreBlacklistDialog(
                         shape = RoundedCornerShape(8.dp),
                         enabled = newAppNameInput.isNotBlank()
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = Color.White)
+                        Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
 

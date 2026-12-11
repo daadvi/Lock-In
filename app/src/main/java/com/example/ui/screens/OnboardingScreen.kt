@@ -1210,7 +1210,7 @@ private fun EmailAuthStepContent(
                                 text = "CONTINUAR",
                                 fontSize = 11.sp,
                                 fontFamily = BlockyFontFamily,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
