@@ -119,6 +119,7 @@ class FocusAllowedAppsInstrumentedTest {
         shell("settings put secure accessibility_enabled 1")
         await("The real accessibility service must be connected") { LockInAccessibilityService.instance != null }
         check(!FocusTimeManager.isFocusTimeActive(app)) { "An existing focus session must not be overwritten." }
+        check(!com.example.service.ScreenTimeManager.isLockoutActive(app)) { "Renew the QA screen-time allowance before testing focus shortcuts." }
         originalRoutines = FocusTimeManager.getRoutines(app).toList()
         originalAllowed = FocusTimeManager.getAllowedPackages(app).toList()
         FocusTimeManager.setAllRoutines(app, emptyList())
