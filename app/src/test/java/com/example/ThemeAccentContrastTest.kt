@@ -27,6 +27,18 @@ class ThemeAccentContrastTest {
         assertEquals(0f, CmfDefaultOrange.blue, 0.001f)
     }
 
+    @Test fun largeReadingsUseBrighterInkWithEnoughContrast() {
+        for (surface in listOf(Color.White, Color(0xFF1C1E1A))) {
+            val container = CmfDefaultOrange.copy(alpha = if (surface == Color.White) .12f else .18f).compositeOver(surface)
+            val display = readableAccent(CmfDefaultOrange, container, minContrast = 3f)
+            assertTrue(colorContrast(display, container) >= 3f)
+            if (surface == Color.White) {
+                val smallText = readableAccent(CmfDefaultOrange, container)
+                assertTrue(display.green > smallText.green)
+            }
+        }
+    }
+
     @Test fun accentLabelsStayReadableAcrossLightAndDarkSurfaces() {
         val accents = TextColorPresets.map { it.color } + listOf(Color.Black, Color.White)
         for (surface in listOf(Color(0xFFEEEFEA), Color(0xFF252A22))) {

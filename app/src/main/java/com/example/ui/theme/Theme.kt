@@ -62,12 +62,12 @@ internal fun colorContrast(a: Color, b: Color): Float {
     return (maxOf(first, second) + 0.05f) / (minOf(first, second) + 0.05f)
 }
 
-internal fun readableAccent(requested: Color, surface: Color): Color {
+internal fun readableAccent(requested: Color, surface: Color, minContrast: Float = 4.5f): Color {
     val ink = if (surface.luminance() > 0.5f) Color.Black else Color.White
     for (step in 0..20) {
         val candidate = lerp(requested, ink, step / 20f)
         val container = candidate.copy(alpha = 0.12f).compositeOver(surface)
-        if (colorContrast(candidate, container) >= 4.5f) return candidate
+        if (colorContrast(candidate, container) >= minContrast) return candidate
     }
     return ink
 }

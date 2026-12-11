@@ -16,6 +16,8 @@ Light canvas #F3F3F0, surface #FFFFFF, text #20211F, secondary #61635D, divider 
 
 The refreshed palette is orange #FF8A00, terracotta #F56B2A, peach #FFAD5C, graphite #171717, blue #1264FF, green #00A86B, violet #8B3DFF, red #ED3434 and olive #87A900. Previously saved preset values resolve to the corresponding refreshed color without deleting preferences. Custom colors retain their value.
 
+The large balance reading uses a brighter accent with at least 3:1 contrast against its container; small accent labels retain at least 4.5:1. The original logo geometry uses the vivid primary color.
+
 Preserve all eight existing palette choices and saved hex values. Add Oliva (#64813B) from the approved proposal. The same palette component appears in Ajustes and Ilha e cores, backed by the existing preference store. Never replace persisted user choices with preview fixtures.
 
 ## Geometry and native adaptations

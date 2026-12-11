@@ -291,14 +291,14 @@ fun DashboardScreen(
                         if (stacked) {
                             Column {
                                 LockInBranding(iconSize = 30.dp, textSize = 22.sp,
-                                    textColor = MaterialTheme.colorScheme.onBackground, iconTint = accentColor)
+                                    textColor = MaterialTheme.colorScheme.onBackground, iconTint = MaterialTheme.colorScheme.primary)
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { actions() }
                             }
                         } else {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween) {
                                 LockInBranding(iconSize = 30.dp, textSize = 22.sp,
-                                    textColor = MaterialTheme.colorScheme.onBackground, iconTint = accentColor)
+                                    textColor = MaterialTheme.colorScheme.onBackground, iconTint = MaterialTheme.colorScheme.primary)
                                 actions()
                             }
                         }
@@ -323,7 +323,9 @@ fun DashboardScreen(
                             com.example.ui.components.TimeBalanceDisplay(
                                 remainingSeconds = if (isScreenTimeLockout) 0 else screenTimeRemainingSeconds,
                                 hasLimit = hasLimit,
-                                color = if (isScreenTimeLockout) MaterialTheme.colorScheme.error else accentColor,
+                                color = if (isScreenTimeLockout) MaterialTheme.colorScheme.error else
+                                    com.example.ui.theme.readableAccent(MaterialTheme.colorScheme.primary,
+                                        MaterialTheme.colorScheme.primaryContainer, minContrast = 3f),
                                 onSetLimit = { showAdjustScreenTimeDialog = true }
                             )
                             if (hasLimit) {
