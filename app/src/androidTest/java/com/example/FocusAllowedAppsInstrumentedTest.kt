@@ -266,7 +266,9 @@ class FocusAllowedAppsInstrumentedTest {
         }
         await("The focus lock should appear before Recents") { lockIsVisible() }
         automation.waitForIdle(300L, 5000L)
-        repeat(3) {
+        val reblocks = instrumentation.addMonitor(FocusLockActivity::class.java.name, null, false)
+        try {
+          repeat(3) {
             shell("input keyevent KEYCODE_APP_SWITCH")
             SystemClock.sleep(350)
             val card = automation.rootInActiveWindow?.findAccessibilityNodeInfosByText(label)?.firstOrNull()
@@ -274,13 +276,19 @@ class FocusAllowedAppsInstrumentedTest {
                 val bounds = Rect().also { card.getBoundsInScreen(it) }
                 shell("input tap ${bounds.centerX()} ${bounds.centerY()}")
             }
-            // A blocked task may never become visible, so its launch wait must be bounded.
-            val restored = shell("timeout 5 cmd activity start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg --activity-reorder-to-front")
+            // Observe the lock's reaction instead of waiting for a blocked task to draw.
+            val previousReblocks = reblocks.hits
+            val restored = shell("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $pkg --activity-reorder-to-front")
             assertTrue("Android must accept the existing task request: $restored", restored.contains("Starting: Intent"))
-            await("An existing task selected from Recents must be blocked") { lockIsVisible() }
+            await("An existing task selected from Recents must trigger the lock") {
+                reblocks.hits > previousReblocks && lockIsVisible()
+            }
             SystemClock.sleep(1500)
             assertTrue("Lock must remain in front: ${currentWindow()}; root=${automation.rootInActiveWindow?.packageName}", lockIsVisible())
             assertTrue("The session must remain active", FocusTimeManager.isFocusTimeActive(app))
+          }
+        } finally {
+            instrumentation.removeMonitor(reblocks)
         }
         capture(if (routine) "recents-routine" else "recents-focus")
     }
