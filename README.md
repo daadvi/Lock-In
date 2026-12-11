@@ -2,7 +2,7 @@
 
 Controle de tempo de tela, sessões de foco e rotinas para Android.
 
-[Baixar Lock-In V2](https://github.com/daadvi/Lock-In/releases/tag/v2.0.0)
+[Baixar Lock-In V2.0.1](https://github.com/daadvi/Lock-In/releases/tag/v2.0.1)
 
 ## Novidades da V2
 
@@ -13,7 +13,7 @@ Controle de tempo de tela, sessões de foco e rotinas para Android.
 - Até três apps liberados durante o Foco e as rotinas, com retorno correto ao bloqueio e listas de escolhas independentes.
 - Correções de eventos atrasados de acessibilidade, permissões do Android, contagem e navegação.
 
-[Notas da versão](docs/releases/v2.0.0.md)
+[Notas da versão atual](docs/releases/v2.0.1.md) · [Notas da V2](docs/releases/v2.0.0.md)
 
 ---
 
