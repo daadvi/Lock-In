@@ -552,7 +552,7 @@ fun DashboardScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Davi Gabriel Vieira Mercês + Google AI Studio",
+                            text = "Davi Gabriel Vieira Mercês",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = com.example.ui.theme.BlockyFontFamily,

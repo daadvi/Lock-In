@@ -785,7 +785,7 @@ private fun InfoCreditsDialog(
 
                         CreditItemRow(
                             number = "1",
-                            name = "Davi Gabriel",
+                            name = "Davi Gabriel Vieira Mercês",
                             role = "DEV principal do Lock In",
                             isDark = isDark,
                             textColor = titleColor
@@ -795,16 +795,6 @@ private fun InfoCreditsDialog(
 
                         CreditItemRow(
                             number = "2",
-                            name = "Google AI studio",
-                            role = "Principal meio de desenvolvimento",
-                            isDark = isDark,
-                            textColor = titleColor
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        CreditItemRow(
-                            number = "3",
                             name = "Juan Pablo",
                             role = "Principal Tester e System Breaker.",
                             isDark = isDark,

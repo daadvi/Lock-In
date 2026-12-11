@@ -2,7 +2,7 @@
 
 Controle de tempo de tela, sessões de foco e rotinas para Android.
 
-[Baixar Lock-In V2.0.1](https://github.com/daadvi/Lock-In/releases/tag/v2.0.1)
+[Baixar Lock-In V2.0.2](https://github.com/daadvi/Lock-In/releases/tag/v2.0.2)
 
 ## Novidades da V2
 
@@ -13,7 +13,7 @@ Controle de tempo de tela, sessões de foco e rotinas para Android.
 - Até três apps liberados durante o Foco e as rotinas, com retorno correto ao bloqueio e listas de escolhas independentes.
 - Correções de eventos atrasados de acessibilidade, permissões do Android, contagem e navegação.
 
-[Notas da versão atual](docs/releases/v2.0.1.md) · [Notas da V2](docs/releases/v2.0.0.md)
+[Notas da versão atual](docs/releases/v2.0.2.md) · [Notas da V2](docs/releases/v2.0.0.md)
 
 ---
 
@@ -105,7 +105,7 @@ Controle de tempo de tela, sessões de foco e rotinas para Android.
 ## 📥 Instalação
 
 ### Opção 1: Download Direto (APK)
-1. Baixe `Lock-In-V2.0.1.apk` em [Lock-In V2.0.1](https://github.com/daadvi/Lock-In/releases/tag/v2.0.1)
+1. Baixe `LockIn-2.0.2.apk` em [Lock-In V2.0.2](https://github.com/daadvi/Lock-In/releases/tag/v2.0.2)
 2. Permita "Instalar apps desconhecidos" para seu navegador/gerenciador de arquivos
 3. Instale e conceda todas as permissões guiadas pelo app
 
@@ -202,8 +202,8 @@ gradle :app:connectedDebugAndroidTest
 
 ## 📦 CI/CD
 - **GitHub Actions**: build, testes, lint, APK
-- **Artifacts**: `app-debug.apk` a cada push
-- **Release automático**: tag `v*` → publica APK + notas
+- **Artifacts**: `LockIn-2.0.2.apk` a cada push
+- **Release**: APK assinado e notas publicados na página de versões
 
 ---
 
@@ -228,9 +228,8 @@ MIT License — veja [LICENSE](LICENSE)
 ---
 
 ## 🙏 Agradecimentos
-- Comunidade Kotlin/Android
-- ntfy.sh (infraestrutura de notificação para modo amigos)
-- Contribuidores e testadores
+- Davi Gabriel Vieira Mercês
+- Juan Pablo
 
 ---
 
