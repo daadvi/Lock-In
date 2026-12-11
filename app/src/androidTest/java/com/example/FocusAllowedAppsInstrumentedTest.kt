@@ -64,6 +64,22 @@ class FocusAllowedAppsInstrumentedTest {
 
     private fun lockIsVisible() = currentWindow().contains("com.example.FocusLockActivity")
 
+    private fun shortcutBounds(label: String): Rect {
+        var bounds = Rect()
+        await("The focused lock window must expose the $label shortcut") {
+            val root = automation.rootInActiveWindow
+            val node = if (lockIsVisible() && root?.packageName?.toString() == app.packageName) find(root, label) else null
+            if (node == null || !node.isEnabled) return@await false
+            if (!node.isVisibleToUser) {
+                node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id)
+                return@await false
+            }
+            bounds = Rect().also { node.getBoundsInScreen(it) }
+            !bounds.isEmpty
+        }
+        return bounds
+    }
+
     private fun acceptTestAppPrompt(label: String) {
         val root = automation.rootInActiveWindow ?: return
         if (root.packageName?.toString() == app.packageName &&
@@ -103,6 +119,7 @@ class FocusAllowedAppsInstrumentedTest {
         shell("settings put secure accessibility_enabled 1")
         await("The real accessibility service must be connected") { LockInAccessibilityService.instance != null }
         check(!FocusTimeManager.isFocusTimeActive(app)) { "An existing focus session must not be overwritten." }
+        check(!com.example.service.ScreenTimeManager.isLockoutActive(app)) { "Renew the QA screen-time allowance before testing focus shortcuts." }
         originalRoutines = FocusTimeManager.getRoutines(app).toList()
         originalAllowed = FocusTimeManager.getAllowedPackages(app).toList()
         FocusTimeManager.setAllRoutines(app, emptyList())
@@ -154,23 +171,19 @@ class FocusAllowedAppsInstrumentedTest {
         results.writeText("Accessibility service connected. Selected: ${selected.joinToString()}\n")
         selected.forEach { pkg ->
             val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
-            var node = checkNotNull(find(automation.rootInActiveWindow, label))
-            node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id)
-            automation.waitForIdle(300L, 5000L)
-            node = checkNotNull(find(automation.rootInActiveWindow, label))
-            val bounds = Rect().also { node.getBoundsInScreen(it) }
-            assertTrue("Shortcut for $label must be visible", !bounds.isEmpty && node.isVisibleToUser)
+            val bounds = shortcutBounds(label)
             val previousLaunch = FocusLockActivity.lastAllowedLaunchEpoch
             val time = SystemClock.uptimeMillis()
             listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
                 val event = MotionEvent.obtain(time, SystemClock.uptimeMillis(), action,
                     bounds.exactCenterX(), bounds.exactCenterY(), 0)
                 event.source = InputDevice.SOURCE_TOUCHSCREEN
-                assertTrue(automation.injectInputEvent(event, true))
+                // Synchronize the input surface and restrict this tap to Lock-In's own window.
+                instrumentation.sendPointerSync(event)
                 event.recycle()
                 if (action == MotionEvent.ACTION_DOWN) SystemClock.sleep(80)
             }
-            await("Touch should activate the $label shortcut", 3000L) {
+            await("Touch should activate the $label shortcut") {
                 FocusLockActivity.lastAllowedLaunchEpoch > previousLaunch
             }
             await("$label should open from the lock screen") {

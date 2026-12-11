@@ -60,10 +60,28 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.example.service.InstallationBlockerHelper
 import com.example.ui.components.LockInLogoIcon
 import com.example.ui.theme.BlockyFontFamily
 import com.example.ui.theme.LockInTheme
+
+internal suspend fun resolveBlockedTargetPackage(
+    context: android.content.Context,
+    packageName: String?,
+    appName: String,
+    blacklistRestricted: Boolean
+): String? {
+    if (!packageName.isNullOrBlank() && packageName != context.packageName) return packageName
+    if (!blacklistRestricted) return packageName
+    return withContext(Dispatchers.IO) {
+        com.example.service.PlayStoreBlacklistManager.findInstalledPackageForBlacklist(context, appName)
+    }
+}
 
 class BlockedActivity : ComponentActivity() {
 
@@ -72,9 +90,11 @@ class BlockedActivity : ComponentActivity() {
     private val blockedReasonState = mutableStateOf<String?>(null)
     private val isDepletedLimitState = mutableStateOf(false)
     private val isBlacklistRestrictedState = mutableStateOf(false)
+    private var targetLookupJob: Job? = null
 
     private fun extractIntentData(srcIntent: Intent?) {
         if (srcIntent == null) return
+        targetLookupJob?.cancel()
 
         val pkg = srcIntent.getStringExtra(EXTRA_PACKAGE_NAME)
             ?: srcIntent.getStringExtra("EXTRA_PACKAGE_NAME")
@@ -106,17 +126,16 @@ class BlockedActivity : ComponentActivity() {
                 (appName.contains("Blacklist", ignoreCase = true)) ||
                 (appName.contains("Proibido", ignoreCase = true))
 
-        val resolvedPkg = if (!pkg.isNullOrBlank() && pkg != packageName) {
-            pkg
-        } else {
-            com.example.service.PlayStoreBlacklistManager.findInstalledPackageForBlacklist(this, appName)
-        }
-
-        packageNameState.value = resolvedPkg ?: pkg
+        packageNameState.value = pkg
         appNameState.value = appName
         blockedReasonState.value = reason
         isDepletedLimitState.value = isDepleted
         isBlacklistRestrictedState.value = isExplicitBlacklist || isBlacklistMatch
+        if (isBlacklistRestrictedState.value && (pkg.isNullOrBlank() || pkg == packageName)) {
+            targetLookupJob = lifecycleScope.launch {
+                packageNameState.value = resolveBlockedTargetPackage(this@BlockedActivity, pkg, appName, true)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -160,10 +179,11 @@ class BlockedActivity : ComponentActivity() {
         }
 
         val onUninstallAction: (String?) -> Unit = { targetPkg ->
+            lifecycleScope.launch {
             val pkgToUninstall = if (!targetPkg.isNullOrBlank()) {
                 targetPkg
             } else {
-                packageNameState.value ?: com.example.service.PlayStoreBlacklistManager.findInstalledPackageForBlacklist(this, appNameState.value)
+                resolveBlockedTargetPackage(this@BlockedActivity, packageNameState.value, appNameState.value, true)
             }
 
             if (!pkgToUninstall.isNullOrBlank()) {
@@ -193,6 +213,7 @@ class BlockedActivity : ComponentActivity() {
                 } catch (_: Exception) {
                     goHomeAction()
                 }
+            }
             }
         }
 
