@@ -173,7 +173,7 @@ fun AppConfigDialog(
 
                 val isUnlockedToday = com.example.service.AppUnlockDailyTracker.isAppUnlockedToday(context, app.packageName)
 
-                if (app.isUsageInProgress) {
+                if (app.isLimitEditingLocked) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Box(
                         modifier = Modifier
@@ -748,9 +748,9 @@ fun AppConfigDialog(
                             .weight(1f)
                             .heightIn(min = 48.dp)
                             .testTag("save_app_config_button"),
-                        enabled = !isDepleted && !app.isUsageInProgress,
+                        enabled = !isDepleted && !app.isLimitEditingLocked,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isDepleted || app.isUsageInProgress) Color.Gray else accentColor,
+                            containerColor = if (isDepleted || app.isLimitEditingLocked) Color.Gray else accentColor,
                             disabledContainerColor = Color(0xFF6B7280),
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                             disabledContentColor = Color(0xFFD1D5DB)
@@ -759,7 +759,7 @@ fun AppConfigDialog(
                     ) {
                         Text(
                             text = when {
-                                app.isUsageInProgress -> "Limite em Andamento"
+                                app.isLimitEditingLocked -> "Limite em Andamento"
                                 isDepleted -> "Bloqueado"
                                 else -> "Salvar Limite"
                             },

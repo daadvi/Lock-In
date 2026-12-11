@@ -514,7 +514,7 @@ fun AppSelectionScreen(
                                         bankingProtectedNoticeApp = appItem
                                         return@AppItemRow
                                     }
-                                    if (existingEntity?.isUsageInProgress == true) {
+                                    if (existingEntity?.isLimitEditingLocked == true && !isDepleted) {
                                         blockedInProgressNoticeApp = appItem to existingEntity
                                         return@AppItemRow
                                     }
@@ -568,6 +568,8 @@ fun AppSelectionScreen(
                                 onUpdateEntity = { updated ->
                                     if (isDepleted) {
                                         blockedDepletedAppNotice = appItem to (existingEntity ?: updated)
+                                    } else if (existingEntity?.isLimitEditingLocked == true) {
+                                        blockedInProgressNoticeApp = appItem to existingEntity
                                     } else {
                                         onSaveApp(updated)
                                     }
@@ -1113,7 +1115,7 @@ fun AppItemRow(
     var isExpanded by remember { mutableStateOf(false) }
 
     val isBankingApp = com.example.service.BankingSecurityHelper.isBankingOrFinancialApp(item.packageName)
-    val isInProgress = existingEntity?.isUsageInProgress == true
+    val isInProgress = existingEntity?.isLimitEditingLocked == true && !isDepleted
 
     val surfaceBg = MaterialTheme.colorScheme.surface
     val borderCol = when {

@@ -36,17 +36,33 @@ class LockInAccessibilityService : AccessibilityService() {
         val root = if (Build.VERSION.SDK_INT >= 33) getRootInActiveWindow(0) else rootInActiveWindow
         return try { root?.packageName?.toString() } finally { root?.recycle() }
     }
-    private val pendingFocusHomeCheck = Runnable {
+    private val focusWindowCheckQueued = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val pendingFocusWindowCheck = Runnable {
+        focusWindowCheckQueued.set(false)
         if (processingStopped || BankingSecurityHelper.shouldSuspendProtection() ||
+            getSystemService(android.os.PowerManager::class.java)?.isInteractive == false ||
             !FocusTimeManager.policySnapshot(applicationContext).active) return@Runnable
         val generation = windowGeneration
         val current = currentWindowPackage() ?: return@Runnable
         if (generation != windowGeneration || processingStopped) return@Runnable
-        val stillOnLauncher = (current.contains("launcher") || current.contains("home") ||
-            current.contains("trebuchet") || current.contains("nexuslauncher") || current.contains("pixel")) &&
-            !current.contains("packageinstaller")
-        if (stillOnLauncher) FocusTimeManager.bringFocusLockToFront(applicationContext)
+        foregroundPackage = current
+        BankingSecurityHelper.onForegroundChanged(applicationContext, current)
+        if (BankingSecurityHelper.shouldSuspendProtection() || current == packageName ||
+            isFocusSystemHelperPackage(current) || FocusTimeManager.isPackageAllowed(applicationContext, current)) return@Runnable
+        FocusTimeManager.bringFocusLockToFront(applicationContext)
     }
+
+    private fun scheduleFocusWindowCheck(delayMillis: Long) {
+        if (focusWindowCheckQueued.compareAndSet(false, true)) {
+            eventHandler.postDelayed(pendingFocusWindowCheck, delayMillis)
+        }
+    }
+
+    private fun isFocusSystemHelperPackage(pkg: String): Boolean = pkg == "com.android.systemui" ||
+        pkg.contains("inputmethod") || pkg.contains("keyboard") || pkg == "android" ||
+        pkg == "com.google.android.permissioncontroller" || pkg == "com.android.permissioncontroller" ||
+        pkg.contains("incallui") || pkg.contains("callui") || pkg.contains("telecom") ||
+        PhoneAppHelper.isPhoneDialerApp(applicationContext, pkg)
     private val uninstallOverlay by lazy { UninstallChallengeOverlay(this) }
     private var uninstallActionClickedEpoch = 0L
     private var pendingUninstallPackage: String? = null
@@ -163,6 +179,12 @@ class LockInAccessibilityService : AccessibilityService() {
         if (event == null || processingStopped) return
         val pkg = event.packageName?.toString()
         if (pkg != null && (pkg.contains("inputmethod") || pkg.contains("keyboard"))) return
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            windowGeneration++
+            scheduleFocusWindowCheck(200L)
+        } else if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg == "com.android.systemui") {
+            scheduleFocusWindowCheck(200L)
+        }
         // Overlay windows belong to Lock-In but do not move the user into its activity.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg == packageName &&
             event.className?.toString()?.endsWith("Activity") != true) return
@@ -342,23 +364,13 @@ class LockInAccessibilityService : AccessibilityService() {
             // A focus session outranks the home screen, but the user may be opening an allowed
             // app from the launcher/dock: give that app's launch event a moment to win before
             // pulling the lock screen back (otherwise allowed apps bounce straight back here).
-            eventHandler.removeCallbacks(pendingFocusHomeCheck)
             if (FocusTimeManager.policySnapshot(applicationContext).active) {
-                eventHandler.postDelayed(pendingFocusHomeCheck, 600L)
+                scheduleFocusWindowCheck(600L)
             }
             return
         }
 
-        val isSystemHelperPackage = pkg == "com.android.systemui" ||
-                pkg.contains("inputmethod") ||
-                pkg.contains("keyboard") ||
-                pkg == "android" ||
-                pkg == "com.google.android.permissioncontroller" ||
-                pkg == "com.android.permissioncontroller" ||
-                pkg.contains("incallui") ||
-                pkg.contains("callui") ||
-                pkg.contains("telecom") ||
-                PhoneAppHelper.isPhoneDialerApp(applicationContext, pkg)
+        val isSystemHelperPackage = isFocusSystemHelperPackage(pkg)
 
         // 1. Check if FOCUS TIME is active (Device Total Lockdown)
         if (!isSystemHelperPackage) {

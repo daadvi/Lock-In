@@ -151,6 +151,20 @@ class MainActivity : ComponentActivity() {
             var targetUnlockAppPackage by rememberSaveable { mutableStateOf<String?>(null) }
             var targetUnlockAppName by rememberSaveable { mutableStateOf<String?>(null) }
 
+            fun requestAppConfigurationUnlock(updated: com.example.data.local.RestrictedAppEntity) {
+                runOnUiThread {
+                    targetUnlockAppPackage = updated.packageName
+                    targetUnlockAppName = updated.appName
+                    currentScreen = Screen.TRUST_UNLOCK
+                }
+            }
+
+            suspend fun saveAppConfiguration(updated: com.example.data.local.RestrictedAppEntity): Boolean {
+                if (repository.saveAppConfiguration(updated)) return true
+                requestAppConfigurationUnlock(updated)
+                return false
+            }
+
             LaunchedEffect(currentScreen) {
                 lastSavedScreen = currentScreen
             }
@@ -246,8 +260,9 @@ class MainActivity : ComponentActivity() {
                                         },
                                         onUpdateAppEntity = { updated ->
                                             app.applicationScope.launch {
-                                                repository.updateApp(updated)
-                                                com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, updated)
+                                                if (saveAppConfiguration(updated)) {
+                                                    com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, updated)
+                                                }
                                             }
                                         },
                                         onSaveAppGroup = { group ->
@@ -278,18 +293,22 @@ class MainActivity : ComponentActivity() {
                                         trustPassword = userPrefs.getTrustPassword(),
                                         onSaveApp = { appEntity ->
                                             app.applicationScope.launch {
-                                                repository.insertOrUpdateApp(appEntity)
-                                                com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, appEntity)
-                                                com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
+                                                if (saveAppConfiguration(appEntity)) {
+                                                    com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, appEntity)
+                                                    com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
+                                                }
                                             }
                                         },
                                         onRemoveApp = { pkg ->
                                             app.applicationScope.launch {
                                                 val existing = repository.getApp(pkg)
+                                                if (!repository.removeAppConfiguration(pkg)) {
+                                                    repository.getApp(pkg)?.let { requestAppConfigurationUnlock(it) }
+                                                    return@launch
+                                                }
                                                 if (existing != null) {
                                                     com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, existing.copy(isLimited = false))
                                                 }
-                                                repository.deleteApp(pkg)
                                                 com.example.service.CloudSyncManager.syncDataToCloud(this@MainActivity)
                                             }
                                         },
@@ -335,8 +354,9 @@ class MainActivity : ComponentActivity() {
                                         restrictedApps = restrictedApps,
                                         onUpdateAppLimit = { updated ->
                                             app.applicationScope.launch {
-                                                repository.updateApp(updated)
-                                                com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, updated)
+                                                if (saveAppConfiguration(updated)) {
+                                                    com.example.util.AppWebsiteMapper.syncWebsitesForApp(repository, updated)
+                                                }
                                             }
                                         },
                                         onNavigateToTrustUnlock = { pkg, name ->
