@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.popupEntrance
+
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -94,7 +96,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.data.local.AppGroupEntity
 import com.example.data.local.RestrictedAppEntity
 import com.example.data.local.RestrictedWebsiteEntity
@@ -206,7 +208,7 @@ fun DashboardScreen(
                     item {
                         NothingCard(
                             modifier = Modifier.fillMaxWidth(),
-                            backgroundColor = accentColor.copy(alpha = 0.15f),
+                            backgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                             borderColor = accentColor
                         ) {
                             Column {
@@ -253,7 +255,7 @@ fun DashboardScreen(
                                     onClick = { StreakManager.dismissStreakCelebration() },
                                     modifier = Modifier.fillMaxWidth().height(36.dp),
                                     shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                 ) {
                                     Text(
                                         text = "CONTINUAR FOCADO",
@@ -337,7 +339,7 @@ fun DashboardScreen(
                                 com.example.ui.components.TimeProgressDots(if (isScreenTimeLockout) 0f else progress,
                                     com.example.ui.theme.LocalIndicatorColor.current,
                                     Modifier.widthIn(max = 280.dp))
-                                TextButton(onClick = { showAdjustScreenTimeDialog = true },
+                                TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showAdjustScreenTimeDialog = true },
                                     modifier = Modifier.testTag("dashboard_adjust_limit")) { Text("Ajustar limite") }
                             }
                         }
@@ -396,7 +398,7 @@ fun DashboardScreen(
                                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                            androidx.compose.material3.TextButton(onClick = onNavigateToApps) { Text("Gerenciar") }
+                            androidx.compose.material3.TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = onNavigateToApps) { Text("Gerenciar") }
                         }
                         Spacer(Modifier.height(8.dp))
 
@@ -663,7 +665,7 @@ fun AdjustScreenTimeDialog(
     val pillBg = if (isDark) Color(0xFF3F3F46) else Color(0xFFEBEBF0)
     val pillTextColor = if (isDark) Color.White else CmfDark
 
-    AlertDialog(
+    AlertDialog(modifier = Modifier.popupEntrance(),
         onDismissRequest = onDismiss,
         containerColor = dialogBg,
         title = {
@@ -933,14 +935,14 @@ fun AdjustScreenTimeDialog(
         confirmButton = {
             Button(
                 onClick = { onSave(if (isEnabled) tempMinutes else 0, tempResetHours) },
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
             ) {
                 Text("SALVAR", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontFamily = com.example.ui.theme.BlockyFontFamily)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = onDismiss) {
                 Text("CANCELAR", color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = com.example.ui.theme.BlockyFontFamily)
             }
         }
@@ -1091,7 +1093,7 @@ fun AppSecurityUnlockDialog(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    TextButton(onClick = onDismiss) {
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = onDismiss) {
                         Text(
                             text = "Voltar ao Foco",
                             fontSize = 12.sp,
@@ -1196,7 +1198,7 @@ fun AppInProgressBlockedDialog(
                         .fillMaxWidth()
                         .height(46.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
+                        containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = Color.White
                     ),
                     shape = RoundedCornerShape(10.dp)

@@ -20,7 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import kotlinx.coroutines.launch
 
 import android.provider.Settings
@@ -389,7 +389,7 @@ internal fun LockLevelStepContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(10.dp)
         ) {
             Text(
@@ -456,7 +456,7 @@ private fun EmailAuthStepContent(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .border(1.dp, accentColor.copy(alpha = 0.3f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
@@ -963,7 +963,7 @@ private fun EmailAuthStepContent(
                     .height(52.dp)
                     .testTag("email_auth_submit_button"),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary)
             ) {
                 if (isLoading) {
@@ -998,7 +998,7 @@ private fun EmailAuthStepContent(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Offline / Skip option
-            OutlinedButton(
+            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                 onClick = { showOfflineDialog = true },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1049,7 +1049,7 @@ private fun EmailAuthStepContent(
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(CircleShape)
-                                .background(accentColor.copy(alpha = 0.15f)),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -1173,7 +1173,7 @@ private fun EmailAuthStepContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
+                        OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                             onClick = { showOfflineDialog = false },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
@@ -1204,7 +1204,7 @@ private fun EmailAuthStepContent(
                             },
                             modifier = Modifier.weight(1.5f),
                             shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
-                            colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
                             Text(
                                 text = "CONTINUAR",

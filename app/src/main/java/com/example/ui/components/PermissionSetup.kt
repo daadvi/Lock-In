@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.components.popupEntrance
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -191,14 +193,14 @@ fun PermissionSetup(
                             }
                         }
                         if (refreshing) Text("Verificando permissões…", style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { refreshVersion++ }, enabled = !refreshing,
+                        TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { refreshVersion++ }, enabled = !refreshing,
                             modifier = Modifier.testTag("permission_refresh")) { Text("Verificar novamente") }
                     }
                 }
             }
             message?.let { notice ->
                 item(key = "feedback") {
-                    Text(notice, color = MaterialTheme.colorScheme.primary,
+                    Text(notice, color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("permission_feedback"))
                 }
             }
@@ -209,7 +211,7 @@ fun PermissionSetup(
                             Text("Configurações restritas", style = MaterialTheme.typography.titleMedium)
                             Text("Instalou por APK e o Android bloqueou a acessibilidade? Libere esse acesso nas informações do Lock In.",
                                 style = MaterialTheme.typography.bodyMedium)
-                            OutlinedButton(onClick = { showRestrictedHelp = true }, modifier = Modifier.fillMaxWidth().testTag("restricted_settings_help")) {
+                            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showRestrictedHelp = true }, modifier = Modifier.fillMaxWidth().testTag("restricted_settings_help")) {
                                 Text("Ver como permitir")
                             }
                         }
@@ -236,7 +238,7 @@ fun PermissionSetup(
                 }
             }
             item(key = "device_help") {
-                TextButton(onClick = { showDeviceHelp = !showDeviceHelp }, modifier = Modifier.fillMaxWidth()) {
+                TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showDeviceHelp = !showDeviceHelp }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (showDeviceHelp) "Ocultar ajuda do meu aparelho" else "Ajuda para o meu aparelho")
                 }
                 if (showDeviceHelp) DeviceInstructionsCard(accentColor = MaterialTheme.colorScheme.primary)
@@ -247,7 +249,7 @@ fun PermissionSetup(
             val requiredForContinue = requireEssentialPermissions && missingEssential.isNotEmpty()
             if (requiredForContinue) {
                 Text("A configuração continua depois que os acessos essenciais forem ativados.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.testTag("permission_tutorial_requirement"))
             } else if (missingEssential.isNotEmpty()) {
                 Text("Você pode continuar e terminar a configuração depois. Os bloqueios dependem dos acessos essenciais.",
@@ -265,7 +267,7 @@ fun PermissionSetup(
     }
 
     if (showRestrictedHelp) {
-        AlertDialog(
+        AlertDialog(modifier = Modifier.popupEntrance(),
             onDismissRequest = { showRestrictedHelp = false },
             title = { Text("Permitir configurações restritas") },
             text = {
@@ -277,7 +279,7 @@ fun PermissionSetup(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = {
                     if (!access.openAppDetails()) {
                         message = "Não foi possível abrir as informações do app. Acesse Configurações → Aplicativos → Lock In."
                         showRestrictedHelp = false
@@ -285,7 +287,7 @@ fun PermissionSetup(
                 }, modifier = Modifier.testTag("restricted_open_details")) { Text("Informações do app") }
             },
             dismissButton = {
-                TextButton(onClick = {
+                TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = {
                     showRestrictedHelp = false
                     configure(AppPermission.ACCESSIBILITY)
                 }, modifier = Modifier.testTag("restricted_open_accessibility")) { Text("Ativar acessibilidade") }
@@ -293,15 +295,15 @@ fun PermissionSetup(
         )
     }
     if (showContinueWarning) {
-        AlertDialog(
+        AlertDialog(modifier = Modifier.popupEntrance(),
             onDismissRequest = { showContinueWarning = false },
             title = { Text("Continuar com funções limitadas?") },
             text = { Text("Ainda faltam: ${snapshot?.missingEssential.orEmpty().joinToString { it.title }}. Você poderá ativar esses acessos em Configurações → Permissões do Lock In.") },
             confirmButton = {
-                TextButton(onClick = { showContinueWarning = false; onContinue?.invoke() },
+                TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showContinueWarning = false; onContinue?.invoke() },
                     modifier = Modifier.testTag("permission_continue_anyway")) { Text("Continuar mesmo assim") }
             },
-            dismissButton = { TextButton(onClick = { showContinueWarning = false }) { Text("Configurar agora") } }
+            dismissButton = { TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showContinueWarning = false }) { Text("Configurar agora") } }
         )
     }
 }
@@ -332,7 +334,7 @@ private fun PermissionSetupCard(
                     PermissionStatus.PENDING -> "Pendente"
                     PermissionStatus.UNKNOWN -> "Não foi possível verificar"
                 }, modifier = Modifier.testTag("permission_status_${permission.name}"),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             if (granted) Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
@@ -341,12 +343,12 @@ private fun PermissionSetupCard(
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(permission.explanation, style = MaterialTheme.typography.bodyMedium)
                 Text(permission.instructions, style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = onConfigure, enabled = enabled,
+                OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = onConfigure, enabled = enabled,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("permission_open_${permission.name}")) {
                     Text(if (granted) "Gerenciar no Android" else "Configurar ${permission.title.lowercase()}")
                 }
                 if (onRestrictedHelp != null && !granted) {
-                    TextButton(onClick = onRestrictedHelp) { Text("O Android mostrou “Configuração restrita”?") }
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = onRestrictedHelp) { Text("O Android mostrou “Configuração restrita”?") }
                 }
             }
         }

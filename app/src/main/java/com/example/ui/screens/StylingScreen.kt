@@ -317,7 +317,7 @@ fun StylingScreen(
                                             },
                                             modifier = Modifier.weight(1f).height(48.dp),
                                             shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
-                                            colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Layers,

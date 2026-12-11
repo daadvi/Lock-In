@@ -58,7 +58,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.service.LockInVpnManager
 import com.example.service.WebsiteBlacklistManager
 import com.example.ui.theme.BlockyFontFamily
@@ -113,7 +113,7 @@ fun WebsiteBlacklistDialog(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .background(accentColor.copy(alpha = 0.15f), CircleShape),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -281,7 +281,7 @@ fun WebsiteBlacklistDialog(
                             .height(54.dp)
                             .testTag("add_website_blacklist_btn"),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = Color.White)
                     }

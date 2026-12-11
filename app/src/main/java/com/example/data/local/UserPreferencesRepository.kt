@@ -19,7 +19,7 @@ class UserPreferencesRepository(context: Context) {
     private val _userName = MutableStateFlow(prefs.getString(KEY_USER_NAME, "Foco") ?: "Foco")
     val userName: StateFlow<String> = _userName.asStateFlow()
 
-    private val _textColorHex = MutableStateFlow(prefs.getString(KEY_TEXT_COLOR, "#FF5500") ?: "#FF5500")
+    private val _textColorHex = MutableStateFlow(prefs.getString(KEY_TEXT_COLOR, "#FF8A00") ?: "#FF8A00")
     val textColorHex: StateFlow<String> = _textColorHex.asStateFlow()
 
     private val _isSharedLimitMode = MutableStateFlow(prefs.getBoolean(KEY_IS_SHARED_LIMIT, true))
@@ -216,7 +216,7 @@ class UserPreferencesRepository(context: Context) {
 
     fun resetAllSettingsToDefault() {
         prefs.edit()
-            .putString(KEY_TEXT_COLOR, "#FF5500")
+            .putString(KEY_TEXT_COLOR, "#FF8A00")
             .putString(KEY_THEME_MODE, "SYSTEM")
             .putBoolean(KEY_HAPTIC_FEEDBACK, true)
             .putBoolean(KEY_STREAK_REMINDERS, true)
@@ -225,7 +225,7 @@ class UserPreferencesRepository(context: Context) {
             .putString(KEY_ISLAND_SIZE, "MEDIUM")
             .putFloat(KEY_ISLAND_OPACITY, 0.95f)
             .apply()
-        _textColorHex.value = "#FF5500"
+        _textColorHex.value = "#FF8A00"
         _themeMode.value = "SYSTEM"
         _hapticFeedback.value = true
         _streakReminders.value = true

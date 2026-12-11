@@ -149,6 +149,6 @@ class ApprovedDesignInstrumentedTest {
         var saved = "#FF5500"
         compose.setContent { LockInTheme { AccentColorPalette(saved) { saved = it } } }
         compose.onNodeWithTag("accent_Azul").performClick()
-        compose.runOnIdle { assertEquals("#3468D4", saved) }
+        compose.runOnIdle { assertEquals("#1264FF", saved) }
     }
 }

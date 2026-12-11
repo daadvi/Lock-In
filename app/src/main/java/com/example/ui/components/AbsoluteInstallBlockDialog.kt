@@ -64,7 +64,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.app.NotificationCompat
 import com.example.data.model.LockLevel
@@ -225,7 +225,7 @@ fun AbsoluteInstallBlockDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(accentColor.copy(alpha = 0.1f))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                                     .border(1.dp, accentColor, RoundedCornerShape(12.dp))
                                     .padding(14.dp)
                             ) {
@@ -281,7 +281,7 @@ fun AbsoluteInstallBlockDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Text(
@@ -646,7 +646,7 @@ fun AbsoluteInstallBlockDialog(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
-                                            OutlinedButton(
+                                            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                                                 onClick = {
                                                     generate8CharToken()
                                                     Toast.makeText(context, "Novo código enviado para seu e-mail/notificação!", Toast.LENGTH_SHORT).show()

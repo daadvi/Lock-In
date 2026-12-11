@@ -67,7 +67,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.data.model.EmailProvider
 import com.example.service.CloudSyncManager
 import com.example.ui.theme.BlockyFontFamily
@@ -152,7 +152,7 @@ fun AccountSyncDialog(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(accentColor.copy(alpha = 0.15f)),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -209,7 +209,7 @@ fun AccountSyncDialog(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(CircleShape)
-                                    .background(accentColor),
+                                    .background(MaterialTheme.colorScheme.primary),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -343,7 +343,7 @@ fun AccountSyncDialog(
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("sync_now_button"),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         shape = RoundedCornerShape(8.dp),
                         enabled = !isSyncing
                     ) {
@@ -364,7 +364,7 @@ fun AccountSyncDialog(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    OutlinedButton(
+                    OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                         onClick = {
                             restoringEmail = account.email
                         },
@@ -742,7 +742,7 @@ fun AccountSyncDialog(
                             .fillMaxWidth()
                             .height(50.dp)
                             .testTag("login_or_create_account_button"),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         shape = RoundedCornerShape(8.dp),
                         enabled = isFormValid && !isSyncing && !isAuthenticating
                     ) {

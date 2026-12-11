@@ -552,7 +552,7 @@ object CloudSyncManager {
 
             // A settings backup never authenticates an account or replaces its trust password.
             val userName = root.optString("userName", "")
-            val textColorHex = root.optString("textColorHex", "#FF5500")
+            val textColorHex = root.optString("textColorHex", "#FF8A00")
             val themeMode = root.optString("themeMode", "SYSTEM")
             if (userName.isNotBlank()) userPrefs.updateUserName(userName)
             if (textColorHex.isNotBlank()) {

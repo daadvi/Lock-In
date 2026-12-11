@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.ui.components.ManualEntryTextField
 import com.example.util.CryptoPasswordHelper
 import com.example.util.PasswordValidator
@@ -80,7 +80,7 @@ internal fun ChangePasswordDialog(
                             onError = { error = it }
                         )
                     }
-                    TextButton(onClick = { recovering = false; authorizedUntil = 0L; error = null }) { Text("Voltar para senha atual") }
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { recovering = false; authorizedUntil = 0L; error = null }) { Text("Voltar para senha atual") }
                 } else if (!isAuthorized()) {
                     ManualEntryTextField(oldPassword, { oldPassword = it; error = null },
                         modifier = Modifier.fillMaxWidth().testTag("password_current"), label = { Text("Senha atual") },
@@ -94,7 +94,7 @@ internal fun ChangePasswordDialog(
                     }, enabled = oldPassword.isNotEmpty() && currentPassword.isNotEmpty() &&
                         CryptoPasswordHelper.verifyPassword(oldPassword, currentPassword),
                         modifier = Modifier.fillMaxWidth().testTag("password_current_verify")) { Text("Verificar senha atual") }
-                    TextButton(onClick = { recovering = true; authorizedUntil = 0L; oldPassword = ""; error = null },
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { recovering = true; authorizedUntil = 0L; oldPassword = ""; error = null },
                         modifier = Modifier.testTag("password_forgot")) { Text("Esqueci minha senha") }
                 }
                 if (isAuthorized()) {
@@ -111,7 +111,7 @@ internal fun ChangePasswordDialog(
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("password_error")) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Cancelar") }
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Cancelar") }
                     if (isAuthorized()) {
                         Button(onClick = {
                             if (!isAuthorized()) { error = "Confirme sua identidade antes de salvar."; return@Button }

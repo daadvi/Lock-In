@@ -51,7 +51,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Warning
@@ -81,6 +81,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,8 +135,8 @@ fun AppSelectionScreen(
     val accentColor = LocalCustomTextColor.current
     val context = LocalContext.current
 
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: Apps Individuais, 1: Tempo Limite em Grupo
-    var searchQuery by remember { mutableStateOf("") }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0: Apps Individuais, 1: Tempo Limite em Grupo
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var isLoadingApps by remember { mutableStateOf(true) }
     var appLoadError by remember { mutableStateOf(false) }
     var loadAttempt by remember { mutableIntStateOf(0) }
@@ -161,25 +162,9 @@ fun AppSelectionScreen(
         appLoadError = false
         try {
             val loaded = withContext(Dispatchers.IO) {
-                val pm = context.packageManager
-                val intent = Intent(Intent.ACTION_MAIN, null).apply {
-                    addCategory(Intent.CATEGORY_LAUNCHER)
-                }
-                val resolveList = pm.queryIntentActivities(intent, 0)
-                resolveList.mapNotNull { resolveInfo ->
-                    val pkg = resolveInfo.activityInfo.packageName
-                    val label = resolveInfo.loadLabel(pm).toString()
-                    // Never show Lock in itself in the app limit selection list
-                    if (com.example.util.AppFilterHelper.isLockInSelfApp(context, pkg, label)) {
-                        return@mapNotNull null
-                    }
-                    val isKnownSocial = isKnownSocialOrVideoApp(pkg, label)
-                    InstalledAppItem(
-                        packageName = pkg,
-                        appName = label,
-                        isSocialOrVideo = isKnownSocial
-                    )
-                }.distinctBy { it.packageName }.sortedByDescending { it.isSocialOrVideo }
+                com.example.util.LauncherAppsCatalog.load(context, forceRefresh = loadAttempt > 0).map {
+                    InstalledAppItem(it.packageName, it.label, isKnownSocialOrVideoApp(it.packageName, it.label))
+                }.sortedByDescending { it.isSocialOrVideo }
             }
 
             installedApps.clear()
@@ -341,7 +326,7 @@ fun AppSelectionScreen(
                                     modifier = Modifier
                                         .size(38.dp)
                                         .clip(CircleShape)
-                                        .background(accentColor.copy(alpha = 0.15f)),
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -370,7 +355,7 @@ fun AppSelectionScreen(
                                         )
                                         Box(
                                             modifier = Modifier
-                                                .background(accentColor.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
                                                 .padding(horizontal = 5.dp, vertical = 2.dp)
                                         ) {
                                             Text(
@@ -397,7 +382,7 @@ fun AppSelectionScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Button(
                                 onClick = { showWebsiteBlacklistDialog = true },
-                                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                 shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.testTag("btn_block_websites_action")
@@ -464,14 +449,14 @@ fun AppSelectionScreen(
                             item {
                                 Column(Modifier.fillMaxWidth().padding(16.dp)) {
                                     Text("Não foi possível carregar os aplicativos.")
-                                    OutlinedButton(onClick = { loadAttempt++ }) { Text("Tentar novamente") }
+                                    OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { loadAttempt++ }) { Text("Tentar novamente") }
                                 }
                             }
                         } else if (filteredList.isEmpty()) {
                             item {
                                 Column(Modifier.padding(16.dp)) {
                                     Text("Nenhum aplicativo encontrado.")
-                                    if (searchQuery.isNotBlank()) TextButton(onClick = { searchQuery = "" }) { Text("Limpar busca") }
+                                    if (searchQuery.isNotBlank()) TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { searchQuery = "" }) { Text("Limpar busca") }
                                 }
                             }
                         }
@@ -592,7 +577,7 @@ fun AppSelectionScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("create_group_limit_button"),
-                            colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White),
                             shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                         ) {
                             Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -921,7 +906,7 @@ fun AppSelectionScreen(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         letterSpacing = 1.sp
                     )
 
@@ -1280,7 +1265,7 @@ fun AppItemRow(
                                     fontSize = 8.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = BlockyFontFamily,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                         }
@@ -1335,7 +1320,7 @@ fun AppItemRow(
                             Spacer(modifier = Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier
-                                    .background(accentColor.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
@@ -1413,7 +1398,11 @@ fun AppItemRow(
         }
 
         // Expanded Options for Video Filtering & Absolute Limits
-        AnimatedVisibility(visible = isSelected && isExpanded) {
+        AnimatedVisibility(visible = isSelected && isExpanded,
+            enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(200)) +
+                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(150)),
+            exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
             val entity = existingEntity ?: return@AnimatedVisibility
             val hasShorts = com.example.service.AppVideoCategoryHelper.hasShortVideos(item.packageName)
             val hasVideos = com.example.service.AppVideoCategoryHelper.hasVideos(item.packageName)
@@ -1937,7 +1926,7 @@ fun AppItemRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                        .background(accentColor.copy(alpha = 0.12f))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                         .border(1.dp, accentColor.copy(alpha = 0.5f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                         .clickable {
                             onNavigateToAppRoutines(item.packageName, item.appName)
@@ -2106,7 +2095,7 @@ private fun LimitNumberBox(
                             },
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor,
+                                containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = Color.White
                             ),
                             shape = RoundedCornerShape(12.dp)
@@ -2139,7 +2128,7 @@ private fun LimitNumberBox(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                .background(accentColor.copy(alpha = 0.08f))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
                 .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                 .clickable {
                     if (onCustomTime != null) {

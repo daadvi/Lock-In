@@ -58,7 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.data.model.LockLevel
 import com.example.service.PlayStoreBlacklistManager
 import com.example.ui.theme.BlockyFontFamily
@@ -265,7 +265,7 @@ fun PlayStoreBlacklistDialog(
                         modifier = Modifier
                             .height(52.dp)
                             .testTag("add_blacklist_button"),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         shape = RoundedCornerShape(8.dp),
                         enabled = newAppNameInput.isNotBlank()
                     ) {

@@ -200,7 +200,7 @@ class BlockedActivity : ComponentActivity() {
         val customColor = try {
             Color(prefs.textColorHex.value.toColorInt())
         } catch (_: Exception) {
-            Color(0xFFFF5500)
+            com.example.ui.theme.CmfDefaultOrange
         }
 
         setContent {

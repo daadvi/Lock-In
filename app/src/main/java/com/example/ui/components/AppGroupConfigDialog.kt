@@ -60,7 +60,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.data.local.AppGroupEntity
 import com.example.ui.screens.InstalledAppItem
 import com.example.ui.theme.CmfBorder
@@ -220,7 +220,7 @@ fun AppGroupConfigDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    TextButton(onClick = { showAppPicker = true }) {
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showAppPicker = true }) {
                         Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = accentColor, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Adicionar", color = accentColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -341,7 +341,7 @@ fun AppGroupConfigDialog(
                         },
                         enabled = selectedPackages.isNotEmpty(),
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
                         Text("Salvar", fontWeight = FontWeight.Bold)
                     }
@@ -477,7 +477,7 @@ fun GroupAppPickerDialog(
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                 ) {
                     Text("Concluir Seleção (${selectedPackages.size})", fontWeight = FontWeight.Bold)
                 }

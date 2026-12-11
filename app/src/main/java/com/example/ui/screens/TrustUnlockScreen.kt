@@ -263,7 +263,7 @@ fun TrustUnlockScreen(
                                             .fillMaxWidth()
                                             .height(46.dp),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = accentColor,
+                                            containerColor = MaterialTheme.colorScheme.primary,
                                             contentColor = Color.White
                                         ),
                                         shape = RoundedCornerShape(10.dp)
@@ -506,7 +506,7 @@ fun TrustUnlockScreen(
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .background(accentColor.copy(alpha = 0.1f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .padding(10.dp)
                                         ) {
@@ -664,7 +664,7 @@ fun TrustUnlockScreen(
                                         .height(52.dp)
                                         .testTag("trust_unlock_submit_button"),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = accentColor,
+                                        containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = Color.White
                                     ),
                                     shape = RoundedCornerShape(10.dp)

@@ -52,7 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.data.local.RestrictedAppEntity
 import com.example.service.AppVideoCategoryHelper
 import com.example.ui.theme.BlockyFontFamily
@@ -153,7 +153,7 @@ fun AppConfigDialog(
 
                     Box(
                         modifier = Modifier
-                            .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
@@ -641,7 +641,7 @@ fun AppConfigDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(accentColor.copy(alpha = 0.12f))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                             .border(1.dp, accentColor.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
                             .clickable {
                                 onDismiss()

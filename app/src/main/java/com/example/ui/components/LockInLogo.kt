@@ -130,7 +130,7 @@ fun LockInBranding(
     iconSize: Dp = 20.dp,
     textSize: TextUnit = 15.sp,
     textColor: Color = MaterialTheme.colorScheme.onBackground,
-    iconTint: Color = Color(0xFFFF5500)
+    iconTint: Color = com.example.ui.theme.CmfDefaultOrange
 ) {
     Row(
         modifier = modifier,

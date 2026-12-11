@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
             var currentScreen by rememberSaveable(stateSaver = screenSaver) {
                 mutableStateOf(initialScreen)
             }
+            val navigationState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             var previousScreen by rememberSaveable(stateSaver = screenSaver) { mutableStateOf(Screen.DASHBOARD) }
             var targetAppRoutinePackage by rememberSaveable { mutableStateOf(lastSavedTargetPackage) }
             var targetAppRoutineName by rememberSaveable { mutableStateOf(lastSavedTargetAppName) }
@@ -176,7 +177,7 @@ class MainActivity : ComponentActivity() {
             val customAccentColor = try {
                 Color(textColorHex.toColorInt())
             } catch (_: Exception) {
-                Color(0xFFFF5500)
+                com.example.ui.theme.CmfDefaultOrange
             }
 
             LaunchedEffect(Unit) {
@@ -214,12 +215,9 @@ class MainActivity : ComponentActivity() {
                     } else {
                         Box(modifier = Modifier.fillMaxSize()) {
                             Column(modifier = Modifier.fillMaxSize().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            androidx.compose.animation.Crossfade(
-                                modifier = Modifier.weight(1f),
-                                targetState = currentScreen,
-                                animationSpec = androidx.compose.animation.core.tween(180),
-                                label = "screen_transition"
-                            ) { screen ->
+                            Box(Modifier.weight(1f)) {
+                            navigationState.SaveableStateProvider(currentScreen.name) {
+                                val screen = currentScreen
                                 when (screen) {
                                     Screen.DASHBOARD -> DashboardScreenContainer(
                                         userName = userName,
@@ -499,6 +497,8 @@ class MainActivity : ComponentActivity() {
                                         onBack = { currentScreen = Screen.DASHBOARD }
                                     )
                                 }
+
+                            }
 
                             }
 

@@ -83,7 +83,7 @@ fun DeviceInstructionsCard(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .background(accentColor.copy(alpha = 0.15f), CircleShape),
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -234,7 +234,7 @@ fun DeviceInstructionsCard(
                         .padding(top = 6.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
-                        .background(accentColor.copy(alpha = 0.08f))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
                         .padding(10.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -263,7 +263,7 @@ fun DeviceInstructionsCard(
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("open_device_settings_btn"),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Icon(
                     imageVector = Icons.Default.Settings,
