@@ -42,7 +42,7 @@ private val CmfDarkColorScheme = darkColorScheme(
     primary = CmfDefaultOrange,
     onPrimary = Color.White,
     primaryContainer = Color(0xFF2E1508),
-    onPrimaryContainer = Color(0xFFFF7A33),
+    onPrimaryContainer = CmfDefaultOrange,
     secondary = Color(0xFFEDEDED),
     onSecondary = Color(0xFF191919),
     background = Color(0xFF10120F),
@@ -62,12 +62,12 @@ internal fun colorContrast(a: Color, b: Color): Float {
     return (maxOf(first, second) + 0.05f) / (minOf(first, second) + 0.05f)
 }
 
-internal fun readableAccent(requested: Color, surface: Color): Color {
+internal fun readableAccent(requested: Color, surface: Color, minContrast: Float = 4.5f): Color {
     val ink = if (surface.luminance() > 0.5f) Color.Black else Color.White
     for (step in 0..20) {
         val candidate = lerp(requested, ink, step / 20f)
         val container = candidate.copy(alpha = 0.12f).compositeOver(surface)
-        if (colorContrast(candidate, container) >= 4.5f) return candidate
+        if (colorContrast(candidate, container) >= minContrast) return candidate
     }
     return ink
 }
@@ -85,17 +85,14 @@ fun LockInTheme(
         else -> isSystemDark
     }
 
-    val requested = if (customTextColor == CmfDefaultOrange) {
-        if (isDark) Color(0xFFFF965D) else Color(0xFFAC3A00)
-    } else customTextColor
+    val requested = resolveAccentColor(customTextColor)
     val baseScheme = if (isDark) CmfDarkColorScheme else CmfColorScheme
     val accent = androidx.compose.runtime.remember(requested, baseScheme) { readableAccent(requested, baseScheme.surfaceVariant) }
+    val fill = if (isDark && requested.luminance() < 0.08f) accent else requested
     val dynamicScheme = baseScheme.copy(
-        primary = accent,
-        onPrimary = if (colorContrast(accent, Color.White) >= 4.5f) Color.White else Color.Black,
-        primaryContainer = if (customTextColor == CmfDefaultOrange) {
-            if (isDark) Color(0xFF2D2118) else Color(0xFFFFEDE3)
-        } else accent.copy(alpha = 0.12f).compositeOver(baseScheme.surface),
+        primary = fill,
+        onPrimary = if (colorContrast(fill, Color.White) >= 4.5f) Color.White else Color.Black,
+        primaryContainer = requested.copy(alpha = if (isDark) 0.18f else 0.12f).compositeOver(baseScheme.surface),
         onPrimaryContainer = accent
     )
 
@@ -122,9 +119,7 @@ fun LockInTheme(
 
     CompositionLocalProvider(
         LocalCustomTextColor provides accent,
-        LocalIndicatorColor provides if (customTextColor == CmfDefaultOrange) {
-            if (isDark) Color(0xFFFF803D) else Color(0xFFDF4B00)
-        } else if (colorContrast(customTextColor, baseScheme.surface) >= 3f) customTextColor else accent,
+        LocalIndicatorColor provides requested,
         LocalIsDarkTheme provides isDark,
         androidx.compose.ui.platform.LocalHapticFeedback provides gatedHaptics
     ) {

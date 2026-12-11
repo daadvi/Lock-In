@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.popupEntrance
+
 import com.example.ui.theme.DotFontFamily
 
 import com.example.ui.theme.BlockyFontFamily
@@ -97,7 +99,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import androidx.compose.foundation.text.KeyboardOptions
 import com.example.data.local.FocusRoutine
 import com.example.service.FocusTimeManager
@@ -194,23 +196,12 @@ fun FocusTimeScreen(
         }
 
         val apps = withContext(Dispatchers.IO) {
-            val pm = context.packageManager
-            val mainIntent = Intent(Intent.ACTION_MAIN, null).apply {
-                addCategory(Intent.CATEGORY_LAUNCHER)
-            }
-            val list = pm.queryIntentActivities(mainIntent, 0)
-            list.mapNotNull { resolveInfo ->
-                val pkg = resolveInfo.activityInfo.packageName
-                val label = resolveInfo.loadLabel(pm).toString()
-                if (AppFilterHelper.isLockInSelfApp(context, pkg, label)) {
-                    return@mapNotNull null
-                }
+            com.example.util.LauncherAppsCatalog.load(context).mapNotNull { installed ->
+                val pkg = installed.packageName
+                val label = installed.label
                 // Phone apps must NEVER be selectable as allowed apps (Requirement 2)
-                if (PhoneAppHelper.isPhoneDialerApp(context, pkg, label)) {
-                    return@mapNotNull null
-                }
-                val isGame = FocusTimeManager.isGameApp(context, pkg)
-                SelectableApp(pkg, label, isGame)
+                if (PhoneAppHelper.isPhoneDialerApp(context, pkg, label)) return@mapNotNull null
+                SelectableApp(pkg, label, FocusTimeManager.isGameApp(context, pkg))
             }.distinctBy { it.packageName }.sortedBy { it.appName }
         }
 
@@ -442,7 +433,7 @@ fun FocusTimeScreen(
                                                         modifier = Modifier
                                                             .weight(1f)
                                                             .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                                                            .background(if (isSel) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                                                            .background(if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                                             .border(
                                                                 width = 1.dp,
                                                                 color = if (isSel) accentColor else MaterialTheme.colorScheme.outline,
@@ -638,7 +629,7 @@ fun FocusTimeScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(accentColor.copy(alpha = 0.08f))
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
                                             .border(1.dp, accentColor.copy(alpha = 0.25f), RoundedCornerShape(10.dp))
                                             .padding(12.dp)
                                     ) {
@@ -704,13 +695,13 @@ fun FocusTimeScreen(
                                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                                     Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                                                                     Spacer(modifier = Modifier.width(3.dp))
-                                                                    Text(text = "Liberado", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                                                    Text(text = "Liberado", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                                                 }
                                                             } else {
                                                                 Box(
                                                                     modifier = Modifier
                                                                         .clip(RoundedCornerShape(6.dp))
-                                                                        .background(accentColor)
+                                                                        .background(MaterialTheme.colorScheme.primary)
                                                                         .clickable {
                                                                             if (directAllowedApps.size < 3) {
                                                                                 directAllowedApps.add(pkg)
@@ -892,7 +883,7 @@ fun FocusTimeScreen(
                                 Button(
                                     onClick = { showRoutineTypeChoiceDialog = true },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = accentColor,
+                                        containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
                                     shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
@@ -950,7 +941,7 @@ fun FocusTimeScreen(
                                         Button(
                                             onClick = { showRoutineTypeChoiceDialog = true },
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = accentColor,
+                                                containerColor = MaterialTheme.colorScheme.primary,
                                                 contentColor = MaterialTheme.colorScheme.onPrimary
                                             ),
                                             shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
@@ -1016,7 +1007,7 @@ fun FocusTimeScreen(
                                                         modifier = Modifier
                                                             .size(6.dp)
                                                             .clip(CircleShape)
-                                                            .background(if (appRoutineList.any { it.isEnabled }) accentColor else Color.Gray)
+                                                            .background(if (appRoutineList.any { it.isEnabled }) MaterialTheme.colorScheme.primary else Color.Gray)
                                                     )
                                                     Spacer(modifier = Modifier.width(4.dp))
                                                     Text(
@@ -1269,7 +1260,7 @@ fun FocusTimeScreen(
 
         // Choice Dialog between Device-Wide Routine and App-Specific Routine
         if (showRoutineTypeChoiceDialog) {
-            AlertDialog(
+            AlertDialog(modifier = Modifier.popupEntrance(),
                 onDismissRequest = { showRoutineTypeChoiceDialog = false },
                 title = {
                     Text(
@@ -1349,7 +1340,7 @@ fun FocusTimeScreen(
                 },
                 confirmButton = {},
                 dismissButton = {
-                    TextButton(onClick = { showRoutineTypeChoiceDialog = false }) {
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showRoutineTypeChoiceDialog = false }) {
                         Text("Cancelar", color = Color.Gray)
                     }
                 }
@@ -1405,7 +1396,7 @@ fun FocusTimeScreen(
 
         // Confirmation dialog before engaging unbreakable phone lock
         if (showConfirmStartDialog) {
-            AlertDialog(
+            AlertDialog(modifier = Modifier.popupEntrance(),
                 onDismissRequest = { showConfirmStartDialog = false },
                 title = {
                     Text(
@@ -1439,7 +1430,7 @@ fun FocusTimeScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showConfirmStartDialog = false }) {
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showConfirmStartDialog = false }) {
                         Text("Cancelar", color = Color.Gray)
                     }
                 }
@@ -1474,7 +1465,7 @@ fun FocusTimeScreen(
                 )
             }
 
-            AlertDialog(
+            AlertDialog(modifier = Modifier.popupEntrance(),
                 onDismissRequest = { showSavePresetDialog = false },
                 title = {
                     Text(
@@ -1518,13 +1509,13 @@ fun FocusTimeScreen(
                             showSavePresetDialog = false
                             Toast.makeText(context, "Preset '$finalLabel' salvo com sucesso!", Toast.LENGTH_SHORT).show()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("Salvar Preset", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showSavePresetDialog = false }) {
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showSavePresetDialog = false }) {
                         Text("Cancelar", color = Color.Gray)
                     }
                 }
@@ -1618,7 +1609,7 @@ fun AppRoutineDetailCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Box(
                         modifier = Modifier
-                            .background(accentColor.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
@@ -1644,7 +1635,7 @@ fun AppRoutineDetailCard(
                 onCheckedChange = onToggleEnabled,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedTrackColor = accentColor
+                    checkedTrackColor = MaterialTheme.colorScheme.primary
                 )
             )
         }
@@ -1722,7 +1713,7 @@ fun AppRoutineDetailCard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
-            TextButton(onClick = onDelete) {
+            TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "Excluir rotina",
@@ -2033,7 +2024,7 @@ fun AppExceptionPickerDialog(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(accentColor.copy(alpha = 0.12f))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                                     .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(6.dp))
                                     .clickable { onSelectApp(pkg) }
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -2162,7 +2153,7 @@ fun AppExceptionPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("multi_app_picker_confirm"),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {
                         Text(
@@ -2427,7 +2418,7 @@ if (targetPackages.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(accentColor)
+                                    .background(MaterialTheme.colorScheme.primary)
                                     .clickable { showAppPicker = true }
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
@@ -2467,7 +2458,7 @@ if (targetPackages.isNotEmpty()) {
                             onSave(routine)
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = MaterialTheme.colorScheme.onPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
                         Text("Salvar")
                     }

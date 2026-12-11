@@ -35,7 +35,7 @@ fun AccentColorPalette(currentHex: String, onSelect: (String) -> Unit) {
             TextColorPresets.chunked(columns).forEach { colors ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     colors.forEach { preset ->
-                        val selected = currentHex.equals(preset.hex, ignoreCase = true)
+                        val selected = (currentHex.equals(preset.hex, ignoreCase = true) || currentHex.equals(preset.previousHex, ignoreCase = true))
                         val shape = RoundedCornerShape(14.dp)
                         Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 66.dp).clip(shape)
                             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)

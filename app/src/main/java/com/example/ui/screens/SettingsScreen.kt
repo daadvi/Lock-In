@@ -120,7 +120,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.ui.components.NothingCard
 import com.example.ui.theme.LocalCustomTextColor
 import com.example.ui.theme.LocalIsDarkTheme
@@ -302,7 +302,7 @@ fun SettingsScreen(
                         if (showNotificationNotice) item(key = "notification_notice", span = { GridItemSpan(maxLineSpan) }) {
                             NothingCard(title = "NOTIFICAÇÕES DESATIVADAS") {
                                 Text("Permita notificações para receber o lembrete.", fontSize = 13.sp)
-                                TextButton(onClick = onNavigateToPermissions, modifier = Modifier.testTag("settings_reminder_permissions")) { Text("Abrir central de permissões") }
+                                TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = onNavigateToPermissions, modifier = Modifier.testTag("settings_reminder_permissions")) { Text("Abrir central de permissões") }
                             }
                         }
                         sections.forEach { (title, tiles) ->
@@ -553,14 +553,14 @@ fun NothingSwitch(
         animationSpec = spring(stiffness = 500f), label = "switch_thumb"
     )
     Box(modifier.width(44.dp).height(26.dp).clip(RoundedCornerShape(13.dp))
-        .background(if (checked) accentColor.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceVariant)
+        .background(if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
         .border(1.dp, if (checked) accentColor.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline,
             RoundedCornerShape(13.dp))
         .then(if (onCheckedChange != null) Modifier.toggleable(checked, role = Role.Switch,
             onValueChange = onCheckedChange) else Modifier)
         .padding(4.dp), contentAlignment = Alignment.CenterStart) {
         Box(Modifier.offset(x = thumbOffset).size(18.dp).clip(CircleShape)
-            .background(if (checked) accentColor else MaterialTheme.colorScheme.onSurfaceVariant))
+            .background(if (checked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant))
     }
 }
 
@@ -668,7 +668,7 @@ private fun ChangeNameDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    TextButton(
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).height(48.dp)
                     ) {
@@ -686,7 +686,7 @@ private fun ChangeNameDialog(
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("Salvar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
                     }
@@ -1111,7 +1111,7 @@ private fun JuanPabloSpecialThanksDialog(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(accentColor.copy(alpha = 0.15f)),
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -1177,7 +1177,7 @@ private fun JuanPabloSpecialThanksDialog(
                         .height(48.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
+                        containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {

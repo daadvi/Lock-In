@@ -58,7 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.data.model.LockLevel
 import com.example.service.PlayStoreBlacklistManager
 import com.example.ui.theme.BlockyFontFamily
@@ -141,7 +141,7 @@ fun PlayStoreBlacklistDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isEnabled) accentColor.copy(alpha = 0.08f) else Color(0xFFF7F7F9))
+                        .background(if (isEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else Color(0xFFF7F7F9))
                         .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -167,8 +167,8 @@ fun PlayStoreBlacklistDialog(
                             PlayStoreBlacklistManager.setBlacklistEnabled(context, checked)
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = accentColor
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
                         )
                     )
                 }
@@ -265,11 +265,11 @@ fun PlayStoreBlacklistDialog(
                         modifier = Modifier
                             .height(52.dp)
                             .testTag("add_blacklist_button"),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         shape = RoundedCornerShape(8.dp),
                         enabled = newAppNameInput.isNotBlank()
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = Color.White)
+                        Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
 

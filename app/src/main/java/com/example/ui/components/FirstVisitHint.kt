@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.components.popupEntrance
+
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -195,7 +197,7 @@ fun FirstVisitHintOverlay(
         visible = false
     }
     AlertDialog(
-        modifier = modifier.testTag("first_visit_hint"),
+        modifier = modifier.popupEntrance().testTag("first_visit_hint"),
         onDismissRequest = dismiss,
         title = { Text(guide.title.lowercase().replaceFirstChar { it.titlecase() }) },
         text = {

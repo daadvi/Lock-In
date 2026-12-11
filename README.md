@@ -202,7 +202,7 @@ gradle :app:connectedDebugAndroidTest
 
 ## 📦 CI/CD
 - **GitHub Actions**: build, testes, lint, APK
-- **Artifacts**: `LockIn-2.0.2.apk` a cada push
+- **Artifacts**: `LockIn-<versão>.apk` a cada push
 - **Release**: APK assinado e notas publicados na página de versões
 
 ---

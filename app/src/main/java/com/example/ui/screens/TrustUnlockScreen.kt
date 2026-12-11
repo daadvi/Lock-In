@@ -263,8 +263,8 @@ fun TrustUnlockScreen(
                                             .fillMaxWidth()
                                             .height(46.dp),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = accentColor,
-                                            contentColor = Color.White
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
                                         ),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
@@ -360,7 +360,7 @@ fun TrustUnlockScreen(
                                                 .size(36.dp)
                                                 .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .background(
-                                                    if (isDone) accentColor else if (isCurrent) accentColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
+                                                    if (isDone) MaterialTheme.colorScheme.primary else if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
                                                 )
                                                 .border(
                                                     width = if (isCurrent) 1.5.dp else 1.dp,
@@ -372,7 +372,7 @@ fun TrustUnlockScreen(
                                                 Icon(
                                                     imageVector = Icons.Default.Check,
                                                     contentDescription = null,
-                                                    tint = Color.White,
+                                                    tint = MaterialTheme.colorScheme.onPrimary,
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                             } else {
@@ -396,7 +396,7 @@ fun TrustUnlockScreen(
                                             .size(36.dp)
                                             .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .background(
-                                                if (isPhraseDone) accentColor else if (isPhraseCurrent) accentColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
+                                                if (isPhraseDone) MaterialTheme.colorScheme.primary else if (isPhraseCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
                                             )
                                             .border(
                                                 width = if (isPhraseCurrent) 1.5.dp else 1.dp,
@@ -408,7 +408,7 @@ fun TrustUnlockScreen(
                                             Icon(
                                                 imageVector = Icons.Default.Check,
                                                 contentDescription = null,
-                                                tint = Color.White,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         } else {
@@ -506,7 +506,7 @@ fun TrustUnlockScreen(
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .background(accentColor.copy(alpha = 0.1f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                                 .padding(10.dp)
                                         ) {
@@ -664,8 +664,8 @@ fun TrustUnlockScreen(
                                         .height(52.dp)
                                         .testTag("trust_unlock_submit_button"),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = accentColor,
-                                        contentColor = Color.White
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
                                     shape = RoundedCornerShape(10.dp)
                                 ) {

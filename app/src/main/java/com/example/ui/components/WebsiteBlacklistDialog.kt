@@ -58,7 +58,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.service.LockInVpnManager
 import com.example.service.WebsiteBlacklistManager
 import com.example.ui.theme.BlockyFontFamily
@@ -113,7 +113,7 @@ fun WebsiteBlacklistDialog(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .background(accentColor.copy(alpha = 0.15f), CircleShape),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -188,8 +188,8 @@ fun WebsiteBlacklistDialog(
                         checked = isEnabled,
                         onCheckedChange = { WebsiteBlacklistManager.setBlacklistEnabled(context, it) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = accentColor,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
                             uncheckedThumbColor = primaryText,
                             uncheckedTrackColor = borderColor
                         )
@@ -203,7 +203,7 @@ fun WebsiteBlacklistDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (isVpnRunning) Color(0xFF22C55E).copy(alpha = 0.12f) else accentColor.copy(alpha = 0.1f))
+                            .background(if (isVpnRunning) Color(0xFF22C55E).copy(alpha = 0.12f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                             .clickable { onOpenVpnShield() }
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -281,9 +281,9 @@ fun WebsiteBlacklistDialog(
                             .height(54.dp)
                             .testTag("add_website_blacklist_btn"),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = Color.White)
+                        Icon(imageVector = Icons.Default.Add, contentDescription = "Adicionar", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
 
@@ -308,7 +308,7 @@ fun WebsiteBlacklistDialog(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (alreadyAdded) accentColor.copy(alpha = 0.2f) else cardBg)
+                                .background(if (alreadyAdded) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else cardBg)
                                 .border(1.dp, if (alreadyAdded) accentColor else borderColor, RoundedCornerShape(8.dp))
                                 .clickable {
                                     if (!alreadyAdded) {

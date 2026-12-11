@@ -259,9 +259,9 @@ class FloatingIslandService : Service() {
         }
 
         val textColor = try {
-            AndroidColor.parseColor(prefs.textColorHex.value)
+            AndroidColor.parseColor(com.example.ui.theme.TextColorPresets.firstOrNull { it.previousHex.equals(prefs.textColorHex.value, true) }?.hex ?: prefs.textColorHex.value)
         } catch (_: Exception) {
-            AndroidColor.parseColor("#FF5500")
+            AndroidColor.parseColor("#FF8A00")
         }
 
         // Build Nothing OS / CMF dark matte aesthetic floating capsule
@@ -512,9 +512,9 @@ class FloatingIslandService : Service() {
 
                     val prefs = LockInApplication.instance.userPreferences
                     val accentColor = try {
-                        AndroidColor.parseColor(prefs.textColorHex.value)
+                        AndroidColor.parseColor(com.example.ui.theme.TextColorPresets.firstOrNull { it.previousHex.equals(prefs.textColorHex.value, true) }?.hex ?: prefs.textColorHex.value)
                     } catch (_: Exception) {
-                        AndroidColor.parseColor("#FF5500")
+                        AndroidColor.parseColor("#FF8A00")
                     }
 
                     // Progress bar calculation
@@ -582,7 +582,7 @@ class FloatingIslandService : Service() {
                     val color = try {
                         AndroidColor.parseColor(hex)
                     } catch (_: Exception) {
-                        AndroidColor.parseColor("#FF5500")
+                        AndroidColor.parseColor("#FF8A00")
                     }
                     val isPausedRule = LimitTimerManager.sessionState.value.appName?.contains("Pausado", ignoreCase = true) == true
                     if (!isPausedRule) {

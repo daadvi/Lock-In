@@ -145,7 +145,7 @@ fun ClockLimitScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                                        .background(if (isEnabled) accentColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant)
+                                        .background(if (isEnabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant)
                                         .border(1.dp, if (isEnabled) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -176,8 +176,8 @@ fun ClockLimitScreen(
                                             }
                                         },
                                         colors = SwitchDefaults.colors(
-                                            checkedThumbColor = Color.White,
-                                            checkedTrackColor = accentColor
+                                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                            checkedTrackColor = MaterialTheme.colorScheme.primary
                                         )
                                     )
                                 }
@@ -306,7 +306,7 @@ fun ClockLimitScreen(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .clip(RoundedCornerShape(6.dp))
-                                                .background(if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                                                .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                                 .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
                                                 .clickable {
                                                     tempLimitMinutes = preset
@@ -366,7 +366,7 @@ fun ClockLimitScreen(
                                             modifier = Modifier
                                                 .weight(if (hrs == 24) 1.5f else 1f)
                                                 .clip(RoundedCornerShape(6.dp))
-                                                .background(if (isSel) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                                                .background(if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                                 .clickable {
                                                     tempResetHours = hrs
                                                     onUpdateResetIntervalHours(hrs)

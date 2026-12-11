@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.popupEntrance
+
 import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
@@ -100,7 +102,7 @@ fun StatisticsScreen(
             }
             Text("Estatísticas", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold, color = colors.onBackground)
-            TextButton(onClick = { showStreak = true }, modifier = Modifier.testTag("stats_streak_top_left_button")) {
+            TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showStreak = true }, modifier = Modifier.testTag("stats_streak_top_left_button")) {
                 Text(if (streak == 1) "1 dia seguido" else "$streak dias seguidos")
             }
         }
@@ -133,7 +135,7 @@ fun StatisticsScreen(
                 null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 UsageDataStatus.PERMISSION_REQUIRED -> item {
                     StatsMessage("Permita o acesso ao uso", "Autorize o Lock-In nas configurações do Android para ver o tempo de uso dos apps.") {
-                        TextButton(onClick = {
+                        TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = {
                             try {
                                 context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                             } catch (_: android.content.ActivityNotFoundException) {
@@ -147,7 +149,7 @@ fun StatisticsScreen(
                 }
                 UsageDataStatus.ERROR -> item {
                     StatsMessage("Não foi possível carregar o uso", "Tente consultar o histórico do Android novamente.") {
-                        TextButton(onClick = { refresh++ }) { Text("Tentar novamente") }
+                        TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { refresh++ }) { Text("Tentar novamente") }
                     }
                 }
                 UsageDataStatus.AVAILABLE -> {
@@ -186,7 +188,7 @@ fun StatisticsScreen(
                                 AppIconImage(packageName = app.packageName, fallbackLetter = app.appName.take(1), sizeDp = 36.dp)
                                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                     Text(app.appName, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
-                                    if (app.isRestricted) Text("Limite ativo", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+                                    if (app.isRestricted) Text("Limite ativo", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer)
                                 }
                                 Text(formatUsage(app.foregroundMinutes), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
                             }
@@ -207,15 +209,15 @@ fun StatisticsScreen(
     }
     if (showStreak) {
         val record = StreakManager.getRecordStreak(context)
-        AlertDialog(onDismissRequest = { showStreak = false }, title = { Text("Sequência de foco") },
+        AlertDialog(modifier = Modifier.popupEntrance(), onDismissRequest = { showStreak = false }, title = { Text("Sequência de foco") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(if (streak == 1) "1 dia seguido" else "$streak dias seguidos",
-                        color = colors.primary, style = MaterialTheme.typography.headlineMedium)
+                        color = colors.onPrimaryContainer, style = MaterialTheme.typography.headlineMedium)
                     Text(if (record == 1) "Seu recorde é 1 dia." else "Seu recorde é de $record dias.")
                     Text("A sequência acompanha os dias em que você respeitou seus limites de foco.")
                 }
-            }, confirmButton = { TextButton(onClick = { showStreak = false }) { Text("Entendido") } })
+            }, confirmButton = { TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showStreak = false }) { Text("Entendido") } })
     }
 }
 

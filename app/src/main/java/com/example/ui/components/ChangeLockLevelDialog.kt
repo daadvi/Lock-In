@@ -62,7 +62,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.LockLevel
 import com.example.ui.theme.CmfBorder
@@ -280,7 +280,7 @@ fun ChangeLockLevelDialog(
                                                 Box(
                                                     modifier = Modifier
                                                         .clip(RoundedCornerShape(6.dp))
-                                                        .background(accentColor)
+                                                        .background(MaterialTheme.colorScheme.primary)
                                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                                 ) {
                                                     Text(
@@ -418,7 +418,7 @@ fun ChangeLockLevelDialog(
                                                     .clip(CircleShape)
                                                     .background(
                                                         if (i < successfulPassCount) Color(0xFF10B981)
-                                                        else if (i == successfulPassCount) accentColor
+                                                        else if (i == successfulPassCount) MaterialTheme.colorScheme.primary
                                                         else borderColor
                                                     ),
                                                 contentAlignment = Alignment.Center
@@ -525,7 +525,7 @@ fun ChangeLockLevelDialog(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(48.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
                                         Text(

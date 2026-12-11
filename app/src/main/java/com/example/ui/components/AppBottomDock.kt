@@ -5,6 +5,10 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -74,7 +78,7 @@ fun AppBottomDock(currentScreen: Screen, accentColor: Color, onNavigate: (Screen
             .clip(CircleShape).background(background).border(1.dp, border, CircleShape).padding(4.dp)) {
             val cellWidth = maxWidth / items.size
             val offset by animateDpAsState(cellWidth * selectedIndex.coerceAtLeast(0),
-                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium), label = "dock_selection_position")
+                tween(240, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)), label = "dock_selection_position")
             val selectionAlpha by animateFloatAsState(if (selectedIndex < 0) 0f else 1f, label = "dock_selection_visibility")
             Box(Modifier.align(Alignment.CenterStart).offset(x = offset)
                 .width(cellWidth).height(LockInDesign.dockItemHeight)
@@ -82,13 +86,20 @@ fun AppBottomDock(currentScreen: Screen, accentColor: Color, onNavigate: (Screen
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 items.forEachIndexed { index, item ->
                     val selected = index == selectedIndex
-                    val tint by animateColorAsState(if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                    val interaction = remember { MutableInteractionSource() }
+                    val pressed by interaction.collectIsPressedAsState()
+                    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, tween(100), label = "dock_press_$index")
+                    val lift by animateFloatAsState(if (selected) -1.5f else 0f, tween(180), label = "dock_icon_lift_$index")
+                    val density = LocalDensity.current.density
+                    val tint by animateColorAsState(if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        animationSpec = tween(160),
                         label = "dock_tint_$index")
                     Column(Modifier.weight(1f).heightIn(min = LockInDesign.dockItemHeight).clip(CircleShape)
                         .semantics { if (!showLabels) contentDescription = item.label }
-                        .selectable(selected, role = Role.Tab, onClick = { navigate(item.screen) }).testTag(item.testTag),
+                        .graphicsLayer { scaleX = scale; scaleY = scale }
+                        .selectable(selected, interactionSource = interaction, indication = null, role = Role.Tab, onClick = { navigate(item.screen) }).testTag(item.testTag),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Icon(item.icon, null, tint = tint, modifier = Modifier.size(21.dp))
+                        Icon(item.icon, null, tint = tint, modifier = Modifier.size(21.dp).graphicsLayer { translationY = lift * density })
                         if (showLabels) Text(item.label, fontSize = 10.sp, lineHeight = 13.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, color = tint,
                             modifier = Modifier.padding(top = 2.dp))
@@ -97,15 +108,20 @@ fun AppBottomDock(currentScreen: Screen, accentColor: Color, onNavigate: (Screen
             }
         }
         val settingsSelected = selectedScreen == Screen.SETTINGS
+        val settingsInteraction = remember { MutableInteractionSource() }
+        val settingsPressed by settingsInteraction.collectIsPressedAsState()
+        val settingsScale by animateFloatAsState(if (settingsPressed) 0.96f else 1f, tween(100), label = "dock_settings_press")
+        val settingsRotation by animateFloatAsState(if (settingsSelected) 18f else 0f, tween(240), label = "dock_settings_rotation")
         Box(Modifier.size(if (smallScreen) 48.dp else 52.dp)
+            .graphicsLayer { scaleX = settingsScale; scaleY = settingsScale }
             .shadow(LockInDesign.dockElevation, CircleShape, clip = false).clip(CircleShape)
             .background(if (settingsSelected) MaterialTheme.colorScheme.primaryContainer else background)
             .border(1.dp, if (settingsSelected) accentColor.copy(alpha = .35f) else border, CircleShape)
             .semantics { contentDescription = "Ajustes" }
-            .selectable(settingsSelected, role = Role.Tab, onClick = { navigate(Screen.SETTINGS) })
+            .selectable(settingsSelected, interactionSource = settingsInteraction, indication = null, role = Role.Tab, onClick = { navigate(Screen.SETTINGS) })
             .testTag("dock_nav_settings"), contentAlignment = Alignment.Center) {
-            Icon(LockInIcons.Settings, null, tint = if (settingsSelected) accentColor else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(22.dp))
+            Icon(LockInIcons.Settings, null, tint = if (settingsSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = settingsRotation })
         }
     }
 }

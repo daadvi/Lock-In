@@ -221,7 +221,7 @@ fun DigitalClockDisplay(
                 .testTag("digital_clock_slider"),
             colors = SliderDefaults.colors(
                 thumbColor = accentColor,
-                activeTrackColor = accentColor,
+                activeTrackColor = MaterialTheme.colorScheme.primary,
                 inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
         )

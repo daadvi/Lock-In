@@ -76,7 +76,7 @@ fun RestrictedSettingsCard(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(accentColor.copy(alpha = 0.15f)),
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -175,7 +175,7 @@ fun RestrictedSettingsCard(
                         RestrictedSettingsHelper.openAppDetailsSettings(context)
                     },
                     modifier = Modifier.weight(1f).height(42.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Icon(imageVector = Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -185,11 +185,11 @@ fun RestrictedSettingsCard(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = BlockyFontFamily,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
 
-                OutlinedButton(
+                OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                     onClick = {
                         RestrictedSettingsHelper.openAccessibilitySettings(context)
                     },
@@ -226,7 +226,7 @@ private fun RestrictedStepItem(
             modifier = Modifier
                 .size(20.dp)
                 .clip(CircleShape)
-                .background(accentColor),
+                .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {
             Text(

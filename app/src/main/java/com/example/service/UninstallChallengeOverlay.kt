@@ -48,7 +48,7 @@ internal class UninstallChallengeOverlay(private val service: AccessibilityServi
                 if (code == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) { cancel(); true } else false
             }
             val prefs = LockInApplication.instance.userPreferences
-            val accent = runCatching { Color(prefs.textColorHex.value.toColorInt()) }.getOrDefault(Color(0xFFFF5500))
+            val accent = runCatching { Color(prefs.textColorHex.value.toColorInt()) }.getOrDefault(com.example.ui.theme.CmfDefaultOrange)
             content.setContent {
                 val theme by prefs.themeMode.collectAsStateWithLifecycle()
                 LockInTheme(customTextColor = accent, themeMode = theme) {

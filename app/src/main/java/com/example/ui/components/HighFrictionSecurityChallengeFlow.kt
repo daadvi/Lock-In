@@ -330,7 +330,7 @@ fun HighFrictionSecurityChallengeFlow(
                                     modifier = Modifier
                                         .size(34.dp)
                                         .clip(CircleShape)
-                                        .background(accentColor.copy(alpha = 0.15f)),
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -449,8 +449,8 @@ fun HighFrictionSecurityChallengeFlow(
                                     .clip(RoundedCornerShape(6.dp))
                                     .background(
                                         when {
-                                            isCompleted -> accentColor
-                                            isCurrent -> accentColor.copy(alpha = 0.15f)
+                                            isCompleted -> MaterialTheme.colorScheme.primary
+                                            isCurrent -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                                             else -> MaterialTheme.colorScheme.surfaceVariant
                                         }
                                     )
@@ -525,7 +525,7 @@ fun HighFrictionSecurityChallengeFlow(
                                 .fillMaxWidth()
                                 .height(46.dp)
                                 .testTag("verify_password_button"),
-                            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(8.dp),
                             enabled = passwordInput.isNotBlank()
                         ) {
@@ -630,7 +630,7 @@ fun HighFrictionSecurityChallengeFlow(
                                 .fillMaxWidth()
                                 .height(46.dp)
                                 .testTag("verify_stage2_button"),
-                            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(8.dp),
                             enabled = stage2Input.isNotBlank()
                         ) {
@@ -691,7 +691,7 @@ fun HighFrictionSecurityChallengeFlow(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(accentColor.copy(alpha = 0.08f))
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
                                         .border(1.dp, accentColor.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                                         .padding(12.dp)
                                 ) {

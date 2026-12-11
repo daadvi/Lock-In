@@ -76,7 +76,7 @@ fun FloatingIslandCapsule(
             modifier = Modifier
                 .size(6.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(accentColor)
+                .background(MaterialTheme.colorScheme.primary)
         )
         Spacer(modifier = Modifier.width(8.dp))
 
@@ -112,7 +112,7 @@ fun FloatingIslandCapsule(
                     modifier = Modifier
                         .fillMaxWidth(0.65f)
                         .height(2.5.dp)
-                        .background(accentColor)
+                        .background(MaterialTheme.colorScheme.primary)
                 )
             }
         }
@@ -190,7 +190,7 @@ private fun IslandDragArea(
 private fun IslandPositionMenu(onPositionChanged: (Float, Float) -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { menuOpen = true }) { Text("Escolher posição") }
+        TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { menuOpen = true }) { Text("Escolher posição") }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             for ((name, x, y) in listOf(
                 Triple("Superior esquerda", 0f, 0f), Triple("Superior direita", 1f, 0f),

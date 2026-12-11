@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.popupEntrance
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -180,7 +182,7 @@ fun WebLinksScreen(
                                     .testTag("add_web_link_button"),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = accentColor,
+                                    containerColor = MaterialTheme.colorScheme.primary,
                                     contentColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             ) {
@@ -254,7 +256,7 @@ fun WebLinksScreen(
 
         // Redundancy Alert Dialog
         if (showRedundancyAlert) {
-            AlertDialog(
+            AlertDialog(modifier = Modifier.popupEntrance(),
                 onDismissRequest = { showRedundancyAlert = false },
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -296,8 +298,8 @@ fun WebLinksScreen(
                             showRedundancyAlert = false
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = accentColor,
-                            contentColor = Color.White
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius)
                     ) {
@@ -305,7 +307,7 @@ fun WebLinksScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showRedundancyAlert = false }) {
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer), onClick = { showRedundancyAlert = false }) {
                         Text("Cancelar", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     }
                 },

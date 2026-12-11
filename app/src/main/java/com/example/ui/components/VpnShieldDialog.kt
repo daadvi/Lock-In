@@ -52,7 +52,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.example.ui.components.MotionDialog as Dialog
 import com.example.service.BankingSecurityHelper
 import com.example.service.LockInVpnManager
 import com.example.ui.theme.BlockyFontFamily
@@ -115,7 +115,7 @@ fun VpnShieldDialog(
                             modifier = Modifier
                                 .size(38.dp)
                                 .background(
-                                    if (isVpnRunning) Color(0xFF22C55E).copy(alpha = 0.15f) else accentColor.copy(alpha = 0.15f),
+                                    if (isVpnRunning) Color(0xFF22C55E).copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                                     CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -207,8 +207,8 @@ fun VpnShieldDialog(
                             }
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = if (isVpnRunning) Color(0xFF22C55E) else accentColor,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = if (isVpnRunning) Color(0xFF22C55E) else MaterialTheme.colorScheme.primary,
                             uncheckedThumbColor = primaryText,
                             uncheckedTrackColor = borderColor
                         ),
@@ -349,7 +349,7 @@ fun VpnShieldDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(
+                    TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                         onClick = {
                             onDismiss()
                             onManageWebsites()

@@ -181,7 +181,7 @@ fun StylingScreen(
                                             .weight(1f)
                                             .heightIn(min = 48.dp)
                                             .clip(RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
-                                            .background(if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant)
+                                            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                             .border(1.dp, if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius))
                                             .selectable(selected = isSelected, role = Role.RadioButton) {
                                                 selectedSize = key
@@ -220,7 +220,7 @@ fun StylingScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = SliderDefaults.colors(
                                         thumbColor = accentColor,
-                                        activeTrackColor = accentColor,
+                                        activeTrackColor = MaterialTheme.colorScheme.primary,
                                         inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
                                     )
                                 )
@@ -317,7 +317,7 @@ fun StylingScreen(
                                             },
                                             modifier = Modifier.weight(1f).height(48.dp),
                                             shape = RoundedCornerShape(com.example.ui.theme.LockInDesign.controlRadius),
-                                            colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Layers,

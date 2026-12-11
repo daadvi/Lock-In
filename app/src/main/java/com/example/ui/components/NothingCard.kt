@@ -89,7 +89,7 @@ fun NothingCard(
                     if (badge != null) {
                         Box(
                             modifier = Modifier
-                                .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(2.dp))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(2.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(

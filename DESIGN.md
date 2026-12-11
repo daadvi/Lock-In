@@ -12,7 +12,11 @@ Chakra Petch regular/semibold/bold files supply the squared wordmark, headings a
 
 Use Material typography roles: primary balance 64sp (52sp on narrow layouts or enlarged text), home app readings 29sp, section headings 19sp, brand 22sp, body 14sp, auxiliary copy 11–12sp and dock labels 10sp. Tabular numeric features stabilize changing balances. Actual remaining seconds and existing quota calculation remain authoritative.
 
-Light canvas #F3F3F0, surface #FFFFFF, text #20211F, secondary #61635D, divider #D3D4CE. Dark canvas #10120F, surface #1C1E1A, text #F4F4EF, secondary #AFB3A7, divider #3C4036, dock #252822. Default orange text/action #AC3A00 in light and #FF965D in dark; graphic orange #DF4B00 and #FF803D; orange container #FFEDE3 and #2D2118. Other saved colors retain contrast correction through readableAccent. Selection also uses shape/check/semantics.
+Light canvas #F3F3F0, surface #FFFFFF, text #20211F, secondary #61635D, divider #D3D4CE. Dark canvas #10120F, surface #1C1E1A, text #F4F4EF, secondary #AFB3A7, divider #3C4036, dock #252822. Default orange is #FF8A00 in both themes. Filled controls and indicators use the vivid color; small accent text uses readableAccent for contrast. Button foregrounds select black or white for the actual fill. Containers tint the surface at 12% in light and 18% in dark. Very dark accent fills are lifted in dark mode. Selection also uses shape/check/semantics.
+
+The refreshed palette is orange #FF8A00, terracotta #F56B2A, peach #FFAD5C, graphite #171717, blue #1264FF, green #00A86B, violet #8B3DFF, red #ED3434 and olive #87A900. Previously saved preset values resolve to the corresponding refreshed color without deleting preferences. Custom colors retain their value.
+
+The large balance reading uses a brighter accent with at least 3:1 contrast against its container; small accent labels retain at least 4.5:1. The original logo geometry uses the vivid primary color.
 
 Preserve all eight existing palette choices and saved hex values. Add Oliva (#64813B) from the approved proposal. The same palette component appears in Ajustes and Ilha e cores, backed by the existing preference store. Never replace persisted user choices with preview fixtures.
 
@@ -30,7 +34,9 @@ The exact logo geometry remains in LockInLogoIcon. LockInIcons provides the appr
 
 ## Motion and state
 
-Reuse native Compose ripple, tactilePress, animateColorAsState, interruptible springs and AnimatedContent. Dock uses a no-bounce spring. Balance values crossfade in 160ms/out 80ms; circular progress interpolates in 300ms. Screen navigation crossfades in 180ms. Respect Android animator duration scale. No idle decorative animation or dependency added for motion.
+Reuse native Compose motion. Dock selection moves in 240ms with cubic-bezier(0.2, 0, 0, 1), press scale is 0.96 over 100ms, and the active icon lifts 1.5dp over 180ms. Settings rotates 18 degrees when selected. Dialogs enter from 28dp below with a 240ms fade and upward motion. App configuration expands in 200ms and collapses in 150ms. Balance digits update without a per-second transition, and circular progress redraws its rounded dot count without interpolating invisible fractions. Respect Android animator duration scale. No idle decorative animation or dependency added for motion.
+
+Tab content changes immediately, composing only the active screen. SaveableStateHolder preserves saveable tab state. Apps and Foco reuse the launcher catalog for up to 60 seconds; package events and locale changes invalidate it. Package queries and label loading run off the UI thread.
 
 Empty, no-limit, exhausted, active-session, permission-required, loading and error states keep the existing behavior. A depleted shorts quota must not present the whole app as exhausted while its long-video allowance remains. Existing configuration barriers and password/phrase flows are preserved.
 

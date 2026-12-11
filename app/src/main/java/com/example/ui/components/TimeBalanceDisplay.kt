@@ -1,18 +1,11 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,26 +45,23 @@ fun TimeBalanceDisplay(remainingSeconds: Long, hasLimit: Boolean, color: Color, 
                 withStyle(SpanStyle(fontSize = 24.sp)) { append("m") }
             } else append("%02d:%02d".format(minutes, fraction))
         }
-        AnimatedContent(targetState = value, transitionSpec = {
-            fadeIn(tween(160)) togetherWith fadeOut(tween(80))
-        }, label = "balance_digits", modifier = Modifier.align(Alignment.Center)
-            .semantics { contentDescription = "$hours horas, $minutes minutos e $fraction segundos restantes" }) { text ->
-            Text(text, fontFamily = BlockyFontFamily, fontWeight = FontWeight.Bold, fontSize = size,
+        Text(value, modifier = Modifier.align(Alignment.Center)
+                .semantics { contentDescription = "$hours horas, $minutes minutos e $fraction segundos restantes" },
+                fontFamily = BlockyFontFamily, fontWeight = FontWeight.Bold, fontSize = size,
                 lineHeight = size * 1.15f, letterSpacing = (-1).sp, textAlign = TextAlign.Center, color = color,
                 style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"))
-        }
     }
 }
 
 @Composable
 fun TimeProgressDots(remainingFraction: Float, color: Color, modifier: Modifier = Modifier, count: Int = 32) {
     val track = MaterialTheme.colorScheme.outlineVariant
-    val progress by animateFloatAsState(remainingFraction.coerceIn(0f, 1f), tween(300), label = "time_progress")
+    val activeDots = kotlin.math.round(remainingFraction.coerceIn(0f, 1f) * count).toInt()
     Canvas(modifier.fillMaxWidth().height(10.dp)) {
         val step = size.width / count
         val radius = minOf(step * .3f, 2.5.dp.toPx())
         for (index in 0 until count) {
-            drawCircle(if (index < kotlin.math.round(progress * count)) color else track,
+            drawCircle(if (index < activeDots) color else track,
                 radius, Offset(step * (index + .5f), size.height / 2))
         }
     }

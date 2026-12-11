@@ -147,12 +147,12 @@ fun SlideUpEmergencyButton(
                     .size(42.dp)
                     .clip(CircleShape)
                     .background(
-                        if (dragProgress >= 0.75f) Color(0xFFFF5500).copy(alpha = 0.35f)
+                        if (dragProgress >= 0.75f) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                         else Color(0xFF1D1D22)
                     )
                     .border(
                         1.dp,
-                        if (dragProgress >= 0.75f) Color(0xFFFF5500) else Color(0xFF33333E),
+                        if (dragProgress >= 0.75f) MaterialTheme.colorScheme.primary else Color(0xFF33333E),
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -160,7 +160,7 @@ fun SlideUpEmergencyButton(
                 Icon(
                     imageVector = if (dragProgress >= 0.75f) Icons.Default.LockOpen else Icons.Default.Lock,
                     contentDescription = null,
-                    tint = if (dragProgress >= 0.75f) Color(0xFFFF5500) else Color(0xFF71717A),
+                    tint = if (dragProgress >= 0.75f) MaterialTheme.colorScheme.primary else Color(0xFF71717A),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -173,7 +173,7 @@ fun SlideUpEmergencyButton(
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowUp,
                     contentDescription = null,
-                    tint = if (canUse) Color(0xFFFF5500).copy(alpha = 0.7f) else Color.Gray,
+                    tint = if (canUse) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f) else Color.Gray,
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
@@ -205,14 +205,14 @@ fun SlideUpEmergencyButton(
                 .clip(CircleShape)
                 .background(
                     if (!canUse) Color(0xFF1A1A1E)
-                    else if (dragProgress >= 0.75f) Color(0xFFFF5500)
+                    else if (dragProgress >= 0.75f) MaterialTheme.colorScheme.primary
                     else Color(0xFF26262D)
                 )
                 .border(
                     1.5.dp,
                     if (!canUse) Color(0xFF333338)
                     else if (dragProgress >= 0.75f) Color.White
-                    else Color(0xFFFF5500).copy(alpha = 0.75f),
+                    else MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
                     CircleShape
                 )
                 .pointerInput(canUse) {
@@ -249,7 +249,7 @@ fun SlideUpEmergencyButton(
             Icon(
                 imageVector = if (canUse) Icons.Default.LockOpen else Icons.Default.Lock,
                 contentDescription = "Desbloqueio de Emergência",
-                tint = if (dragProgress >= 0.75f) Color.White else if (canUse) Color(0xFFFF5500) else Color.Gray,
+                tint = if (dragProgress >= 0.75f) Color.White else if (canUse) MaterialTheme.colorScheme.primary else Color.Gray,
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -407,7 +407,7 @@ fun EmergencyUnlockScreen(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Black,
                             fontFamily = BlockyFontFamily,
-                            color = if (remainingMonthlyUnlocks > 0) Color(0xFFFF5500) else Color(0xFFE53935)
+                            color = if (remainingMonthlyUnlocks > 0) MaterialTheme.colorScheme.primary else Color(0xFFE53935)
                         )
                     }
 
@@ -559,11 +559,11 @@ fun EmergencyUnlockScreen(
                                     .fillMaxWidth()
                                     .testTag("emergency_unlock_password_input"),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFFFF5500),
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                                     unfocusedBorderColor = Color(0xFF3A3A44),
                                     focusedTextColor = Color.White,
                                     unfocusedTextColor = Color.White,
-                                    focusedLabelColor = Color(0xFFFF5500),
+                                    focusedLabelColor = MaterialTheme.colorScheme.primary,
                                     unfocusedLabelColor = Color.Gray
                                 )
                             )
@@ -574,14 +574,14 @@ fun EmergencyUnlockScreen(
                                 onClick = { verifyPasswordAttempt() },
                                 modifier = Modifier.fillMaxWidth().height(44.dp),
                                 shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF5500))
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) {
                                 Text(
                                     text = "CONFIRMAR ETAPA (${successfulPassCount + 1}/$targetPassCount)",
                                     fontWeight = FontWeight.Black,
                                     fontFamily = BlockyFontFamily,
                                     fontSize = 11.sp,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
                         } else {
@@ -683,7 +683,7 @@ fun EmergencyUnlockScreen(
                                 .fillMaxWidth()
                                 .testTag("emergency_unlock_phrase_input"),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = if (isPhraseValid) Color(0xFF00C853) else Color(0xFFFF5500),
+                                focusedBorderColor = if (isPhraseValid) Color(0xFF00C853) else MaterialTheme.colorScheme.primary,
                                 unfocusedBorderColor = if (isPhraseValid) Color(0xFF00C853) else Color(0xFF3A3A44),
                                 focusedTextColor = Color.White,
                                 unfocusedTextColor = Color.White
