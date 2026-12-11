@@ -32,6 +32,8 @@ Header buttons retain 48dp touch targets. Below 340dp available width or above 1
 
 The exact logo geometry remains in LockInLogoIcon. LockInIcons provides the approved own icon family for home, focus, usage, friends, apps, adjustments, permissions, account/backup and installation blocking. Existing specific feature icons remain where needed to preserve meaning.
 
+Settings grid tiles reserve two title lines and three summary lines, keeping equal card sizes regardless of the saved name, email or description length. These text slots scale with the system font size; overflow uses ellipsis while accessibility retains the full text.
+
 ## Motion and state
 
 Reuse native Compose motion. Dock selection moves in 240ms with cubic-bezier(0.2, 0, 0, 1), press scale is 0.96 over 100ms, and the active icon lifts 1.5dp over 180ms. Settings rotates 18 degrees when selected. Dialogs enter from 28dp below with a 240ms fade and upward motion. App configuration expands in 200ms and collapses in 150ms. Balance digits update without a per-second transition, and circular progress redraws its rounded dot count without interpolating invisible fractions. Respect Android animator duration scale. No idle decorative animation or dependency added for motion.
