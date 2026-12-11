@@ -105,7 +105,7 @@ Controle de tempo de tela, sessões de foco e rotinas para Android.
 ## 📥 Instalação
 
 ### Opção 1: Download Direto (APK)
-1. Baixe `Lock-In-V2.apk` em [Lock-In V2](https://github.com/daadvi/Lock-In/releases/tag/v2.0.0)
+1. Baixe `Lock-In-V2.0.1.apk` em [Lock-In V2.0.1](https://github.com/daadvi/Lock-In/releases/tag/v2.0.1)
 2. Permita "Instalar apps desconhecidos" para seu navegador/gerenciador de arquivos
 3. Instale e conceda todas as permissões guiadas pelo app
 
