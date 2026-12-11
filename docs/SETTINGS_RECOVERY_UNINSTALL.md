@@ -34,7 +34,7 @@ Os testes usam o runner isolado em `/workspace/.setup/settings-recovery/run-isol
 - `:app:lintDebug`: concluído com zero erros, 236 avisos e 1 sugestão. Os avisos remanescentes incluem formatação dependente de localidade, APIs privadas de fabricante, textos em layouts e considerações de bateria/acessibilidade.
 - `git diff --check`: aprovado.
 
-`:app:assembleRelease` também concluiu. O APK de teste é `com.aistudio.lockin.pzkvtr` (versão `1.0`, código `1`), com SHA-256 `afacb6de3eabe9c79d12e7db3ad7223f02fb1f56617729cce1409da80408cab8`. Ele usa a mesma chave de desenvolvimento dos APKs de teste anteriores (certificado SHA-256 `178b70c18f8e4bf9e8f64071ce8aa0740f012ce204a2d1689d0c866615b6fe64`), permitindo atualizar essa instalação de teste. Para publicação na Play Store, o projeto ainda precisa ser assinado com a chave privada de produção.
+`:app:assembleRelease` também concluiu. O APK de teste mantém o identificador interno do app (versão `1.0`, código `1`), com SHA-256 `afacb6de3eabe9c79d12e7db3ad7223f02fb1f56617729cce1409da80408cab8`. Ele usa a mesma chave de desenvolvimento dos APKs de teste anteriores (certificado SHA-256 `178b70c18f8e4bf9e8f64071ce8aa0740f012ce204a2d1689d0c866615b6fe64`), permitindo atualizar essa instalação de teste. Para publicação na Play Store, o projeto ainda precisa ser assinado com a chave privada de produção.
 
 A recuperação foi exercitada com troca por senha atual, autenticação Android aprovada/cancelada, aparelho sem bloqueio de tela, expiração e confirmação divergente. A senha permanece salva como hash.
 
