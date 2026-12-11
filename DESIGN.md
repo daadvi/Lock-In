@@ -34,7 +34,7 @@ The exact logo geometry remains in LockInLogoIcon. LockInIcons provides the appr
 
 ## Motion and state
 
-Reuse native Compose motion. Dock selection moves in 240ms with cubic-bezier(0.2, 0, 0, 1), press scale is 0.96 over 100ms, and the active icon lifts 1.5dp over 180ms. Settings rotates 18 degrees when selected. Dialogs enter from 28dp below with a 240ms fade and upward motion. App configuration expands in 200ms and collapses in 150ms. Balance values retain their crossfade and circular progress interpolation. Respect Android animator duration scale. No idle decorative animation or dependency added for motion.
+Reuse native Compose motion. Dock selection moves in 240ms with cubic-bezier(0.2, 0, 0, 1), press scale is 0.96 over 100ms, and the active icon lifts 1.5dp over 180ms. Settings rotates 18 degrees when selected. Dialogs enter from 28dp below with a 240ms fade and upward motion. App configuration expands in 200ms and collapses in 150ms. Balance digits update without a per-second transition, and circular progress redraws its rounded dot count without interpolating invisible fractions. Respect Android animator duration scale. No idle decorative animation or dependency added for motion.
 
 Tab content changes immediately, composing only the active screen. SaveableStateHolder preserves saveable tab state. Apps and Foco reuse the launcher catalog for up to 60 seconds; package events and locale changes invalidate it. Package queries and label loading run off the UI thread.
 
