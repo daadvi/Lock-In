@@ -7,10 +7,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import org.robolectric.Robolectric
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -124,30 +124,35 @@ class FloatingIslandVisibilityTest {
     }
 
     @Test
-    fun instagramAbsoluteLimitCountsAndBlocksWithoutAnAccessibilityVideoTree() = runBlocking {
+    fun depletedInstagramRetriesBlockingWhenItsWindowRegainsForeground() = runBlocking {
         val app = LockInApplication.instance
         val pkg = "com.instagram.android"
-        val controller = Robolectric.buildService(LockInAccessibilityService::class.java).create()
-        val service = controller.get()
         insertAbsoluteApp(pkg, remainingSeconds = 1L)
         awaitMonitored(pkg)
-        val event = android.view.accessibility.AccessibilityEvent.obtain(
-            android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-        ).apply { packageName = pkg }
         try {
             org.robolectric.util.ReflectionHelpers.setStaticField(
                 LockInAccessibilityService::class.java, "foregroundPackage", pkg
             )
-            service.processAccessibilityEvent(event)
+            LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false)
             awaitState { it.isRunning && it.packageName == pkg }
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                LockInAccessibilityService::class.java, "foregroundPackage", "com.android.systemui"
+            )
             org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2))
             awaitState { it.isBlocked && it.packageName == pkg }
+            assertNull(shadowOf(app).peekNextStartedActivity())
+
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                LockInAccessibilityService::class.java, "foregroundPackage", pkg
+            )
+            LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false)
             val started = awaitStartedActivity()
             assertEquals(BlockedActivity::class.java.name, started.component?.className)
         } finally {
-            event.recycle()
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                LockInAccessibilityService::class.java, "foregroundPackage", null
+            )
             cleanup(pkg)
-            controller.destroy()
         }
     }
 

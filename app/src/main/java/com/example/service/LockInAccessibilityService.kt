@@ -150,10 +150,6 @@ class LockInAccessibilityService : AccessibilityService() {
             val activePkg = root.packageName?.toString() ?: return
             if (activePkg != foregroundPackage || !LimitTimerManager.isPackageMonitored(activePkg)) return
             if (AppVideoCategoryHelper.hasVideos(activePkg)) {
-                if (!LimitTimerManager.needsVideoPlaybackState(activePkg)) {
-                    LimitTimerManager.onAppForegroundChanged(applicationContext, activePkg, isShortVideo = false)
-                    return
-                }
                 val now = System.currentTimeMillis()
                 val rawBrowserUrl = detectBrowserRawUrl(activePkg, now)
                 val browserUrlDomain = rawBrowserUrl?.replace("https://", "")?.replace("http://", "")?.split("/")?.firstOrNull()
@@ -657,8 +653,7 @@ class LockInAccessibilityService : AccessibilityService() {
         val rawBrowserUrl = detectBrowserRawUrl(pkg, now)
         val browserUrlDomain = rawBrowserUrl?.replace("https://", "")?.replace("http://", "")?.split("/")?.firstOrNull()
 
-        if (isVideoApp && browserUrlDomain == null && LimitTimerManager.isPackageMonitored(pkg) &&
-            LimitTimerManager.needsVideoPlaybackState(pkg)) {
+        if (isVideoApp && browserUrlDomain == null && LimitTimerManager.isPackageMonitored(pkg)) {
             eventHandler.removeCallbacks(pendingVideoStateRunnable)
             refreshVideoState()
             return
@@ -668,12 +663,7 @@ class LockInAccessibilityService : AccessibilityService() {
             return
         }
 
-        val videoState = if (isVideoApp && browserUrlDomain == null &&
-            !LimitTimerManager.needsVideoPlaybackState(pkg)) {
-            VideoPlaybackState(isVideoActive = true)
-        } else {
-            detectVideoPlaybackState(event, pkg, rawBrowserUrl, now)
-        }
+        val videoState = detectVideoPlaybackState(event, pkg, rawBrowserUrl, now)
 
         LimitTimerManager.onAppForegroundChanged(
             context = applicationContext,
@@ -1665,6 +1655,17 @@ class LockInAccessibilityService : AccessibilityService() {
         } catch (e: Exception) {
             Log.w("LockInAccessibility", "Failed to update serviceInfo isolation mode", e)
         }
+    }
+
+    internal fun ejectDepletedAppIfBlockScreenDidNotOpen(pkg: String) {
+        eventHandler.postDelayed({
+            if (processingStopped || BankingSecurityHelper.shouldSuspendProtection()) return@postDelayed
+            if (currentWindowPackage() == pkg &&
+                (LimitTimerManager.sessionState.value.let { it.packageName == pkg && it.isBlocked } ||
+                    AppBlockEnforcer.isAppDepleted(pkg))) {
+                performGlobalAction(GLOBAL_ACTION_HOME)
+            }
+        }, 400L)
     }
 
     internal fun leaveExhaustedVideo(pkg: String, short: Boolean, pip: Boolean) {
