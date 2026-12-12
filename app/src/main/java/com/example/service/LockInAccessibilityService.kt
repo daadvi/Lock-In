@@ -1657,6 +1657,17 @@ class LockInAccessibilityService : AccessibilityService() {
         }
     }
 
+    internal fun ejectDepletedAppIfBlockScreenDidNotOpen(pkg: String) {
+        eventHandler.postDelayed({
+            if (processingStopped || BankingSecurityHelper.shouldSuspendProtection()) return@postDelayed
+            if (currentWindowPackage() == pkg &&
+                (LimitTimerManager.sessionState.value.let { it.packageName == pkg && it.isBlocked } ||
+                    AppBlockEnforcer.isAppDepleted(pkg))) {
+                performGlobalAction(GLOBAL_ACTION_HOME)
+            }
+        }, 400L)
+    }
+
     internal fun leaveExhaustedVideo(pkg: String, short: Boolean, pip: Boolean) {
         eventHandler.post {
             if (processingStopped || BankingSecurityHelper.shouldSuspendProtection()) return@post

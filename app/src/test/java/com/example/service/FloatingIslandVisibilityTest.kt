@@ -10,6 +10,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -118,6 +119,39 @@ class FloatingIslandVisibilityTest {
             assertEquals(BlockedActivity::class.java.name, started.component?.className)
             assertEquals(true, started.getBooleanExtra(BlockedActivity.EXTRA_IS_DEPLETED_LIMIT, false))
         } finally {
+            cleanup(pkg)
+        }
+    }
+
+    @Test
+    fun depletedInstagramRetriesBlockingWhenItsWindowRegainsForeground() = runBlocking {
+        val app = LockInApplication.instance
+        val pkg = "com.instagram.android"
+        insertAbsoluteApp(pkg, remainingSeconds = 1L)
+        awaitMonitored(pkg)
+        try {
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                LockInAccessibilityService::class.java, "foregroundPackage", pkg
+            )
+            LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false)
+            awaitState { it.isRunning && it.packageName == pkg }
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                LockInAccessibilityService::class.java, "foregroundPackage", "com.android.systemui"
+            )
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2))
+            awaitState { it.isBlocked && it.packageName == pkg }
+            assertNull(shadowOf(app).peekNextStartedActivity())
+
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                LockInAccessibilityService::class.java, "foregroundPackage", pkg
+            )
+            LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false)
+            val started = awaitStartedActivity()
+            assertEquals(BlockedActivity::class.java.name, started.component?.className)
+        } finally {
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                LockInAccessibilityService::class.java, "foregroundPackage", null
+            )
             cleanup(pkg)
         }
     }

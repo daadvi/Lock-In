@@ -140,9 +140,7 @@ object LimitTimerManager {
         val next = Window(packageName, isShortVideo, isVideoActive, urlDomain, isPictureInPicture)
         if (window == next) {
             val state = _sessionState.value
-            if (state.isBlocked && currentApp?.useAbsoluteTime == false && currentGroup == null) {
-                LockInAccessibilityService.instance?.leaveExhaustedVideo(packageName, isShortVideo, isPictureInPicture)
-            }
+            if (state.isBlocked) enforce(context, state)
             return
         }
 
@@ -356,6 +354,7 @@ object LimitTimerManager {
         }
         try {
             com.example.util.XiaomiCompatibilityHelper.safelyStartActivity(context, intent)
+            packageName?.let { LockInAccessibilityService.instance?.ejectDepletedAppIfBlockScreenDidNotOpen(it) }
         } catch (e: Exception) {
             android.util.Log.e("LimitTimerManager", "Failed to launch BlockedActivity", e)
         }
