@@ -77,8 +77,11 @@ jobs:
         with:
           gradle-version: "9.3.1"
 
-      - name: Testar, analisar e montar APK
-        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Testar aplicativo
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
+
+      - name: Analisar e montar APK
+        run: gradle --no-daemon --stacktrace :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Publicar APK para download
         run: |
