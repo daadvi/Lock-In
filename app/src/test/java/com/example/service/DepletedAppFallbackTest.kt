@@ -1,9 +1,11 @@
 package com.example.service
 
 import android.accessibilityservice.AccessibilityService
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -27,7 +29,7 @@ class DepletedAppFallbackTest {
         shadowOf(service).setRootInActiveWindow(root)
     }
 
-    @Test fun failedBlockScreenEjectsOnlyTheDepletedVisibleApp() {
+    @Test fun failedActivityLaunchShowsBlockedScreenOnlyOverTheDepletedApp() {
         val controller = Robolectric.buildService(LockInAccessibilityService::class.java).create()
         val service = controller.get()
         val state = stateFlow()
@@ -36,17 +38,26 @@ class DepletedAppFallbackTest {
         try {
             state.value = ActiveSessionState(packageName = pkg, isBlocked = true)
             setWindow(service, "com.whatsapp")
-            service.ejectDepletedAppIfBlockScreenDidNotOpen(pkg)
+            service.showDepletedScreenIfActivityDidNotOpen(pkg, "Instagram")
             shadowOf(service.eventHandler.looper).idleFor(450, TimeUnit.MILLISECONDS)
+            shadowOf(android.os.Looper.getMainLooper()).idle()
             assertEquals(0, shadowOf(service).globalActionsPerformed.count { it == AccessibilityService.GLOBAL_ACTION_HOME })
+            assertTrue(overlayViews(service).isEmpty())
 
             setWindow(service, pkg)
-            service.ejectDepletedAppIfBlockScreenDidNotOpen(pkg)
+            service.showDepletedScreenIfActivityDidNotOpen(pkg, "Instagram")
             shadowOf(service.eventHandler.looper).idleFor(450, TimeUnit.MILLISECONDS)
-            assertEquals(1, shadowOf(service).globalActionsPerformed.count { it == AccessibilityService.GLOBAL_ACTION_HOME })
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            assertEquals(0, shadowOf(service).globalActionsPerformed.count { it == AccessibilityService.GLOBAL_ACTION_HOME })
+            assertEquals(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                (overlayViews(service).single().layoutParams as WindowManager.LayoutParams).type)
         } finally {
             state.value = original
             controller.destroy()
         }
     }
+
+    private fun overlayViews(service: LockInAccessibilityService): List<android.view.View> =
+        org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowWindowManagerImpl>(
+            service.getSystemService(WindowManager::class.java)).views
 }
