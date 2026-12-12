@@ -2,6 +2,7 @@ package com.example.service
 
 import android.accessibilityservice.AccessibilityService
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
@@ -51,6 +52,15 @@ class DepletedAppFallbackTest {
             assertEquals(0, shadowOf(service).globalActionsPerformed.count { it == AccessibilityService.GLOBAL_ACTION_HOME })
             assertEquals(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 (overlayViews(service).single().layoutParams as WindowManager.LayoutParams).type)
+
+            val otherApp = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply {
+                packageName = "com.whatsapp"
+                className = "com.whatsapp.MainActivity"
+            }
+            service.onAccessibilityEvent(otherApp)
+            otherApp.recycle()
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            assertTrue(overlayViews(service).isEmpty())
         } finally {
             state.value = original
             controller.destroy()
