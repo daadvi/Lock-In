@@ -150,6 +150,10 @@ class LockInAccessibilityService : AccessibilityService() {
             val activePkg = root.packageName?.toString() ?: return
             if (activePkg != foregroundPackage || !LimitTimerManager.isPackageMonitored(activePkg)) return
             if (AppVideoCategoryHelper.hasVideos(activePkg)) {
+                if (!LimitTimerManager.needsVideoPlaybackState(activePkg)) {
+                    LimitTimerManager.onAppForegroundChanged(applicationContext, activePkg, isShortVideo = false)
+                    return
+                }
                 val now = System.currentTimeMillis()
                 val rawBrowserUrl = detectBrowserRawUrl(activePkg, now)
                 val browserUrlDomain = rawBrowserUrl?.replace("https://", "")?.replace("http://", "")?.split("/")?.firstOrNull()
@@ -653,7 +657,8 @@ class LockInAccessibilityService : AccessibilityService() {
         val rawBrowserUrl = detectBrowserRawUrl(pkg, now)
         val browserUrlDomain = rawBrowserUrl?.replace("https://", "")?.replace("http://", "")?.split("/")?.firstOrNull()
 
-        if (isVideoApp && browserUrlDomain == null && LimitTimerManager.isPackageMonitored(pkg)) {
+        if (isVideoApp && browserUrlDomain == null && LimitTimerManager.isPackageMonitored(pkg) &&
+            LimitTimerManager.needsVideoPlaybackState(pkg)) {
             eventHandler.removeCallbacks(pendingVideoStateRunnable)
             refreshVideoState()
             return
@@ -663,7 +668,12 @@ class LockInAccessibilityService : AccessibilityService() {
             return
         }
 
-        val videoState = detectVideoPlaybackState(event, pkg, rawBrowserUrl, now)
+        val videoState = if (isVideoApp && browserUrlDomain == null &&
+            !LimitTimerManager.needsVideoPlaybackState(pkg)) {
+            VideoPlaybackState(isVideoActive = true)
+        } else {
+            detectVideoPlaybackState(event, pkg, rawBrowserUrl, now)
+        }
 
         LimitTimerManager.onAppForegroundChanged(
             context = applicationContext,

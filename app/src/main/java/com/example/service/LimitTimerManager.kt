@@ -105,6 +105,10 @@ object LimitTimerManager {
         return cachedMonitoredPackages.contains(packageName)
     }
 
+    fun needsVideoPlaybackState(packageName: String): Boolean =
+        cachedAppsMap[packageName]?.let { it.isLimited && !it.useAbsoluteTime } == true &&
+            cachedGroupsList.none { it.limitMinutes > 0 && it.containsPackage(packageName) }
+
     fun getCachedApps(): Collection<RestrictedAppEntity> = cachedAppsMap.values
 
     fun getCachedWebsites(): List<RestrictedWebsiteEntity> = cachedWebsitesList
