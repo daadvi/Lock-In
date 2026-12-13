@@ -284,18 +284,7 @@ class FloatingIslandCertificationTest {
     @Test
     fun longVideoIsFreeWhenOnlyShortsAreLimited() = runBlocking {
         val pkg = "com.cert.long.fallback"
-        app.repository.insertOrUpdateApp(
-            RestrictedAppEntity(
-                pkg, "Test Fallback App",
-                useAbsoluteTime = false,
-                shortVideoLimitMinutes = 10,
-                shortVideoRemainingSeconds = 600,
-                longVideoLimitMinutes = 0,
-                longVideoRemainingSeconds = 0,
-                individualLimitMinutes = 20,
-                individualRemainingSeconds = 1200
-            )
-        )
+        insertShortOnlyApp(pkg)
         awaitMonitored(pkg)
         try {
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false, isVideoActive = true)
