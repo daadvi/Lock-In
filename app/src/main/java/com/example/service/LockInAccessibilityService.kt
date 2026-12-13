@@ -64,6 +64,7 @@ class LockInAccessibilityService : AccessibilityService() {
         pkg.contains("incallui") || pkg.contains("callui") || pkg.contains("telecom") ||
         PhoneAppHelper.isPhoneDialerApp(applicationContext, pkg)
     private val uninstallOverlay by lazy { UninstallChallengeOverlay(this) }
+    private var depletedLimitOverlay: DepletedLimitOverlay? = null
     private var uninstallActionClickedEpoch = 0L
     private var pendingUninstallPackage: String? = null
     private val pendingUninstallCheck = Runnable {
@@ -184,6 +185,13 @@ class LockInAccessibilityService : AccessibilityService() {
             scheduleFocusWindowCheck(200L)
         } else if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg == "com.android.systemui") {
             scheduleFocusWindowCheck(200L)
+        }
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            depletedLimitOverlay?.isShowing == true && pkg != null &&
+            (pkg == packageName && event.className?.toString()?.endsWith("Activity") == true ||
+                pkg != packageName && pkg != depletedLimitOverlay?.blockedPackage &&
+                !isFocusSystemHelperPackage(pkg))) {
+            mainHandler.post { depletedLimitOverlay?.dismiss() }
         }
         // Overlay windows belong to Lock-In but do not move the user into its activity.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg == packageName &&
@@ -1602,6 +1610,7 @@ class LockInAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         uninstallOverlay.dismiss()
+        depletedLimitOverlay?.dismiss()
         Log.d("LockInAccessibility", "Service interrupted")
     }
 
@@ -1657,13 +1666,18 @@ class LockInAccessibilityService : AccessibilityService() {
         }
     }
 
-    internal fun ejectDepletedAppIfBlockScreenDidNotOpen(pkg: String) {
+    internal fun showDepletedScreenIfActivityDidNotOpen(pkg: String, appName: String) {
         eventHandler.postDelayed({
             if (processingStopped || BankingSecurityHelper.shouldSuspendProtection()) return@postDelayed
             if (currentWindowPackage() == pkg &&
                 (LimitTimerManager.sessionState.value.let { it.packageName == pkg && it.isBlocked } ||
                     AppBlockEnforcer.isAppDepleted(pkg))) {
-                performGlobalAction(GLOBAL_ACTION_HOME)
+                mainHandler.post {
+                    if (processingStopped || BankingSecurityHelper.shouldSuspendProtection() ||
+                        currentWindowPackage() != pkg) return@post
+                    val overlay = depletedLimitOverlay ?: DepletedLimitOverlay(this).also { depletedLimitOverlay = it }
+                    if (!overlay.show(pkg, appName)) performGlobalAction(GLOBAL_ACTION_HOME)
+                }
             }
         }, 400L)
     }
@@ -1720,6 +1734,7 @@ class LockInAccessibilityService : AccessibilityService() {
         }
         super.onDestroy()
         uninstallOverlay.dismiss()
+        depletedLimitOverlay?.dismiss()
         mainHandler.removeCallbacks(pendingUninstallCheck)
         if (instance == this) {
             LimitTimerManager.stopTimer(applicationContext)

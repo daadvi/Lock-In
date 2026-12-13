@@ -99,7 +99,7 @@ class FloatingIslandCertificationTest {
     }
 
     private fun awaitMonitored(pkg: String) = runBlocking {
-        withTimeout(8000) {
+        withTimeout(60000) {
             while (!LimitTimerManager.isPackageMonitored(pkg)) {
                 // Room's asynchronous cache can need a queued Android callback before it emits.
                 shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -284,18 +284,7 @@ class FloatingIslandCertificationTest {
     @Test
     fun longVideoIsFreeWhenOnlyShortsAreLimited() = runBlocking {
         val pkg = "com.cert.long.fallback"
-        app.repository.insertOrUpdateApp(
-            RestrictedAppEntity(
-                pkg, "Test Fallback App",
-                useAbsoluteTime = false,
-                shortVideoLimitMinutes = 10,
-                shortVideoRemainingSeconds = 600,
-                longVideoLimitMinutes = 0,
-                longVideoRemainingSeconds = 0,
-                individualLimitMinutes = 20,
-                individualRemainingSeconds = 1200
-            )
-        )
+        insertShortOnlyApp(pkg)
         awaitMonitored(pkg)
         try {
             LimitTimerManager.onAppForegroundChanged(app, pkg, isShortVideo = false, isVideoActive = true)

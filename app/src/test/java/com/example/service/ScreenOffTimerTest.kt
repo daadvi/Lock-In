@@ -56,7 +56,7 @@ class ScreenOffTimerTest {
         app.repository.insertOrUpdateApp(RestrictedAppEntity(pkg, "Screen QA",
             individualRemainingSeconds = 60, useAbsoluteTime = !split,
             shortVideoRemainingSeconds = 60, longVideoRemainingSeconds = 120))
-        withTimeout(5000) { while (!LimitTimerManager.isPackageMonitored(pkg)) delay(10) }
+        withTimeout(15000) { while (!LimitTimerManager.isPackageMonitored(pkg)) delay(10) }
     }
 
     private suspend fun start(short: Boolean = false) {

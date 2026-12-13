@@ -144,7 +144,7 @@ object AppBlockEnforcer {
                 putExtra(BlockedActivity.EXTRA_IS_DEPLETED_LIMIT, true)
             }
             com.example.util.XiaomiCompatibilityHelper.safelyStartActivity(context, intent)
-            LockInAccessibilityService.instance?.ejectDepletedAppIfBlockScreenDidNotOpen(packageName)
+            LockInAccessibilityService.instance?.showDepletedScreenIfActivityDidNotOpen(packageName, appName)
         } catch (e: Exception) {
             Log.e(TAG, "Error launching BlockedActivity for depleted app $packageName", e)
         }

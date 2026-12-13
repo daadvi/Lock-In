@@ -354,7 +354,7 @@ object LimitTimerManager {
         }
         try {
             com.example.util.XiaomiCompatibilityHelper.safelyStartActivity(context, intent)
-            packageName?.let { LockInAccessibilityService.instance?.ejectDepletedAppIfBlockScreenDidNotOpen(it) }
+            packageName?.let { LockInAccessibilityService.instance?.showDepletedScreenIfActivityDidNotOpen(it, appOrSiteName) }
         } catch (e: Exception) {
             android.util.Log.e("LimitTimerManager", "Failed to launch BlockedActivity", e)
         }

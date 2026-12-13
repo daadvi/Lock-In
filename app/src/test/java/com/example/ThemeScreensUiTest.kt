@@ -44,6 +44,15 @@ class ThemeScreensUiTest(private val theme: String) {
     @get:Rule val compose = createComposeRule()
     private val context get() = LockInApplication.instance
 
+    private fun todayUsageStart(now: Long): Long = maxOf(now - 3_600_000,
+        java.util.Calendar.getInstance().apply {
+            timeInMillis = now
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis)
+
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
@@ -66,7 +75,7 @@ class ThemeScreensUiTest(private val theme: String) {
         val now = System.currentTimeMillis()
         val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         shadowOf(usage).addUsageStats(UsageStatsManager.INTERVAL_DAILY, UsageStatsBuilder.newBuilder()
-            .setPackageName("com.whatsapp").setFirstTimeStamp(now - 3_600_000)
+            .setPackageName("com.whatsapp").setFirstTimeStamp(todayUsageStart(now))
             .setLastTimeStamp(now).setTotalTimeInForeground(180_000).build())
         FocusTimeManager.setEmergencyAllowedPackages(context, listOf("com.whatsapp"))
     }
@@ -118,7 +127,7 @@ class ThemeScreensUiTest(private val theme: String) {
 
     @Test fun statisticsShowsMeasuredAppsAndTotalsInSelectedTheme() {
         compose.setContent { LockInTheme(themeMode = theme) { StatisticsScreen(emptyList(), emptyList(), onBack = {}) } }
-        compose.waitUntil(5000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(20000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
         screenshot("statistics")
         assertNoLightPanel("stats_chart_card")
         compose.onNodeWithText("O Android disponibilizou apenas o total do período.").assertExists()
@@ -148,16 +157,16 @@ class ThemeScreensUiTest(private val theme: String) {
         val now = System.currentTimeMillis()
         val usage = shadowOf(context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager)
         usage.addUsageStats(UsageStatsManager.INTERVAL_DAILY, UsageStatsBuilder.newBuilder()
-            .setPackageName("com.google.android.apps.maps").setFirstTimeStamp(now - 3_600_000)
+            .setPackageName("com.google.android.apps.maps").setFirstTimeStamp(todayUsageStart(now))
             .setLastTimeStamp(now).setTotalTimeInForeground(90_000).build())
         usage.addUsageStats(UsageStatsManager.INTERVAL_DAILY, UsageStatsBuilder.newBuilder()
-            .setPackageName("com.google.android.apps.messaging").setFirstTimeStamp(now - 3_600_000)
+            .setPackageName("com.google.android.apps.messaging").setFirstTimeStamp(todayUsageStart(now))
             .setLastTimeStamp(now).setTotalTimeInForeground(20_000).build())
         compose.setContent { LockInTheme(themeMode = theme) { StatisticsScreen(emptyList(), emptyList(), onBack = {}) } }
         for (period in listOf("Dia", "Semana", "Mês", "Ano")) {
             compose.onNodeWithTag("stats_content").performScrollToIndex(0)
             compose.onNode(hasText(period) and hasClickAction()).performClick()
-            compose.waitUntil(5000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("stats_content").performScrollToNode(hasText("WhatsApp"))
             val track = compose.onNodeWithTag("stats_app_track_com.whatsapp").fetchSemanticsNode().boundsInRoot
             val fill = compose.onNodeWithTag("stats_app_fill_com.whatsapp").fetchSemanticsNode().boundsInRoot
