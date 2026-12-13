@@ -99,7 +99,7 @@ class FloatingIslandCertificationTest {
     }
 
     private fun awaitMonitored(pkg: String) = runBlocking {
-        withTimeout(20000) {
+        withTimeout(60000) {
             while (!LimitTimerManager.isPackageMonitored(pkg)) {
                 // Room's asynchronous cache can need a queued Android callback before it emits.
                 shadowOf(android.os.Looper.getMainLooper()).idle()

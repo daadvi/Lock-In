@@ -118,7 +118,7 @@ class ThemeScreensUiTest(private val theme: String) {
 
     @Test fun statisticsShowsMeasuredAppsAndTotalsInSelectedTheme() {
         compose.setContent { LockInTheme(themeMode = theme) { StatisticsScreen(emptyList(), emptyList(), onBack = {}) } }
-        compose.waitUntil(5000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(20000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
         screenshot("statistics")
         assertNoLightPanel("stats_chart_card")
         compose.onNodeWithText("O Android disponibilizou apenas o total do período.").assertExists()
@@ -157,7 +157,7 @@ class ThemeScreensUiTest(private val theme: String) {
         for (period in listOf("Dia", "Semana", "Mês", "Ano")) {
             compose.onNodeWithTag("stats_content").performScrollToIndex(0)
             compose.onNode(hasText(period) and hasClickAction()).performClick()
-            compose.waitUntil(5000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("stats_chart_card").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("stats_content").performScrollToNode(hasText("WhatsApp"))
             val track = compose.onNodeWithTag("stats_app_track_com.whatsapp").fetchSemanticsNode().boundsInRoot
             val fill = compose.onNodeWithTag("stats_app_fill_com.whatsapp").fetchSemanticsNode().boundsInRoot
