@@ -37,19 +37,29 @@ class LockInAccessibilityService : AccessibilityService() {
         return try { root?.packageName?.toString() } finally { root?.recycle() }
     }
     private val focusWindowCheckQueued = java.util.concurrent.atomic.AtomicBoolean(false)
-    private val pendingFocusWindowCheck = Runnable {
+    private val pendingFocusWindowCheck = Runnable(::checkFocusWindow)
+
+    private fun checkFocusWindow() {
         focusWindowCheckQueued.set(false)
-        if (processingStopped || BankingSecurityHelper.shouldSuspendProtection() ||
-            getSystemService(android.os.PowerManager::class.java)?.isInteractive == false ||
-            !FocusTimeManager.policySnapshot(applicationContext).active) return@Runnable
+        if (processingStopped || getSystemService(android.os.PowerManager::class.java)?.isInteractive == false) return
+        val focusActive = FocusTimeManager.policySnapshot(applicationContext).active
+        if (!focusActive && !ScreenTimeManager.isLockoutActive(applicationContext)) return
+        if (BankingSecurityHelper.shouldSuspendProtection()) return
         val generation = windowGeneration
-        val current = currentWindowPackage() ?: return@Runnable
-        if (generation != windowGeneration || processingStopped) return@Runnable
+        val current = currentWindowPackage()
+        if (processingStopped) return
+        if (current == null || generation != windowGeneration || current == "com.android.systemui") {
+            scheduleFocusWindowCheck(1000L)
+            return
+        }
         foregroundPackage = current
         BankingSecurityHelper.onForegroundChanged(applicationContext, current)
         if (BankingSecurityHelper.shouldSuspendProtection() || current == packageName ||
-            isFocusSystemHelperPackage(current) || FocusTimeManager.isPackageAllowed(applicationContext, current)) return@Runnable
-        FocusTimeManager.bringFocusLockToFront(applicationContext)
+            isFocusSystemHelperPackage(current) || FocusTimeManager.isPackageAllowed(applicationContext, current)) return
+        if (focusActive) FocusTimeManager.bringFocusLockToFront(applicationContext)
+        else ScreenTimeManager.bringLockoutToFront(applicationContext)
+        // Starting an activity does not confirm that Android actually displayed it.
+        scheduleFocusWindowCheck(1000L)
     }
 
     private fun scheduleFocusWindowCheck(delayMillis: Long) {
@@ -198,6 +208,7 @@ class LockInAccessibilityService : AccessibilityService() {
             event.className?.toString()?.endsWith("Activity") != true) return
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg != null) {
             windowGeneration++
+            scheduleFocusWindowCheck(600L)
             foregroundPackage = pkg
             val current = LimitTimerManager.sessionState.value
             if (current.isRunning && current.packageName != pkg && !current.isPictureInPicture) LimitTimerManager.stopTimer(applicationContext)

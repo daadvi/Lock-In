@@ -57,7 +57,7 @@ internal val AppPermission.title: String get() = when (this) {
 }
 
 private val AppPermission.explanation: String get() = when (this) {
-    AppPermission.ACCESSIBILITY -> "Permite identificar o app aberto e ler elementos das telas para aplicar bloqueios de Reels, Shorts e instalações."
+    AppPermission.ACCESSIBILITY -> "Permite identificar o app aberto e ler elementos das telas para aplicar bloqueios de Reels, Shorts e instalações. Enquanto esse serviço estiver ativo, outros apps poderão listar o Lock In em avisos de pagamento."
     AppPermission.USAGE -> "Permite consultar o tempo de uso dos aplicativos e acompanhar seus limites."
     AppPermission.OVERLAY -> "Permite mostrar o cronômetro flutuante e os avisos de bloqueio sobre outros aplicativos."
     AppPermission.NOTIFICATIONS -> "Mostra os avisos de limite, lembretes e o status do monitoramento."
