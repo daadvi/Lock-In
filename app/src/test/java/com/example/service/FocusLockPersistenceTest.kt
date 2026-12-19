@@ -319,6 +319,14 @@ class FocusLockPersistenceTest {
         event.recycle()
         shadowOf(service.eventHandler.looper).idleFor(700, java.util.concurrent.TimeUnit.MILLISECONDS)
         assertTrue("An existing unlisted task must not escape through Recents", lockLaunches().isNotEmpty())
+        // Simulate Android silently ignoring launches without another accessibility event.
+        repeat(12) {
+            shadowOf(service.eventHandler.looper).idleFor(1, java.util.concurrent.TimeUnit.SECONDS)
+            assertTrue("The blocked task remained visible on retry $it", lockLaunches().isNotEmpty())
+        }
+        setCurrentWindow(service, "com.android.messaging")
+        shadowOf(service.eventHandler.looper).idleFor(2, java.util.concurrent.TimeUnit.SECONDS)
+        assertTrue("The allowed shortcut must remain accessible", lockLaunches().isEmpty())
         assertTrue(FocusTimeManager.policySnapshot(app).active)
     }
 
