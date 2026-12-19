@@ -146,12 +146,18 @@ class UserExperienceRegressionTest {
             isVisibleToUser = true
         }
         shadowOf(root).addChild(shorts)
+        val seal = android.view.accessibility.AccessibilityNodeInfo::class.java
+            .getDeclaredMethod("setSealed", Boolean::class.javaPrimitiveType)
+        seal.invoke(root, true)
+        seal.invoke(shorts, true)
         val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
         try {
             val budget = service.javaClass.getDeclaredField("scanBudget").apply { isAccessible = true }
             budget.set(service, NodeScanBudget(120, Long.MAX_VALUE, { 0 }).apply { reset() })
             assertTrue(service.detectYouTubeVideoState(event, root).isShortVideo)
+            seal.invoke(shorts, false)
             shorts.isVisibleToUser = false
+            seal.invoke(shorts, true)
             val state = service.detectYouTubeVideoState(event, root)
             assertTrue(state.isVideoActive)
             assertFalse(state.isShortVideo)
