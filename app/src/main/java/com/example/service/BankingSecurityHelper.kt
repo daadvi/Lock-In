@@ -151,6 +151,7 @@ object BankingSecurityHelper {
         resumeTask?.let { handler.removeCallbacks(it) }
         resumeTask = null
         bankingInForeground = false
+        PaymentAppDetector.init(context)
         // Discard manual-pause flags saved by older versions.
         context.getSharedPreferences("lock_in_banking_security_prefs", Context.MODE_PRIVATE)
             .edit().remove("banking_pause_until_epoch").remove("accessibility_restore_required").apply()
@@ -163,6 +164,7 @@ object BankingSecurityHelper {
     fun isBankingOrFinancialApp(packageName: String?): Boolean {
         if (packageName.isNullOrBlank()) return false
         val lower = packageName.lowercase()
+        if (PaymentAppDetector.contains(packageName)) return true
 
         // 1. Direct match in known banking registry
         if (KNOWN_BANKING_PACKAGES.contains(lower)) {
