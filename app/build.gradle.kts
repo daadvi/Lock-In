@@ -14,8 +14,8 @@ android {
     applicationId = "com.aistudio.lockin.pzkvtr"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2008
-    versionName = "2.0.8"
+    versionCode = 2009
+    versionName = "2.0.9"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
