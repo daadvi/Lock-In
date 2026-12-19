@@ -159,17 +159,17 @@ class FocusAllowedAppsInstrumentedTest {
         bitmap.recycle()
     }
 
-    private fun exerciseThreeLaunches(mode: String) {
+    private fun exerciseThreeLaunches(mode: String, apps: List<String> = selected) {
         await("Focus lock should appear") { lockIsVisible() }
-        assertEquals(selected, FocusTimeManager.getAllowedPackages(app))
-        selected.forEach { pkg ->
+        assertEquals(apps, FocusTimeManager.getAllowedPackages(app))
+        apps.forEach { pkg ->
             val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
             await("Missing shortcut for $label") { find(automation.rootInActiveWindow, label) != null }
         }
         capture(mode)
         val results = File(app.getExternalFilesDir(null), "allowed-$mode.txt")
-        results.writeText("Accessibility service connected. Selected: ${selected.joinToString()}\n")
-        selected.forEach { pkg ->
+        results.writeText("Accessibility service connected. Selected: ${apps.joinToString()}\n")
+        apps.forEach { pkg ->
             val label = app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
             val bounds = shortcutBounds(label)
             val previousLaunch = FocusLockActivity.lastAllowedLaunchEpoch
@@ -217,6 +217,36 @@ class FocusAllowedAppsInstrumentedTest {
     @Test fun directFocusKeepsAllThreeShortcutsUsable() {
         instrumentation.runOnMainSync { FocusTimeManager.startFocusSession(app, 10, selected) }
         exerciseThreeLaunches("focus")
+    }
+
+    @Test fun allThreeSavedGroupsOpenTheirAppsDuringTheLock() {
+        val originalGroups = FocusTimeManager.getAllowedAppGroups(app)
+        val combinations = listOf(
+            selected,
+            listOf("com.android.messaging", "com.android.deskclock", "com.android.calendar"),
+            listOf("com.android.contacts", "com.android.gallery3d", "com.android.deskclock")
+        )
+        try {
+            combinations.forEachIndexed { index, packages ->
+                FocusTimeManager.saveAllowedAppGroup(app, index, "QA grupo ${index + 1}", packages)
+            }
+            for (index in 0..2) {
+                val group = FocusTimeManager.getAllowedAppGroups(app)[index]
+                instrumentation.runOnMainSync {
+                    FocusTimeManager.startFocusSession(app, 10, group.packages)
+                }
+                exerciseThreeLaunches("group-${index + 1}", group.packages)
+                FocusTimeManager.stopFocusSession(app)
+                instrumentation.runOnMainSync {
+                    Stage.values().flatMap { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(it).toList() }
+                        .filterIsInstance<FocusLockActivity>().distinct().forEach { it.finish() }
+                }
+            }
+        } finally {
+            originalGroups.forEachIndexed { index, group ->
+                FocusTimeManager.saveAllowedAppGroup(app, index, group.name, group.packages)
+            }
+        }
     }
 
     @Test fun routineKeepsAllThreeShortcutsUsableWithoutChangingFocusDefaults() {
