@@ -177,12 +177,17 @@ class LockInAccessibilityService : AccessibilityService() {
                     urlDomain = browserUrlDomain,
                     isPictureInPicture = false
                 )
-                eventHandler.removeCallbacks(pendingVideoStateRunnable)
-                eventHandler.postDelayed(pendingVideoStateRunnable, 1200L)
             }
         } catch (_: Exception) {
         } finally {
             try { root?.recycle() } catch (_: Exception) {}
+            val pkg = foregroundPackage
+            if (!processingStopped && !BankingSecurityHelper.shouldSuspendProtection() &&
+                pkg != null && LimitTimerManager.isPackageMonitored(pkg) && AppVideoCategoryHelper.hasVideos(pkg) &&
+                getSystemService(android.os.PowerManager::class.java)?.isInteractive != false) {
+                eventHandler.removeCallbacks(pendingVideoStateRunnable)
+                eventHandler.postDelayed(pendingVideoStateRunnable, if (pkg.contains("android.youtube")) 500L else 1200L)
+            }
         }
     }
 
@@ -910,25 +915,25 @@ class LockInAccessibilityService : AccessibilityService() {
     }
 
     internal fun detectYouTubeVideoState(event: AccessibilityEvent, root: AccessibilityNodeInfo): VideoPlaybackState {
-        val className = event.className?.toString() ?: ""
-        if (className.contains("ReelPlayer", ignoreCase = true) ||
-            className.contains("ShortsPlayer", ignoreCase = true) ||
-            className.contains("ReelWatch", ignoreCase = true)) {
-            return VideoPlaybackState(isShortVideo = true, isVideoActive = true)
-        }
+        // Window event classes may describe a Shorts player that has already closed.
+        // Always classify the current visible player, including the in-app miniplayer.
 
         fun visiblePlayer(id: String): Boolean {
             if (!scanBudget.tryAcquire()) return false
             val nodes = root.findAccessibilityNodeInfosByViewId("${root.packageName}:id/$id").orEmpty()
             return try { nodes.any { it.isVisibleToUser } } finally { nodes.forEach { it.recycle() } }
         }
-        if (visiblePlayer("reel_player_page_container") || visiblePlayer("reel_watch_player")) {
+        if (visiblePlayer("reel_player_page_container") || visiblePlayer("reel_watch_player") ||
+            visiblePlayer("shorts_player") || visiblePlayer("shorts_pager")) {
             return VideoPlaybackState(isShortVideo = true, isVideoActive = true)
         }
         var hasMiniplayer = false
         var hasShortsContainer = false
         var hasLongControls = false
         var visitedNodes = 0
+        val directLongPlayer = visiblePlayer("watch_player") || visiblePlayer("player_fragment") ||
+            visiblePlayer("watch_while_player") || visiblePlayer("watch_while_watch_metadata")
+        val directMiniplayer = visiblePlayer("miniplayer") || visiblePlayer("miniplayer_view")
 
         fun scanYouTube(node: AccessibilityNodeInfo, depth: Int) {
             if (depth > 12 || visitedNodes >= 100) return
@@ -936,19 +941,16 @@ class LockInAccessibilityService : AccessibilityService() {
 
             val viewId = node.viewIdResourceName?.lowercase() ?: ""
             val desc = node.contentDescription?.toString()?.lowercase() ?: ""
-            val text = node.text?.toString()?.lowercase() ?: ""
-
             if (node.isVisibleToUser) {
-                if (viewId.contains("miniplayer") || text.contains("miniplayer") || desc.contains("miniplayer") ||
-                    text.contains("expandir miniplayer") || text.contains("maximizar reprodutor")) {
+                if (viewId.contains(":id/miniplayer") || desc.contains("expandir miniplayer") ||
+                    desc.contains("expand miniplayer") || desc.contains("maximizar reprodutor")) {
                     hasMiniplayer = true
                 }
-                if (listOf("reel_watch", "reel_player", "shorts_player", "shorts_pager", "shorts_container").any(viewId::contains)) {
+                if (listOf("reel_watch_player", "reel_player_page_container", "shorts_player", "shorts_pager").any(viewId::contains)) {
                     hasShortsContainer = true
                 }
-                if (viewId.contains("time_bar") || viewId.contains("youtube_controls") ||
-                    viewId.contains("player_control") || viewId.contains("fullscreen_button") ||
-                    viewId.endsWith(":id/player_fragment") || viewId.endsWith(":id/watch_player") ||
+                if (viewId.endsWith(":id/player_fragment") || viewId.endsWith(":id/watch_player") ||
+                    viewId.endsWith(":id/watch_while_player") ||
                     viewId.endsWith(":id/watch_while_watch_metadata")) {
                     hasLongControls = true
                 }
@@ -966,7 +968,7 @@ class LockInAccessibilityService : AccessibilityService() {
         } catch (_: Exception) {}
 
         if (hasShortsContainer) return VideoPlaybackState(isShortVideo = true, isVideoActive = true)
-        if (hasMiniplayer || hasLongControls) {
+        if (directMiniplayer || directLongPlayer || hasMiniplayer || hasLongControls) {
             return VideoPlaybackState(isShortVideo = false, isVideoActive = true)
         }
         return VideoPlaybackState(isShortVideo = false, isVideoActive = false)

@@ -382,6 +382,34 @@ object FocusTimeManager {
     }
 
     // Launching an app never grants an exception beyond the active policy.
+    data class AllowedAppGroup(val name: String, val packages: List<String>)
+
+    fun getAllowedAppGroups(context: Context): List<AllowedAppGroup> {
+        val saved = runCatching {
+            JSONArray(getPrefs(context).getString("focus_allowed_groups", "[]"))
+        }.getOrDefault(JSONArray())
+        return (0..2).map { index ->
+            val entry = saved.optJSONObject(index)
+            val apps = entry?.optJSONArray("packages") ?: JSONArray()
+            AllowedAppGroup(
+                entry?.optString("name")?.takeIf { it.isNotBlank() } ?: "Grupo ${index + 1}",
+                (0 until apps.length()).map { apps.optString(it) }.filter { it.isNotBlank() }.distinct().take(3)
+            )
+        }
+    }
+
+    fun saveAllowedAppGroup(context: Context, index: Int, name: String, packages: List<String>) {
+        require(index in 0..2)
+        val groups = getAllowedAppGroups(context).toMutableList()
+        groups[index] = AllowedAppGroup(name.trim().take(40).ifBlank { "Grupo ${index + 1}" },
+            packages.filter { it.isNotBlank() }.distinct().take(3))
+        val json = JSONArray()
+        groups.forEach { group ->
+            json.put(JSONObject().put("name", group.name).put("packages", JSONArray(group.packages)))
+        }
+        getPrefs(context).edit().putString("focus_allowed_groups", json.toString()).apply()
+    }
+
     fun notifyAllowedAppLaunched(packageName: String) = Unit
 
     fun isPackageAllowed(context: Context, packageName: String): Boolean {

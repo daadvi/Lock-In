@@ -104,6 +104,71 @@ class UserExperienceRegressionTest {
         }
     }
 
+    @Test fun youtubeUsesTheVisiblePlayerAcrossFeedMiniplayerAndShorts() {
+        val service = LockInAccessibilityService()
+        val root = android.view.accessibility.AccessibilityNodeInfo.obtain().apply {
+            packageName = "com.google.android.youtube"
+            isVisibleToUser = true
+        }
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED).apply {
+            className = "com.youtube.ReelPlayer"
+        }
+        try {
+            // A queued event must not keep the previous Shorts player alive.
+            assertFalse(service.detectYouTubeVideoState(event, root).isVideoActive)
+            for (id in listOf("watch_player", "miniplayer", "reel_player_page_container", "miniplayer", "watch_player")) {
+                root.viewIdResourceName = "com.google.android.youtube:id/$id"
+                val state = service.detectYouTubeVideoState(event, root)
+                assertTrue("Player $id must be active", state.isVideoActive)
+                assertEquals(id == "reel_player_page_container", state.isShortVideo)
+            }
+            root.viewIdResourceName = "com.google.android.youtube:id/shorts_container"
+            assertFalse("A Shorts shelf is browsing", service.detectYouTubeVideoState(event, root).isVideoActive)
+            root.viewIdResourceName = "com.google.android.youtube:id/reel_player_page_container"
+            root.isVisibleToUser = false
+            assertFalse("A hidden player cannot consume time", service.detectYouTubeVideoState(event, root).isVideoActive)
+        } finally {
+            event.recycle()
+            root.recycle()
+            service.onDestroy()
+        }
+    }
+
+    @Test fun youtubeShortsTakePriorityOverMiniplayerAndReturnToItsLongBudget() {
+        val service = LockInAccessibilityService()
+        val root = android.view.accessibility.AccessibilityNodeInfo.obtain().apply {
+            packageName = "com.google.android.youtube"
+            viewIdResourceName = "com.google.android.youtube:id/miniplayer"
+            isVisibleToUser = true
+        }
+        val shorts = android.view.accessibility.AccessibilityNodeInfo.obtain().apply {
+            viewIdResourceName = "com.google.android.youtube:id/reel_player_page_container"
+            isVisibleToUser = true
+        }
+        shadowOf(root).addChild(shorts)
+        val seal = android.view.accessibility.AccessibilityNodeInfo::class.java
+            .getDeclaredMethod("setSealed", Boolean::class.javaPrimitiveType)
+        seal.invoke(root, true)
+        seal.invoke(shorts, true)
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+        try {
+            val budget = service.javaClass.getDeclaredField("scanBudget").apply { isAccessible = true }
+            budget.set(service, NodeScanBudget(120, Long.MAX_VALUE, { 0 }).apply { reset() })
+            assertTrue(service.detectYouTubeVideoState(event, root).isShortVideo)
+            seal.invoke(shorts, false)
+            shorts.isVisibleToUser = false
+            seal.invoke(shorts, true)
+            val state = service.detectYouTubeVideoState(event, root)
+            assertTrue(state.isVideoActive)
+            assertFalse(state.isShortVideo)
+        } finally {
+            event.recycle()
+            shorts.recycle()
+            root.recycle()
+            service.onDestroy()
+        }
+    }
+
     @Test fun contentNoiseDoesNotChangeFinancialForeground() {
         val service = LockInAccessibilityService()
         val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED).apply {

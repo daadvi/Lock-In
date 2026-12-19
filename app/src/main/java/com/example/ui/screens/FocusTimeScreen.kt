@@ -138,6 +138,10 @@ fun FocusTimeScreen(
     // Direct Focus State
     var durationMinutes by rememberSaveable { mutableIntStateOf(30) }
     val directAllowedApps = remember { mutableStateListOf<String>() }
+    val allowedGroups = remember { mutableStateListOf<FocusTimeManager.AllowedAppGroup>().apply {
+        addAll(FocusTimeManager.getAllowedAppGroups(context))
+    } }
+    var savingAllowedGroup by remember { mutableStateOf<Int?>(null) }
 
     // Routines State
     val routines = remember { mutableStateListOf<FocusRoutine>() }
@@ -606,6 +610,49 @@ fun FocusTimeScreen(
                                     Spacer(modifier = Modifier.height(10.dp))
 
                                     // Phone note
+                                    Text("Seleções salvas", style = MaterialTheme.typography.titleSmall)
+                                    allowedGroups.forEachIndexed { index, group ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            TextButton(
+                                                enabled = group.packages.isNotEmpty(),
+                                                modifier = Modifier.weight(1f).testTag("focus_group_$index"),
+                                                onClick = {
+                                                    directAllowedApps.clear()
+                                                    directAllowedApps.addAll(group.packages)
+                                                    FocusTimeManager.setEmergencyAllowedPackages(context, group.packages)
+                                                }
+                                            ) {
+                                                Column(Modifier.fillMaxWidth()) {
+                                                    Text(group.name, fontWeight = FontWeight.Bold)
+                                                    Text(
+                                                        if (group.packages.isEmpty()) "Nenhum app salvo"
+                                                        else group.packages.joinToString(" · ") { pkg ->
+                                                            installedApps.firstOrNull { it.packageName == pkg }?.appName ?: pkg
+                                                        },
+                                                        style = MaterialTheme.typography.bodySmall
+                                                    )
+                                                    if (group.packages.isNotEmpty() && group.packages == directAllowedApps.toList()) {
+                                                        Text("Selecionado", style = MaterialTheme.typography.labelSmall)
+                                                    }
+                                                }
+                                            }
+                                            IconButton(
+                                                enabled = directAllowedApps.isNotEmpty(),
+                                                onClick = { savingAllowedGroup = index }
+                                            ) {
+                                                Icon(Icons.Default.BookmarkAdd, "Salvar apps atuais em ${group.name}")
+                                            }
+                                        }
+                                    }
+                                    Text(
+                                        "Escolha até 3 apps abaixo e salve em um grupo. Toque no nome de um grupo para usá-lo.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(Modifier.height(12.dp))
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -1364,6 +1411,34 @@ fun FocusTimeScreen(
                         }
                     }
                     showAppPickerForDirect = false
+                }
+            )
+        }
+
+        savingAllowedGroup?.let { index ->
+            var groupName by remember(index) { mutableStateOf(allowedGroups[index].name) }
+            AlertDialog(
+                modifier = Modifier.popupEntrance(),
+                onDismissRequest = { savingAllowedGroup = null },
+                title = { Text("Salvar seleção de apps") },
+                text = {
+                    OutlinedTextField(
+                        value = groupName,
+                        onValueChange = { groupName = it.take(40) },
+                        label = { Text("Nome do grupo") },
+                        singleLine = true
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        FocusTimeManager.saveAllowedAppGroup(context, index, groupName, directAllowedApps.toList())
+                        allowedGroups.clear()
+                        allowedGroups.addAll(FocusTimeManager.getAllowedAppGroups(context))
+                        savingAllowedGroup = null
+                    }) { Text("Salvar") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { savingAllowedGroup = null }) { Text("Cancelar") }
                 }
             )
         }
