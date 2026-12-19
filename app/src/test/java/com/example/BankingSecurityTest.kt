@@ -47,6 +47,14 @@ class BankingSecurityTest {
     }
 
     @Test
+    fun checkoutAppsAreIsolatedWithBanks() {
+        assertTrue(BankingSecurityHelper.isBankingOrFinancialApp("com.shopee.br"))
+        assertTrue(BankingSecurityHelper.isBankingOrFinancialApp("com.mercadolibre"))
+        assertFalse(BankingSecurityHelper.isBankingOrFinancialApp("com.shopee.br.fake"))
+        assertEquals("Shopee", BankingSecurityHelper.getFriendlyBankName("com.shopee.br"))
+    }
+
+    @Test
     fun testFriendlyBankNameForCaixa() {
         assertEquals("Caixa Econômica Federal", BankingSecurityHelper.getFriendlyBankName("br.com.gabba.Caixa"))
         assertEquals("Caixa Econômica Federal", BankingSecurityHelper.getFriendlyBankName("br.gov.caixa.tem"))

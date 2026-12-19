@@ -1660,13 +1660,35 @@ class LockInAccessibilityService : AccessibilityService() {
      * Durante a pausa, recebe apenas mudanças de janela para reconhecer a saída do banco.
      */
     fun setBankingIsolationMode(isolated: Boolean) {
+        if (isolated) {
+            eventHandler.removeCallbacks(pendingVideoStateRunnable)
+            eventHandler.removeCallbacks(pendingUninstallCheck)
+            eventHandler.removeCallbacks(pendingFocusWindowCheck)
+            focusWindowCheckQueued.set(false)
+            synchronized(queuedEvents) {
+                queuedEvents.forEach { it.recycle() }
+                queuedEvents.clear()
+            }
+            mainHandler.post {
+                if (BankingSecurityHelper.shouldSuspendProtection()) {
+                    uninstallOverlay.dismiss()
+                    depletedLimitOverlay?.dismiss()
+                }
+            }
+        }
         try {
             val info = serviceInfo ?: return
             info.packageNames = null
             if (isolated) {
+                info.flags = info.flags and
+                    (android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                        android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS).inv()
                 info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                 Log.i("LockInAccessibility", "Accessibility isolated for banking safety")
             } else {
+                info.flags = info.flags or
+                    android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                    android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
                 info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
                     AccessibilityEvent.TYPE_VIEW_CLICKED or AccessibilityEvent.TYPE_WINDOWS_CHANGED
                 Log.i("LockInAccessibility", "Accessibility restored to standard monitoring")
