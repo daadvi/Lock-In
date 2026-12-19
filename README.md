@@ -2,7 +2,7 @@
 
 Controle de tempo de tela, sessões de foco e rotinas para Android.
 
-[Baixar Lock-In V2.0.7](https://github.com/daadvi/Lock-In/releases/tag/v2.0.7)
+[Baixar Lock-In V2.0.8](https://github.com/daadvi/Lock-In/releases/tag/v2.0.8)
 
 ## Novidades da V2
 
@@ -17,7 +17,7 @@ Controle de tempo de tela, sessões de foco e rotinas para Android.
 - Correção de ANR na tela de bloqueio e maior confiabilidade dos três atalhos do Foco.
 - Quando a cota total chega a zero, a tela de bloqueio aparece mesmo se o Android impedir a abertura da atividade. A janela alternativa sai ao trocar de aplicativo.
 
-[Notas da versão atual](docs/releases/v2.0.7.md) · [Notas da V2](docs/releases/v2.0.0.md)
+[Notas da versão atual](docs/releases/v2.0.8.md) · [Notas da V2](docs/releases/v2.0.0.md)
 
 ---
 
@@ -113,7 +113,7 @@ Controle de tempo de tela, sessões de foco e rotinas para Android.
 ## 📥 Instalação
 
 ### Opção 1: Download Direto (APK)
-1. Baixe `LockIn-2.0.7.apk` em [Lock-In V2.0.7](https://github.com/daadvi/Lock-In/releases/tag/v2.0.7)
+1. Baixe `LockIn-2.0.8.apk` em [Lock-In V2.0.8](https://github.com/daadvi/Lock-In/releases/tag/v2.0.8)
 2. Permita "Instalar apps desconhecidos" para seu navegador/gerenciador de arquivos
 3. Instale e conceda todas as permissões guiadas pelo app
 
@@ -199,7 +199,7 @@ gradle :app:testDebugUnitTest
 gradle :app:connectedDebugAndroidTest
 ```
 
-**Cobertura**: 337 testes unitários na V2.0.7, além dos testes de interface no emulador
+**Cobertura**: 337 testes unitários na V2.0.8, além dos testes de interface no emulador
 - Políticas de bloqueio
 - Persistência de rotinas
 - Recuperação de senha
