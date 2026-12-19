@@ -134,6 +134,35 @@ class UserExperienceRegressionTest {
         }
     }
 
+    @Test fun youtubeShortsTakePriorityOverMiniplayerAndReturnToItsLongBudget() {
+        val service = LockInAccessibilityService()
+        val root = android.view.accessibility.AccessibilityNodeInfo.obtain().apply {
+            packageName = "com.google.android.youtube"
+            viewIdResourceName = "com.google.android.youtube:id/miniplayer"
+            isVisibleToUser = true
+        }
+        val shorts = android.view.accessibility.AccessibilityNodeInfo.obtain().apply {
+            viewIdResourceName = "com.google.android.youtube:id/reel_player_page_container"
+            isVisibleToUser = true
+        }
+        shadowOf(root).addChild(shorts)
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+        try {
+            val budget = service.javaClass.getDeclaredField("scanBudget").apply { isAccessible = true }
+            budget.set(service, NodeScanBudget(120, Long.MAX_VALUE, { 0 }).apply { reset() })
+            assertTrue(service.detectYouTubeVideoState(event, root).isShortVideo)
+            shorts.isVisibleToUser = false
+            val state = service.detectYouTubeVideoState(event, root)
+            assertTrue(state.isVideoActive)
+            assertFalse(state.isShortVideo)
+        } finally {
+            event.recycle()
+            shorts.recycle()
+            root.recycle()
+            service.onDestroy()
+        }
+    }
+
     @Test fun contentNoiseDoesNotChangeFinancialForeground() {
         val service = LockInAccessibilityService()
         val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED).apply {
