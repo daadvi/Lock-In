@@ -97,6 +97,8 @@ object BankingSecurityHelper {
         // Mercado Pago
         "com.mercadopago.wallet",
         "com.mercadolibre",
+        // Checkout and return from external banking apps
+        "com.shopee.br",
         // PicPay
         "com.picpay",
         // PagBank / PagSeguro
@@ -226,6 +228,7 @@ object BankingSecurityHelper {
             lower.contains("c6bank") -> "C6 Bank"
             lower.contains("mercadopago") -> "Mercado Pago"
             lower == "com.mercadolibre" -> "Mercado Livre"
+            lower == "com.shopee.br" -> "Shopee"
             lower.contains("picpay") -> "PicPay"
             lower.contains("pagseguro") || lower.contains("uol.ps") || lower.contains("pagbank") -> "PagBank"
             lower.contains("neon") -> "Neon"
