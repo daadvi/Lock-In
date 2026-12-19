@@ -11,10 +11,21 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import java.util.concurrent.TimeUnit
 
+@Implements(android.accessibilityservice.AccessibilityService::class)
+class CheckoutServiceShadow : org.robolectric.shadows.ShadowAccessibilityService() {
+    private var configuration: AccessibilityServiceInfo? = null
+    @Implementation
+    protected fun setServiceInfo(info: AccessibilityServiceInfo?) { configuration = info }
+    @Implementation
+    protected fun getServiceInfo(): AccessibilityServiceInfo? = configuration
+}
+
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], shadows = [CheckoutServiceShadow::class])
 class CheckoutIsolationTest {
     @Test fun returningFromBankToCheckoutKeepsProtectionPausedUntilLeavingCheckout() {
         val app = LockInApplication.instance
